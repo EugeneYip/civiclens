@@ -50,7 +50,7 @@ class GazetteTests(unittest.TestCase):
   self.assertTrue(all(x['district_source']['page']==3 for x in ds))
  def test_reader_auto_and_compact(self):
   p=(R/'index.html').read_text();self.assertNotIn('id="county-search"',p);self.assertEqual(p.count('class="county"'),22)
-  r=(R/'scripts/reader.js').read_text();self.assertIn('function selectDocument(auto=true)',r);self.assertIn('if(auto&&!load.disabled)openPDF()',r);self.assertIn("selectCounty(p.get('office'),p.get('doc'),true)",r)
+  r=(R/'scripts/reader.js').read_text();self.assertIn('function selectDocument(auto=true)',r);self.assertIn('if(auto&&!load.disabled&&!phone())openPDF()',r);self.assertIn("navigator.pdfViewerEnabled===false||matchMedia('(max-width:699px)').matches",r);self.assertIn("selectCounty(p.get('office'),p.get('doc'),true)",r)
   self.assertNotIn('>站內閱讀</button>',(R/'gazettes.html').read_text())
 
  def test_every_council_district_has_a_pdf(self):

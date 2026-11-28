@@ -103,6 +103,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main �
 - **地圖**：圖形須保留內環（例如新北市環繞臺北市），並以 evenodd 填色。
 - **狀態用語**：瀏覽器測試的狀態判斷要涵蓋所有用語（開票中、投票所已全部送達、開票完成）。
 - **圖片嵌入**：中選會登記照設有 `Cross-Origin-Resource-Policy: same-site`，其他網站無法嵌入，只能提供連結。
+- **PDF 內嵌**：手機瀏覽器（及 `navigator.pdfViewerEnabled` 為 false 者）多無法在頁內翻閱 PDF；公報閱讀器在此情況不自動內嵌，改以「開啟原始 PDF」為主要動作。
 - **改列前查重**：把政見改列為「非政見」之前，先確認同一文字未在其他段落出現。
 
 ## 8. 交接時的待辦
