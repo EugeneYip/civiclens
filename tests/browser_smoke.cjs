@@ -12,6 +12,8 @@ const assert = require("node:assert/strict");
  try{
   await page.goto("http://127.0.0.1:8765/?county=01&office=council&district=1",{waitUntil:"networkidle"});
   await page.locator(".person-row").first().waitFor();
+  if(Date.now()>=Date.parse("2026-11-28T16:00:00+08:00")){await page.locator(".person-row .person-result").first().waitFor();assert.equal(await page.locator(".person-row .elected-tag").count(),12,"Taipei council district 1 shows its 12 CEC-marked winners");assert.equal(await page.locator(".person-row .person-result").count(),20,"every candidate shows the official vote count")}
+  assert.equal(await page.locator(".person-open .person-chev").count(),await page.locator(".person-row").count(),"expand control uses a chevron");
   assert.equal(requests.filter(u=>/chief-policy-sources|policy-review-baseline|reviewed-policy-pilot|historical-review/.test(u)).length,0,"chief-only data requested on council page");
   await page.goto("http://127.0.0.1:8765/?county=05&office=chief&candidate=05-chief-4",{waitUntil:"networkidle"});
   await page.locator("#person-05-chief-4").waitFor();
@@ -174,7 +176,7 @@ const assert = require("node:assert/strict");
   await ref.locator(".ref-play").first().click();
   assert.ok(/^https:\/\/www\.youtube-nocookie\.com\/embed\/-_5M7gAlFFM/.test(await ref.locator("iframe.video-frame").first().getAttribute("src")),"referendum hearing plays in-site");
   assert.equal(await ref.locator(".ref-question .clause").count(),2,"question keeps each clause together");
-  if(Date.now()>=Date.parse("2026-11-28T16:00:00+08:00")){await page.locator("#results-map svg").waitFor();assert.equal(await page.locator("#results-map path.rm-county").count(),22);assert.equal(await page.locator(".rm-list li").count(),22);assert.ok(await page.locator("#results-map path.rm-county").evaluateAll(ps=>ps.filter(p=>p.style.fill).length)>=20,"counties coloured by leading party");assert.ok((await page.locator(".rm-note").textContent()).includes("不代表當選"))}
+  if(Date.now()>=Date.parse("2026-11-28T16:00:00+08:00")){await page.locator("#results-map svg").waitFor();assert.equal(await page.locator("#results-map path.rm-county").count(),22);assert.equal(await page.locator(".rm-list li").count(),22);assert.ok(await page.locator("#results-map path.rm-county").evaluateAll(ps=>ps.filter(p=>p.style.fill).length)>=20,"counties coloured by leading party");const fin=(await page.locator("#results-map .rl-head").innerText()).startsWith("開票完成");assert.ok((await page.locator(".rm-note").textContent()).includes(fin?"得票率＝得票數÷有效票數":"不代表當選"));if(fin){assert.ok((await page.locator("#results-map .rl-head").innerText()).includes("中選會已標示全部 22 席當選"));assert.equal(await page.locator(".rm-list .rm-pr").count(),0,"no per-county status line once every county is marked");assert.ok(await page.locator(".hero").isHidden(),"finished countdown banner hidden")}}
   if(Date.now()>=Date.parse("2026-11-28T16:00:00+08:00")){await page.locator("#results #ref-live").waitFor({state:"visible"});assert.ok(/已送投票所 [\d,]+／18,248/.test(await page.locator("#results #ref-live").innerText()),"official referendum count shown after polls close")}
   assert.ok(await page.evaluate(()=>document.documentElement.classList.contains("phrase")&&document.querySelectorAll("#referendum .ref-reason wbr").length>100),"phrase-aware line breaks applied");
   assert.equal(await page.locator(".source a wbr").count(),0,"nowrap links are not given break points");
@@ -258,6 +260,12 @@ const assert = require("node:assert/strict");
   assert.ok((await page.locator("#result-rows tr",{hasText:"廖郁賢"}).textContent()).includes("當選（婦女保障）"),"CEC women's reserved seat mark shown");
   assert.ok((await page.locator("#result-rows tr",{hasText:"邱世文"}).textContent()).includes("未當選（婦女保障名額排擠）"),"CEC displacement mark shown");
   await page.locator("#council-map .cm-legend").waitFor();
+  assert.equal(await page.locator("#result-rows tr.cut").count(),0,"no cut line when a reserved-seat winner sits below a displaced candidate");
+  assert.ok(await page.locator(".tools").isHidden()&&await page.locator("#phase").isHidden(),"archive hides the refresh tool and the duplicate phase line");
+  await page.goto("http://127.0.0.1:8765/results.html?county=01&office=council&district=1",{waitUntil:"networkidle"});await page.locator("#result-rows tr.cut").waitFor();
+  assert.equal(await page.locator("#result-rows tr.cut").evaluate(t=>[...t.parentNode.children].indexOf(t)),12,"cut line sits under the 12 winners");
+  const seatCol=(await page.locator("#party-rows tr").evaluateAll(rs=>rs.filter(r=>!/無推薦政黨|政黨欄位待核/.test(r.cells[0].textContent)&&r.cells[1].textContent!=="0").map(r=>Number(r.cells[3].textContent.replace(/,/g,"")))));
+  assert.ok(seatCol.every((n,i)=>i===0||seatCol[i-1]>=n),"party table ordered by seats once every race is marked");
   assert.equal(errors.length,0,errors.join("\n"));
     // Election-night rehearsal with a fixture snapshot served by interception (the real file is untouched).
   const rp=await ctx.newPage();await rp.clock.install({time:new Date("2026-11-28T20:00:00+08:00")});
@@ -265,7 +273,7 @@ const assert = require("node:assert/strict");
   rp.on("pageerror",e=>errors.push(String(e)));
   await rp.goto("http://127.0.0.1:8765/results.html?county=22&office=chief",{waitUntil:"networkidle"});
   await rp.locator("#result-rows tr.elected").getByText("66.67%",{exact:true}).waitFor();
-  assert.match(await rp.locator("#result-data-status").textContent(),/^開票完成（中選會計票網站已標示當選；正式當選以審定公告為準）/);
+  assert.match(await rp.locator("#result-data-status").textContent(),/^開票完成｜.*資料時間 /);assert.ok(await rp.locator(".tools").isVisible(),"refresh tool stays while races remain unmarked");
   assert.equal(await rp.locator("#result-rows .party-sub").count(),2);
   await rp.close();
   // Before the polls close the same fixture must be ignored.
