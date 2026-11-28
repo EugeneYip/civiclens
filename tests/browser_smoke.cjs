@@ -23,6 +23,7 @@ const assert = require("node:assert/strict");
   await page.locator("#person-05-chief-1 .person-toggle").click();
   await page.locator("#person-05-chief-4 .person-toggle").click();
   await page.locator('[data-view="compare"]').click();
+  if(Date.now()>=Date.parse("2026-11-28T16:00:00+08:00")){await page.locator(".compare-chip .person-result").first().waitFor();assert.equal(await page.locator(".compare-chip .person-result").count(),2,"compare chips show official votes");assert.equal(await page.locator(".compare-chip .elected-tag").count(),0,"neither compared candidate is marked elected");assert.ok((await page.locator(".compare-chip").first().innerText()).includes("7,245 票")&&(await page.locator(".compare-chip").first().innerText()).includes("0.49%"),"compare chip vote count and share")}
   await page.locator('select[aria-label="政策主題"]').selectOption("治理與安全");
   await page.locator(".topic-comparison").getByText("城市安全：詐騙減少80%",{exact:true}).waitFor();
   await page.goto("http://127.0.0.1:8765/?county=09&office=chief&candidate=09-chief-2",{waitUntil:"networkidle"});
