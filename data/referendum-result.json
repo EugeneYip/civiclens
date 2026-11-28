@@ -16,5 +16,6 @@
  "electorate_reported": 20003835,
  "electorate": 20003835,
  "votes_needed": 5000959,
- "meets_threshold": true
+ "meets_threshold": true,
+ "cec_result": "通過"
 }

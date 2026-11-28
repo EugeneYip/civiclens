@@ -61,6 +61,9 @@ class ReferendumTests(unittest.TestCase):
         self.assertLessEqual(r["ballots"], r["electorate_reported"])
         self.assertEqual("meets_threshold" in r, r["status"] == "complete")
         self.assertEqual(r["status"] == "complete", r["stations"]["reported"] == r["stations"]["total"])
+        if "cec_result" in r:  # the CEC's own verdict must agree with the Art. 29 computation
+            self.assertIn(r["cec_result"], ("通過", "不通過"))
+            self.assertEqual(r["cec_result"] == "通過", r["meets_threshold"])
 
     def test_sources_are_official(self):
         for s in self.r["sources"]:

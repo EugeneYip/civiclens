@@ -40,7 +40,7 @@ class GazetteTests(unittest.TestCase):
   self.assertIn("['not_found','fetch_limit'].includes(x?.status)",(R/'scripts/reader.js').read_text())
   self.assertIn("/01選舉公報/04縣市長/115年/澎湖縣縣長.pdf",(R/'scripts/reader.js').read_text())
  def test_results_no_vote_claim(self):
-  p=(R/'results.html').read_text();self.assertIn('尚未串接即時票數',p);self.assertIn('https://www.cec.gov.tw/',p)
+  p=(R/'results.html').read_text();self.assertIn('未即時串接計票網站',p);self.assertIn('不顯示預估票數',p);self.assertNotIn('正式公告結果',p);self.assertIn('https://www.cec.gov.tw/',p)
   self.assertIn('2026-11-28T16:00:00+08:00',(R/'scripts/results.js').read_text())
   self.assertIn('href="results.html"',(R/'index.html').read_text())
 

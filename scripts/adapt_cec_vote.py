@@ -29,7 +29,7 @@ TREE = "https://vote.cec.gov.tw/2026-local/assets/def/tree-compiled.2026-local.m
 
 
 def fetch(url, dest):
-    r = subprocess.run(["curl", "-s", "-f", "-m", "40", "--retry", "2", "-o", str(dest), url], capture_output=True)
+    r = subprocess.run(["curl", "-s", "-f", "-m", "40", "--retry", "5", "--retry-delay", "2", "--retry-all-errors", "-o", str(dest), url], capture_output=True)
     if r.returncode != 0:
         raise RuntimeError("fetch failed %s (curl %d)" % (url, r.returncode))
     return dest.read_text(encoding="utf-8", errors="replace")

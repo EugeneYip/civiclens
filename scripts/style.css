@@ -196,3 +196,5 @@ details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 .archive-note{margin:0 0 12px;padding:10px 12px;background:#f1efe8;border:1px solid #e0dccd;border-radius:10px;font-size:13.5px;line-height:1.65;color:var(--ink)}
 .archive-note strong{display:inline-block;margin-right:8px;padding:0 8px;border-radius:999px;background:#5b5446;color:#fff;font-size:12px;line-height:1.8;vertical-align:1px}
 .quick[hidden]{display:none}
+.rl-verdict{display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding:8px 12px;background:#f1f4f3;border-radius:8px;font-size:14px}
+.rl-verdict strong{font-size:18px;color:var(--ink)}

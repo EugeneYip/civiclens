@@ -36,7 +36,8 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
   box.append(title,q,head,bar('同意',r.agree,r.valid),bar('不同意',r.disagree,r.valid));
   const th=el('div','rl-row rl-threshold');const top=el('div','rl-top');top.append(el('span','rl-label','同意票／通過門檻'),el('span','rl-num',nf.format(r.agree)+'／'+nf.format(r.votes_needed)));const track=el('div','rl-track');const fill=el('span','rl-fill');fill.style.width=Math.min(100,r.agree/r.votes_needed*100)+'%';track.append(fill);th.append(top,track);box.append(th);
   box.append(el('p','small','有效票 '+nf.format(r.valid)+'・無效票 '+nf.format(r.invalid)+'・'+(done?'投票率 ':'已完成投票所投票率 ')+pct(r.ballots,r.electorate_reported)));
-  const note=done&&typeof r.meets_threshold==='boolean'?(r.meets_threshold?'依開票結果，同意票多於不同意票且達投票權人總數四分之一，符合公民投票法第29條通過條件；正式結果以中選會公告為準。':'依開票結果，未同時符合「同意票多於不同意票」及「達投票權人總數四分之一」，依公民投票法第29條為不通過；正式結果以中選會公告為準。'):'開票完成前不判定通過與否。數字取自中選會計票網站，最新以中選會為準。';
+  if(done&&(r.cec_result==='通過'||r.cec_result==='不通過')){const v=el('p','rl-verdict');v.append(el('span',null,'中選會計票網站標示投票結果'),el('strong',null,r.cec_result));box.append(v)}
+  const note=done&&typeof r.meets_threshold==='boolean'?(r.meets_threshold?'同意票多於不同意票，且達投票權人總數四分之一（公民投票法第29條）；正式結果以中選會公告為準。':'未同時符合「同意票多於不同意票」及「達投票權人總數四分之一」（公民投票法第29條）；正式結果以中選會公告為準。'):'開票完成前不判定通過與否。數字取自中選會計票網站，最新以中選會為準。';
   const p=el('p','small rl-note',note+' ');const a=el('a',null,'中選會原文 ↗');a.href=r.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a);box.append(p);box.hidden=false}
  function load(){if(Date.now()<opening)return;fetch('data/referendum-result.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():null).then(r=>{if(r&&ok(r))draw(r)}).catch(()=>{})}
  load();setInterval(()=>{if(!document.hidden)load()},120000);})();
@@ -50,7 +51,7 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
  function draw(geo,m){host.replaceChildren();const rows=m.counties.filter(c=>c.status==='none'||(okSrc(c.source)&&Date.parse(c.published_at)>=opening));
   const allFinal=rows.length===22&&rows.every(c=>c.status==='final'),allIn=rows.length===22&&rows.every(c=>c.status==='final'||c.status==='all_reported');
   const ttl=el('h3','rm-title','縣市長');const head=el('div','rl-head');head.append(el('strong',null,allFinal?'開票完成':allIn?'全部投票所開票完成':'開票中'),el('span','small','已送投票所 '+nf.format(m.stations.reported)+'／'+nf.format(m.stations.total)+'｜更新 '+time(m.published_at)+' 臺灣時間'));
-  const grid=el('div','rm-grid'),fig=el('figure','rm-map'),svg=sv('svg',{viewBox:geo.viewBox,role:'img','aria-labelledby':'rm-title'});svg.append(Object.assign(sv('title',{id:'rm-title'}),{textContent:'各縣市長目前得票最高者地圖（文字版見右側清單）'}));
+  const grid=el('div','rm-grid'),fig=el('figure','rm-map'),svg=sv('svg',{viewBox:geo.viewBox,role:'group','aria-labelledby':'rm-title'});svg.append(Object.assign(sv('title',{id:'rm-title'}),{textContent:'各縣市長目前得票最高者地圖（文字版見右側清單）'}));
   for(const b of geo.insets){const [x,y,w,h]=b.box;svg.append(sv('rect',{x,y,width:w,height:h,rx:3,class:'rm-inset'}));const t=sv('text',{x:x+4,y:y+10,class:'rm-inset-label'});t.textContent=geo.counties[b.code].name;svg.append(t)}
   const by=new Map(rows.map(c=>[c.cec,c]));
   for(const [code,g] of Object.entries(geo.counties)){const c=by.get(code),a=sv('a',{href:c?'results.html?county='+c.code+'&office=chief':'results.html'}),p=sv('path',{d:g.d,class:'rm-county'});
