@@ -6,6 +6,9 @@ status. Status is "final" only when the CEC marked winners (snapshot status fina
 "all_reported" when every station has reported, else "counting". The page words these as
 當選 / 得票最高（中選會尚未標示當選） / 開票中領先.
 
+It also totals the councillor seats by recommending party, counting only winners the CEC marked in
+final races (party per data/party-summary.json, as on the results page); nothing is projected.
+
 Usage: python3 scripts/build_results_map.py
 """
 import json
@@ -49,10 +52,24 @@ def main():
             rep_sum += st.get("reported", 0); tot_sum += st.get("total", 0)
             latest = max(latest or r["published_at"], r["published_at"])
         counties.append(row)
+    seats = {d["id"]: d["seats"] for c in load("council-districts.json")["counties"] for d in c["districts"]}
+    final = [k for k in seats if snap["races"].get(k, {}).get("status") == "final"]
+    tally = {}
+    for k in final:
+        won = [v for v in snap["races"][k]["candidates"] if v.get("elected")]
+        if len(won) != seats[k]:
+            raise SystemExit("winner count differs from seats in " + k)
+        for v in won:
+            p = parties.get(v["id"], ["待核"])[0]
+            tally[p] = tally.get(p, 0) + 1
+    order = sorted(tally.items(), key=lambda x: (x[0] in ("無", "待核"), -x[1], x[0]))
+    council = {"races": len(seats), "final_races": len(final), "seats": sum(seats.values()), "elected": sum(tally.values()),
+               "parties": [{"party": p, "seats": n} for p, n in order]}
     out = {"version": "0.1.82", "published_at": latest, "stations": {"reported": rep_sum, "total": tot_sum},
            "note": "依中選會計票網站各縣市長得票數；未標示當選前僅顯示目前得票最高者，當選以中選會公告為準。",
-           "counties": counties}
+           "counties": counties, "council": council}
     (DATA / "results-map.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    print("council", council["final_races"], "/", council["races"], "final races,", council["elected"], "/", council["seats"], "seats")
     print(len(counties), "counties;", sum(1 for c in counties if c.get("leader")), "with a leader; stations", rep_sum, "/", tot_sum)
 
 

@@ -601,5 +601,53 @@
     "share": 41.67
    }
   }
- ]
+ ],
+ "council": {
+  "races": 221,
+  "final_races": 221,
+  "seats": 919,
+  "elected": 919,
+  "parties": [
+   {
+    "party": "中國國民黨",
+    "seats": 344
+   },
+   {
+    "party": "民主進步黨",
+    "seats": 309
+   },
+   {
+    "party": "台灣民眾黨",
+    "seats": 34
+   },
+   {
+    "party": "時代力量",
+    "seats": 5
+   },
+   {
+    "party": "勞動黨",
+    "seats": 2
+   },
+   {
+    "party": "親民黨",
+    "seats": 2
+   },
+   {
+    "party": "台聯黨",
+    "seats": 1
+   },
+   {
+    "party": "新黨",
+    "seats": 1
+   },
+   {
+    "party": "社會民主黨",
+    "seats": 1
+   },
+   {
+    "party": "無",
+    "seats": 220
+   }
+  ]
+ }
 }

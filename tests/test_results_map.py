@@ -49,5 +49,25 @@ class ResultsMapTests(unittest.TestCase):
                 self.assertTrue(sum(votes) == 0 or votes[0] == votes[1])
 
 
+    def test_council_seats_follow_cec_marks(self):
+        m, snap, parties = load("results-map.json"), load("results-snapshot.json"), load("party-summary.json")["candidates"]
+        seats = {d["id"]: d["seats"] for c in load("council-districts.json")["counties"] for d in c["districts"]}
+        c = m["council"]
+        self.assertEqual((c["races"], c["seats"]), (221, 919))
+        final = [k for k in seats if snap["races"].get(k, {}).get("status") == "final"]
+        self.assertEqual(c["final_races"], len(final))
+        tally = {}
+        for k in final:
+            for v in snap["races"][k]["candidates"]:
+                if v["elected"]:
+                    tally[parties[v["id"]][0]] = tally.get(parties[v["id"]][0], 0) + 1
+        self.assertEqual({x["party"]: x["seats"] for x in c["parties"]}, tally)
+        self.assertEqual(c["elected"], sum(tally.values()))
+        if c["final_races"] == 221:  # equals the CEC 當選人分析 page (AT), checked 2026-11-29
+            self.assertEqual(tally, {"中國國民黨": 344, "民主進步黨": 309, "無": 220, "台灣民眾黨": 34, "時代力量": 5, "勞動黨": 2,
+                                     "親民黨": 2, "新黨": 1, "台聯黨": 1, "社會民主黨": 1})
+            self.assertEqual(c["parties"][-1]["party"], "無")
+
+
 if __name__ == "__main__":
     unittest.main()

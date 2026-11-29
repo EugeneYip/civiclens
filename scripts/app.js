@@ -67,6 +67,13 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
    const st=el('span','rm-st',c.leader?c.leader.share.toFixed(allFinal?2:1)+'%':''),pr=el('span','rm-pr',(c.leader?word(c):'')+(c.stations?.total?(c.leader?'・':'')+(c.status==='counting'?'開票 '+Math.floor(c.stations.reported/c.stations.total*100)+'%':'投票所全數送達'):''));if(allFinal)who.append(el('span','sr-only','，當選'));a.append(nm,st,who);if(!allFinal)a.append(pr);li.append(a);list.append(li)}
   grid.append(fig,list);
   const note=el('p','small rm-note',(allFinal?'得票率＝得票數÷有效票數，依中選會計票網站之票數計算。':'依中選會計票網站各縣市長得票數；中選會未標示當選前，僅顯示目前得票最高者，不代表當選。當選以中選會公告為準。')+'地圖依內政部國土測繪中心縣市界線（經 taiwan-atlas 轉製）簡化繪製，金門縣、連江縣以插圖表示。');
-  host.append(ttl,head,grid,note)}
+  host.append(ttl,head,grid,note);council(m)}
+ function council(m){const box=document.getElementById('council-sum');if(!box)return;box.hidden=true;box.replaceChildren();const c=m.council;
+  if(!c||c.final_races!==c.races||c.elected!==c.seats||!Array.isArray(c.parties)||c.parties.reduce((a,x)=>a+x.seats,0)!==c.seats)return;
+  const h=el('h3','rm-title','縣市議員'),head=el('div','rl-head');head.append(el('strong',null,'開票完成'),el('span','small','中選會已標示全部 '+nf.format(c.seats)+' 席當選｜'+nf.format(c.races)+' 個選區'));
+  const bar=el('div','cs-bar'),list=el('ul','cs-list');bar.setAttribute('aria-hidden','true');
+  for(const x of c.parties){const seg=el('span');seg.style.width=(x.seats/c.seats*100).toFixed(3)+'%';seg.style.background=col(x.party);bar.append(seg);const li=el('li'),sw=el('span','rm-sw');sw.style.background=col(x.party);li.append(sw,el('span','cs-p',pname(x.party)),el('span','cs-n',nf.format(x.seats)+' 席'));list.append(li)}
+  const note=el('p','small','依各當選人之推薦政黨統計，與結果頁「政黨提名與當選席次」相同。'),link=el('a','reader-link','各選區當選人與議員選區地圖 →');link.href='results.html?office=council';
+  box.append(h,head,bar,list,note,link);box.hidden=false}
  function load(){if(Date.now()<opening)return;Promise.all(['data/taiwan-counties-map.json','data/results-map.json?t='+Date.now()].map(u=>fetch(u,{cache:u.includes('?t=')?'no-store':'default'}).then(r=>r.ok?r.json():Promise.reject()))).then(([g,m])=>{if(Object.keys(g.counties||{}).length===22&&Array.isArray(m.counties)&&m.counties.length===22)draw(g,m)}).catch(()=>{})}
  load();setInterval(()=>{if(!document.hidden)load()},180000);})();
