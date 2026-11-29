@@ -70,6 +70,15 @@ if(typeof document!=="undefined")(()=>{
   for(const [name,n] of prior){if(!n)continue;const tr=el("tr");tr.append(el("th",name),el("td","0"),el("td","—"),el("td",s.finalRaces?fmt.format(s.byParty.get(name)||0):"—"),el("td",fmt.format(n)));tr.firstChild.scope="row";body.append(tr)}
   const L=data.parties.tier_labels;tiers.textContent="政黨欄位來源："+Object.entries(t.tiers).filter(([,n])=>n).map(([k,n])=>L[k]+" "+n+" 人").join("、")+"。";
  }
+ function seatPanel(box,title,sub,s,link){box.replaceChildren();box.hidden=true;if(!s||!s.races||s.finalRaces!==s.races||!validCount(s.seats)||[...s.byParty.values()].reduce((a,n)=>a+n,0)!==s.seats)return;
+  const last=k=>k==="無推薦政黨"||k==="政黨欄位待核",rows=[...s.byParty].sort((a,b)=>last(a[0])-last(b[0])||b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  const h=el("p",title);h.className="seat-title";const sm=el("p",sub);sm.className="seat-sub";const bar=el("div"),list=el("ul");bar.className="seat-bar";bar.setAttribute("aria-hidden","true");list.className="seat-list";
+  for(const [k,n] of rows){const c=k==="無推薦政黨"?PC["無"]:partyCol(k),seg=el("span"),li=el("li"),sw=el("span"),nm=el("span",k),num=el("span",fmt.format(n)+" 席");seg.style.width=(n/s.seats*100).toFixed(3)+"%";seg.style.background=c;bar.append(seg);sw.className="seat-sw";sw.style.background=c;nm.className="seat-p";num.className="seat-n";li.append(sw,nm,num);list.append(li)}
+  box.append(h,sm,bar,list);if(link){const a=el("a",link[0]);a.href=link[1];box.append(a)}box.hidden=false}
+ function seatPanels(c,role,group,number){const cb=$("county-seats"),db=$("district-seats");if(!data.parties||role!=="council"){cb.hidden=db.hidden=true;return}
+  const now=Date.now(),gs=data.groups.filter(g=>g.office==="council"&&g.county===c.code);
+  seatPanel(cb,c.name+"議員當選席次","應選 "+fmt.format(gs.reduce((a,g)=>a+(seatsFor(g)||0),0))+" 席｜"+gs.length+" 個選區・依推薦政黨",partySeats(gs,data.snapshot.races,seatsFor,data.parties.candidates,now));
+  seatPanel(db,"第"+number+"選區當選席次","依推薦政黨統計",group?partySeats([group],data.snapshot.races,seatsFor,data.parties.candidates,now):null)}
  function renderHistory(c,role){
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
   const h=data.history?.counties[c.code];$("history-heading").textContent="前屆結果參考｜111年"+c.name+(role==="chief"?"縣市長":"議員（全縣市）");
@@ -125,6 +134,7 @@ if(typeof document!=="undefined")(()=>{
    const fin=v&&race.status==="final",rc=el("td"),rt=el("span",fin?(v.elected?"當選":"未當選"):v&&Array.isArray(race.projected)&&race.projected.includes(c.id)?"預計當選":"—"),why=fin?(v.mark==="●"?"（婦女保障）":v.mark==="-"?"（婦女保障名額排擠）":v.mark==="＜"?"（未達最低當選票數）":""):"";rt.className="res";rc.append(rt);if(why){const w=el("span",why);w.className="res-why";rc.append(w)}tr.append(el("td",String(c.number)),name,el("td",v?fmt.format(v.votes):"—"),el("td",pct),rc);if(v&&race.status==="final"&&v.elected)tr.className="elected";else if(v&&race.status!=="final"&&Array.isArray(race.projected)&&race.projected.includes(c.id))tr.className="projected";rows.append(tr)
   }
   const trs=[...rows.children],nEl=trs.filter(t=>t.classList.contains("elected")).length;if(nEl&&nEl<trs.length&&trs.slice(0,nEl).every(t=>t.classList.contains("elected")))trs[nEl].classList.add("cut");
+  seatPanels(c,role,group,number);
   const u=new URL(location.href);u.searchParams.set("county",county.value);u.searchParams.set("office",role);if(role==="council")u.searchParams.set("district",district.value);else u.searchParams.delete("district");history.replaceState(null,"",u.pathname+u.search+u.hash);renderParty();renderHistory(c,role);councilMap(c,number)
  }
  const load=async (p,fresh=false)=>{const r=await fetch("data/"+p+".json",fresh?{cache:"no-cache"}:{});if(!r.ok)throw Error(p);return r.json()};

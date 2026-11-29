@@ -9,7 +9,7 @@ function countdownState(now){
 }
 const byId=id=>document.getElementById(id);
 function tick(){const t=countdownState(Date.now());byId('countdown-label').textContent={date:'距離投票日期還有',opening:'距離投票開始還有',closing:'距離投票截止還有',ended:'2026 年 11 月 28 日'}[t.phase];byId('countdown-clock').hidden=t.phase==='ended';byId('countdown-ended').hidden=t.phase!=='ended';const bring=byId('bring');if(bring)bring.hidden=t.phase==='ended';const quick=byId('quick');if(quick)quick.hidden=t.phase==='ended';const hero=document.querySelector('.hero');if(hero)hero.hidden=t.phase==='ended';for(const k of ['days','hours','minutes','seconds'])byId(k).textContent=String(t[k]).padStart(2,'0');}
-tick();const timer=setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+tick();const timer=countdownState(Date.now()).phase==='ended'?0:setInterval(()=>{tick();if(countdownState(Date.now()).phase==='ended')clearInterval(timer)},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const cards=[...document.querySelectorAll('.county')],grid=document.querySelector('.county-grid'),panel=byId('county-panel'),office=byId('office');
 let selected=null;
 function clearSelection(restoreFocus=false){const old=selected?.button;selected=null;panel.hidden=true;document.dispatchEvent(new Event('countychange'));for(const b of grid.querySelectorAll('button'))b.setAttribute('aria-pressed','false');if(restoreFocus){if(old)old.focus();}}
@@ -23,13 +23,13 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
 }
 ;document.addEventListener('click',e=>{const b=e.target.closest('.ref-play');if(!b)return;const id=b.dataset.video||'';if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const f=document.createElement('iframe');f.className='video-frame';f.title=b.dataset.title||'意見發表會';f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';const h=b.closest('.ref-hearing');if(h)h.classList.add('playing');b.parentElement.replaceChildren(f);});
 // Official referendum count (data/referendum-result.json, built from the CEC count site).
-(()=>{const box=document.getElementById('ref-live');if(!box)return;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW');
+(()=>{const box=document.getElementById('ref-live');if(!box)return;let refDone=false;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW');
  const ok=r=>{try{const u=new URL(r.source);const ints=['agree','disagree','valid','invalid','ballots','electorate_reported','electorate','votes_needed'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0),t=Date.parse(r.published_at);
   return u.protocol==='https:'&&u.hostname==='vote.cec.gov.tw'&&ints&&r.agree+r.disagree===r.valid&&r.valid+r.invalid===r.ballots&&r.stations&&r.stations.reported<=r.stations.total&&r.stations.total>0&&t>=opening&&t<=Date.now()+300000&&r.votes_needed===5000959&&r.electorate===20003835}catch{return false}};
  const pct=(a,b)=>b>0?(a/b*100).toFixed(2)+'%':'—';
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
  function bar(label,n,of){const row=el('div','rl-row');const top=el('div','rl-top');top.append(el('span','rl-label',label),el('span','rl-num',nf.format(n)+'（'+pct(n,of)+'）'));const track=el('div','rl-track');const fill=el('span','rl-fill');fill.style.width=of>0?Math.min(100,n/of*100)+'%':'0';track.append(fill);row.append(top,track);return row}
- function draw(r){const done=r.status==='complete'&&r.stations.reported===r.stations.total;box.replaceChildren();
+ function draw(r){refDone=r.status==='complete'&&r.stations.reported===r.stations.total;const done=r.status==='complete'&&r.stations.reported===r.stations.total;box.replaceChildren();
   const title=el('div','rl-title');const h=el('h3',null,'全國性公投第22案');const more=el('a','small','主文與說明 ↓');more.href='#referendum';title.append(h,more);
   const q=el('p','rl-q','你是否支持政府使用「核電」振興經濟，以廢除「非核家園」的能源政策？');
   const head=el('div','rl-head');head.append(el('strong',null,done?'開票完成':'開票中'),el('span','small','已送投票所 '+nf.format(r.stations.reported)+'／'+nf.format(r.stations.total)+(done?'｜資料時間 ':'｜更新 ')+new Date(r.published_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 臺灣時間'));
@@ -40,7 +40,7 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
   const note=done&&typeof r.meets_threshold==='boolean'?(r.meets_threshold?'同意票多於不同意票，且達投票權人總數四分之一（公民投票法第29條）；正式結果以中選會公告為準。':'未同時符合「同意票多於不同意票」及「達投票權人總數四分之一」（公民投票法第29條）；正式結果以中選會公告為準。'):'開票完成前不判定通過與否。數字取自中選會計票網站，最新以中選會為準。';
   const p=el('p','small rl-note',note+' ');const a=el('a',null,'中選會原文 ↗');a.href=r.source;a.target='_blank';a.rel='noopener noreferrer';p.append(a);box.append(p);box.hidden=false}
  function load(){if(Date.now()<opening)return;fetch('data/referendum-result.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():null).then(r=>{if(r&&ok(r))draw(r)}).catch(()=>{})}
- load();setInterval(()=>{if(!document.hidden)load()},120000);})();
+ load();setInterval(()=>{if(!document.hidden&&!refDone)load()},120000);})();
 // Home-page county map of mayor/magistrate races (data/results-map.json + data/taiwan-counties-map.json).
 (()=>{const host=document.getElementById('results-map');if(!host)return;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW'),NS='http://www.w3.org/2000/svg';
  const PC={'中國國民黨':'#2f5ea8','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b'},OTHER='#9c7f55',col=p=>PC[p]||OTHER,pname=p=>p==='無'?'無推薦政黨':p;
@@ -67,13 +67,18 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
    const st=el('span','rm-st',c.leader?c.leader.share.toFixed(allFinal?2:1)+'%':''),pr=el('span','rm-pr',(c.leader?word(c):'')+(c.stations?.total?(c.leader?'・':'')+(c.status==='counting'?'開票 '+Math.floor(c.stations.reported/c.stations.total*100)+'%':'投票所全數送達'):''));if(allFinal)who.append(el('span','sr-only','，當選'));a.append(nm,st,who);if(!allFinal)a.append(pr);li.append(a);list.append(li)}
   grid.append(fig,list);
   const note=el('p','small rm-note',(allFinal?'得票率＝得票數÷有效票數，依中選會計票網站之票數計算。':'依中選會計票網站各縣市長得票數；中選會未標示當選前，僅顯示目前得票最高者，不代表當選。當選以中選會公告為準。')+'地圖依內政部國土測繪中心縣市界線（經 taiwan-atlas 轉製）簡化繪製，金門縣、連江縣以插圖表示。');
-  host.append(ttl,head,grid,note);council(m)}
- function council(m){const box=document.getElementById('council-sum');if(!box)return;box.hidden=true;box.replaceChildren();const c=m.council;
-  if(!c||c.final_races!==c.races||c.elected!==c.seats||!Array.isArray(c.parties)||c.parties.reduce((a,x)=>a+x.seats,0)!==c.seats)return;
-  const h=el('h3','rm-title','縣市議員'),head=el('div','rl-head');head.append(el('strong',null,'開票完成'),el('span','small','中選會已標示全部 '+nf.format(c.seats)+' 席當選｜'+nf.format(c.races)+' 個選區'));
-  const bar=el('div','cs-bar'),list=el('ul','cs-list');bar.setAttribute('aria-hidden','true');
-  for(const x of c.parties){const seg=el('span');seg.style.width=(x.seats/c.seats*100).toFixed(3)+'%';seg.style.background=col(x.party);bar.append(seg);const li=el('li'),sw=el('span','rm-sw');sw.style.background=col(x.party);li.append(sw,el('span','cs-p',pname(x.party)),el('span','cs-n',nf.format(x.seats)+' 席'));list.append(li)}
-  const note=el('p','small','依各當選人之推薦政黨統計，與結果頁「政黨提名與當選席次」相同。'),link=el('a','reader-link','各選區當選人與議員選區地圖 →');link.href='results.html?office=council';
-  box.append(h,head,bar,list,note,link);box.hidden=false}
+  host.append(ttl,head,grid,note);council(m);archived=allFinal&&m.council?.final_races===m.council?.races}
+ const whole=s=>s&&s.final_races===s.races&&s.elected===s.seats&&Array.isArray(s.parties)&&s.parties.reduce((a,x)=>a+x.seats,0)===s.seats;
+ function seatBody(s){const bar=el('div','cs-bar'),list=el('ul','cs-list');bar.setAttribute('aria-hidden','true');
+  for(const x of s.parties){const seg=el('span');seg.style.width=(x.seats/s.seats*100).toFixed(3)+'%';seg.style.background=col(x.party);bar.append(seg);const li=el('li'),sw=el('span','rm-sw');sw.style.background=col(x.party);li.append(sw,el('span','cs-p',pname(x.party)),el('span','cs-n',nf.format(x.seats)+' 席'));list.append(li)}return [bar,list]}
+ let scope='all';
+ function council(m){const box=document.getElementById('council-sum');if(!box)return;box.hidden=true;box.replaceChildren();const c=m.council;if(!whole(c))return;
+  const names=new Map(m.counties.map(x=>[x.code,x.name])),top=el('div','cs-top'),lab=el('label','cs-scope'),sel=el('select');sel.id='cs-scope';lab.append(el('span','sr-only','議員席次範圍'),sel);
+  const all=el('option',null,'全國');all.value='all';sel.append(all);for(const [code,name] of names)if(whole(c.counties?.[code])){const o=el('option',null,name);o.value=code;sel.append(o)}
+  if(![...sel.options].some(o=>o.value===scope))scope='all';sel.value=scope;top.append(el('h3','rm-title','縣市議員'),lab);
+  const head=el('div','rl-head'),body=el('div','cs-body'),link=el('a','reader-link');
+  const show=()=>{const s=scope==='all'?c:c.counties[scope];head.replaceChildren(el('strong',null,'開票完成'),el('span','small',(scope==='all'?'全國｜':names.get(scope)+'｜')+'中選會已標示全部 '+nf.format(s.seats)+' 席當選｜'+nf.format(s.races)+' 個選區'));body.replaceChildren(...seatBody(s));link.textContent=(scope==='all'?'各選區當選人與議員選區地圖':names.get(scope)+'各選區當選人與選區地圖')+' →';link.href='results.html?'+(scope==='all'?'':'county='+scope+'&')+'office=council'};
+  sel.addEventListener('change',()=>{scope=sel.value;show()});show();
+  box.append(top,head,body,el('p','small','依各當選人之推薦政黨統計，與結果頁「政黨提名與當選席次」相同。'),link);box.hidden=false}
  function load(){if(Date.now()<opening)return;Promise.all(['data/taiwan-counties-map.json','data/results-map.json?t='+Date.now()].map(u=>fetch(u,{cache:u.includes('?t=')?'no-store':'default'}).then(r=>r.ok?r.json():Promise.reject()))).then(([g,m])=>{if(Object.keys(g.counties||{}).length===22&&Array.isArray(m.counties)&&m.counties.length===22)draw(g,m)}).catch(()=>{})}
- load();setInterval(()=>{if(!document.hidden)load()},180000);})();
+ let archived=false;load();setInterval(()=>{if(!document.hidden&&!archived)load()},180000);})();

@@ -62,9 +62,26 @@ def main():
         for v in won:
             p = parties.get(v["id"], ["待核"])[0]
             tally[p] = tally.get(p, 0) + 1
-    order = sorted(tally.items(), key=lambda x: (x[0] in ("無", "待核"), -x[1], x[0]))
+    ranked = lambda t: [{"party": p, "seats": n} for p, n in sorted(t.items(), key=lambda x: (x[0] in ("無", "待核"), -x[1], x[0]))]
+    by_county, by_district = {}, {}
+    for k in seats:
+        code = k.split("-")[0]
+        cc = by_county.setdefault(code, {"races": 0, "final_races": 0, "seats": 0, "elected": 0, "tally": {}})
+        cc["races"] += 1; cc["seats"] += seats[k]
+        if k not in final:
+            continue
+        t = {}
+        for v in snap["races"][k]["candidates"]:
+            if v.get("elected"):
+                p = parties.get(v["id"], ["待核"])[0]
+                t[p] = t.get(p, 0) + 1; cc["tally"][p] = cc["tally"].get(p, 0) + 1
+        cc["final_races"] += 1; cc["elected"] += seats[k]
+        by_district[k] = {"seats": seats[k], "parties": ranked(t)}
     council = {"races": len(seats), "final_races": len(final), "seats": sum(seats.values()), "elected": sum(tally.values()),
-               "parties": [{"party": p, "seats": n} for p, n in order]}
+               "parties": ranked(tally),
+               "counties": {k: {"races": v["races"], "final_races": v["final_races"], "seats": v["seats"], "elected": v["elected"],
+                                "parties": ranked(v["tally"])} for k, v in by_county.items()},
+               "districts": by_district}
     out = {"version": "0.1.82", "published_at": latest, "stations": {"reported": rep_sum, "total": tot_sum},
            "note": "依中選會計票網站各縣市長得票數；未標示當選前僅顯示目前得票最高者，當選以中選會公告為準。",
            "counties": counties, "council": council}

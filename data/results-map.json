@@ -648,6 +648,3567 @@
     "party": "無",
     "seats": 220
    }
-  ]
+  ],
+  "counties": {
+   "01": {
+    "races": 8,
+    "final_races": 8,
+    "seats": 61,
+    "elected": 61,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 28
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 23
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 6
+     },
+     {
+      "party": "新黨",
+      "seats": 1
+     },
+     {
+      "party": "社會民主黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "02": {
+    "races": 13,
+    "final_races": 13,
+    "seats": 68,
+    "elected": 68,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 31
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 30
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 4
+     }
+    ]
+   },
+   "03": {
+    "races": 17,
+    "final_races": 17,
+    "seats": 65,
+    "elected": 65,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 29
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 28
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 5
+     }
+    ]
+   },
+   "04": {
+    "races": 13,
+    "final_races": 13,
+    "seats": 57,
+    "elected": 57,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 26
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 15
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "台聯黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 14
+     }
+    ]
+   },
+   "05": {
+    "races": 15,
+    "final_races": 15,
+    "seats": 65,
+    "elected": 65,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 33
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 26
+     },
+     {
+      "party": "無",
+      "seats": 6
+     }
+    ]
+   },
+   "06": {
+    "races": 14,
+    "final_races": 14,
+    "seats": 65,
+    "elected": 65,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 30
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 24
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 9
+     }
+    ]
+   },
+   "07": {
+    "races": 14,
+    "final_races": 14,
+    "seats": 37,
+    "elected": 37,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 17
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 7
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 4
+     },
+     {
+      "party": "勞動黨",
+      "seats": 2
+     },
+     {
+      "party": "時代力量",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 5
+     }
+    ]
+   },
+   "08": {
+    "races": 8,
+    "final_races": 8,
+    "seats": 38,
+    "elected": 38,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 10
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 8
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 19
+     }
+    ]
+   },
+   "09": {
+    "races": 10,
+    "final_races": 10,
+    "seats": 55,
+    "elected": 55,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 26
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 16
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 10
+     }
+    ]
+   },
+   "10": {
+    "races": 8,
+    "final_races": 8,
+    "seats": 37,
+    "elected": 37,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 13
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 8
+     },
+     {
+      "party": "無",
+      "seats": 16
+     }
+    ]
+   },
+   "11": {
+    "races": 8,
+    "final_races": 8,
+    "seats": 45,
+    "elected": 45,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 13
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 8
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 22
+     }
+    ]
+   },
+   "12": {
+    "races": 7,
+    "final_races": 7,
+    "seats": 37,
+    "elected": 37,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 21
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 7
+     },
+     {
+      "party": "無",
+      "seats": 9
+     }
+    ]
+   },
+   "13": {
+    "races": 16,
+    "final_races": 16,
+    "seats": 55,
+    "elected": 55,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 19
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 16
+     },
+     {
+      "party": "無",
+      "seats": 20
+     }
+    ]
+   },
+   "14": {
+    "races": 16,
+    "final_races": 16,
+    "seats": 30,
+    "elected": 30,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 17
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 10
+     }
+    ]
+   },
+   "15": {
+    "races": 10,
+    "final_races": 10,
+    "seats": 33,
+    "elected": 33,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 14
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 6
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 12
+     }
+    ]
+   },
+   "16": {
+    "races": 13,
+    "final_races": 13,
+    "seats": 34,
+    "elected": 34,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 14
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 12
+     },
+     {
+      "party": "親民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 7
+     }
+    ]
+   },
+   "17": {
+    "races": 6,
+    "final_races": 6,
+    "seats": 19,
+    "elected": 19,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 13
+     }
+    ]
+   },
+   "18": {
+    "races": 9,
+    "final_races": 9,
+    "seats": 32,
+    "elected": 32,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 13
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 11
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 2
+     },
+     {
+      "party": "親民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 5
+     }
+    ]
+   },
+   "19": {
+    "races": 7,
+    "final_races": 7,
+    "seats": 35,
+    "elected": 35,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 12
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 9
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 5
+     },
+     {
+      "party": "時代力量",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 6
+     }
+    ]
+   },
+   "20": {
+    "races": 2,
+    "final_races": 2,
+    "seats": 23,
+    "elected": 23,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 8
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 6
+     },
+     {
+      "party": "無",
+      "seats": 9
+     }
+    ]
+   },
+   "21": {
+    "races": 3,
+    "final_races": 3,
+    "seats": 19,
+    "elected": 19,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 13
+     }
+    ]
+   },
+   "22": {
+    "races": 4,
+    "final_races": 4,
+    "seats": 9,
+    "elected": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "無",
+      "seats": 4
+     }
+    ]
+   }
+  },
+  "districts": {
+   "01-council-1": {
+    "seats": 12,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 5
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "新黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "01-council-2": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "01-council-3": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "01-council-4": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "01-council-5": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "01-council-6": {
+    "seats": 13,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 7
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "社會民主黨",
+      "seats": 1
+     }
+    ]
+   },
+   "01-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "01-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-1": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-2": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "02-council-3": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-4": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 5
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-5": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-6": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-7": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-8": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 5
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-9": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "02-council-10": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-11": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "02-council-12": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "02-council-13": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-1": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-2": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-3": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-4": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-5": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-6": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-7": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-8": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-9": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-10": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-11": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "03-council-12": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "03-council-13": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-14": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-15": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-16": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "03-council-17": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-1": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-2": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-3": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-4": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-5": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-6": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "04-council-7": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台聯黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-8": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     }
+    ]
+   },
+   "04-council-9": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-10": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "04-council-11": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "04-council-12": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "04-council-13": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "05-council-1": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "05-council-2": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "05-council-3": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     }
+    ]
+   },
+   "05-council-4": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     }
+    ]
+   },
+   "05-council-5": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "05-council-6": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "05-council-7": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "05-council-8": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     }
+    ]
+   },
+   "05-council-9": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     }
+    ]
+   },
+   "05-council-10": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "05-council-11": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "05-council-12": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "05-council-13": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "05-council-14": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "05-council-15": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-1": {
+    "seats": 12,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "06-council-2": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "06-council-3": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     }
+    ]
+   },
+   "06-council-4": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "06-council-5": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-6": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-7": {
+    "seats": 11,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "06-council-8": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-9": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-10": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-11": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-12": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-13": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "06-council-14": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "07-council-1": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "時代力量",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-2": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 2
+     },
+     {
+      "party": "時代力量",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-3": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "勞動黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-4": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-5": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     }
+    ]
+   },
+   "07-council-6": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "勞動黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-9": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-10": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-11": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-12": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-13": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "07-council-14": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "08-council-1": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "08-council-2": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "08-council-3": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 4
+     }
+    ]
+   },
+   "08-council-4": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "08-council-5": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 4
+     }
+    ]
+   },
+   "08-council-6": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "08-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "08-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "09-council-1": {
+    "seats": 12,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 5
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "09-council-2": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "09-council-3": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "09-council-4": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "09-council-5": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "09-council-6": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "09-council-7": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "09-council-8": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "09-council-9": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "09-council-10": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "10-council-1": {
+    "seats": 10,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 5
+     }
+    ]
+   },
+   "10-council-2": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 5
+     }
+    ]
+   },
+   "10-council-3": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "10-council-4": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "10-council-5": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "10-council-6": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "10-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "10-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "11-council-1": {
+    "seats": 10,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "11-council-2": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "11-council-3": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 6
+     }
+    ]
+   },
+   "11-council-4": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "11-council-5": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 4
+     }
+    ]
+   },
+   "11-council-6": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "11-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "11-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "12-council-1": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 5
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "12-council-2": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 4
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "12-council-3": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "12-council-4": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "12-council-5": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "12-council-6": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 5
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "12-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-1": {
+    "seats": 12,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 5
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "13-council-2": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 4
+     }
+    ]
+   },
+   "13-council-3": {
+    "seats": 10,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "13-council-4": {
+    "seats": 8,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "13-council-5": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-6": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-9": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-10": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-11": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-12": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-13": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-14": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-15": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "13-council-16": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-1": {
+    "seats": 10,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "14-council-2": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-3": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-4": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-5": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-6": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-7": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-9": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-10": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-11": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-12": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-13": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-14": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-15": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "14-council-16": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-1": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-2": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-3": {
+    "seats": 10,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 4
+     }
+    ]
+   },
+   "15-council-4": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-5": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "15-council-6": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-9": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "15-council-10": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-1": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-2": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-3": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-4": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-5": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-6": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-7": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-8": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-9": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-10": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-11": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-12": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "親民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "16-council-13": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "17-council-1": {
+    "seats": 11,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 6
+     }
+    ]
+   },
+   "17-council-2": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "17-council-3": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "17-council-4": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "17-council-5": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "17-council-6": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "18-council-1": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "18-council-2": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "18-council-3": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "18-council-4": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     }
+    ]
+   },
+   "18-council-5": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 4
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     }
+    ]
+   },
+   "18-council-6": {
+    "seats": 3,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "18-council-7": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "親民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "18-council-8": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "18-council-9": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "19-council-1": {
+    "seats": 12,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 2
+     },
+     {
+      "party": "時代力量",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "19-council-2": {
+    "seats": 4,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "19-council-3": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     }
+    ]
+   },
+   "19-council-4": {
+    "seats": 9,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "時代力量",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "19-council-5": {
+    "seats": 6,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "時代力量",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "19-council-6": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "19-council-7": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "20-council-1": {
+    "seats": 10,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 5
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "20-council-2": {
+    "seats": 13,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 3
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 3
+     },
+     {
+      "party": "無",
+      "seats": 7
+     }
+    ]
+   },
+   "21-council-1": {
+    "seats": 10,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "台灣民眾黨",
+      "seats": 1
+     },
+     {
+      "party": "民主進步黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 6
+     }
+    ]
+   },
+   "21-council-2": {
+    "seats": 7,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 5
+     }
+    ]
+   },
+   "21-council-3": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "無",
+      "seats": 2
+     }
+    ]
+   },
+   "22-council-1": {
+    "seats": 5,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 2
+     },
+     {
+      "party": "無",
+      "seats": 3
+     }
+    ]
+   },
+   "22-council-2": {
+    "seats": 2,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     },
+     {
+      "party": "無",
+      "seats": 1
+     }
+    ]
+   },
+   "22-council-3": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   },
+   "22-council-4": {
+    "seats": 1,
+    "parties": [
+     {
+      "party": "中國國民黨",
+      "seats": 1
+     }
+    ]
+   }
+  }
  }
 }

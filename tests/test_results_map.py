@@ -67,6 +67,18 @@ class ResultsMapTests(unittest.TestCase):
             self.assertEqual(tally, {"中國國民黨": 344, "民主進步黨": 309, "無": 220, "台灣民眾黨": 34, "時代力量": 5, "勞動黨": 2,
                                      "親民黨": 2, "新黨": 1, "台聯黨": 1, "社會民主黨": 1})
             self.assertEqual(c["parties"][-1]["party"], "無")
+        total = {}
+        for code, x in c["counties"].items():
+            self.assertEqual(x["seats"], sum(seats[k] for k in seats if k.startswith(code + "-")), code)
+            if x["final_races"] == x["races"]:
+                self.assertEqual(sum(p["seats"] for p in x["parties"]), x["seats"], code)
+            for p in x["parties"]:
+                total[p["party"]] = total.get(p["party"], 0) + p["seats"]
+            self.assertEqual(sum(p["seats"] for p in x["parties"]),
+                             sum(sum(p["seats"] for p in c["districts"][k]["parties"]) for k in c["districts"] if k.startswith(code + "-")), code)
+        self.assertEqual(total, tally)
+        for k, d in c["districts"].items():
+            self.assertEqual(d["seats"], seats[k]); self.assertEqual(sum(p["seats"] for p in d["parties"]), seats[k], k)
 
 
 if __name__ == "__main__":

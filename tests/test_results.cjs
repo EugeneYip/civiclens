@@ -22,3 +22,12 @@ const H={national:{chief_seats:[{party:"甲黨",seats:2}],council_parties:[{part
 assert.equal(priorSeats(H,"all","chief").get("甲黨"),2);assert.equal(priorSeats(H,"all","council").get("無推薦政黨"),3);
 assert.equal(priorSeats(H,"county","chief","01").get("乙黨"),undefined);assert.equal(priorSeats(H,"county","council","01").get("乙黨"),4);assert.equal(priorSeats(null,"all","chief").size,0);
 console.log("PASS: prior-term seats come only from the official historical dataset");
+{// Home seat blocks (data/results-map.json) must equal what the results page computes from the validated snapshot.
+ const fs=require("node:fs"),path=require("node:path"),D=f=>JSON.parse(fs.readFileSync(path.join(__dirname,"../data",f),"utf8"));
+ const snap=D("results-snapshot.json"),pm=D("party-summary.json").candidates,map=D("results-map.json").council,dist=D("council-districts.json");
+ const groups=[...D("published-roster.json").districts,...D("national-roster-supplement.json").districts].filter(g=>g.office==="council");
+ const seatOf={};for(const c of dist.counties)for(const d of c.districts)seatOf[d.id]=d.seats;const seatsFor=g=>seatOf[g.id],t=Date.parse(snap.races["01-council-1"].published_at)+1;
+ const asObj=s=>Object.fromEntries([...s.byParty].map(([k,n])=>[k,n])),fromMap=x=>Object.fromEntries(x.parties.map(p=>[partyName(p.party),p.seats]));
+ let nd=0;for(const g of groups){const s=partySeats([g],snap.races,seatsFor,pm,t);if(s.finalRaces!==1)continue;assert.deepEqual(asObj(s),fromMap(map.districts[g.id]),g.id);nd++}
+ for(const [code,x] of Object.entries(map.counties)){const s=partySeats(groups.filter(g=>g.county===code),snap.races,seatsFor,pm,t);assert.equal(s.finalRaces,x.final_races,code);assert.deepEqual(asObj(s),fromMap(x),code)}
+ assert.equal(nd,map.final_races);console.log("PASS: home and candidate-list seat blocks equal the results-page computation for "+nd+" districts and "+Object.keys(map.counties).length+" counties");}
