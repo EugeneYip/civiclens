@@ -14,6 +14,10 @@ const assert = require("node:assert/strict");
   await page.locator(".person-row").first().waitFor();
   if(Date.now()>=Date.parse("2026-11-28T16:00:00+08:00")){await page.locator(".seat-block").waitFor();assert.ok((await page.locator(".seat-block").innerText()).includes("本選區當選 12 席"),"district seat block in the candidate list");await page.locator(".person-row .person-result").first().waitFor();assert.equal(await page.locator(".person-row .elected-tag").count(),12,"Taipei council district 1 shows its 12 CEC-marked winners");assert.equal(await page.locator(".person-row .person-result").count(),20,"every candidate shows the official vote count")}
   assert.equal(await page.locator(".person-open .person-chev").count(),await page.locator(".person-row").count(),"expand control uses a chevron");
+  {const fold=page.locator("#district-options .district-fold");assert.equal(await fold.count(),1,"phone folds the district buttons");assert.equal(await fold.evaluate(d=>d.open),false);assert.ok((await fold.locator("summary").innerText()).includes("第1選舉區"));
+   await fold.locator("summary").click();await fold.locator(".district-grid button",{hasText:"第2選舉區"}).click();await page.locator("#district-options .district-fold summary",{hasText:"第2選舉區"}).waitFor();
+   assert.equal(await page.locator("#district-options .district-fold").evaluate(d=>d.open),false,"fold closes after a pick");await page.locator(".person-row").first().waitFor();
+   await page.goto("http://127.0.0.1:8765/?county=01&office=council&district=1",{waitUntil:"networkidle"});await page.locator(".person-row").first().waitFor()}
   assert.equal(requests.filter(u=>/chief-policy-sources|policy-review-baseline|reviewed-policy-pilot|historical-review/.test(u)).length,0,"chief-only data requested on council page");
   await page.goto("http://127.0.0.1:8765/?county=05&office=chief&candidate=05-chief-4",{waitUntil:"networkidle"});
   await page.locator("#person-05-chief-4").waitFor();
