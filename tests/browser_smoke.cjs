@@ -299,10 +299,16 @@ const assert = require("node:assert/strict");
    assert.ok((await fp.evaluate(()=>document.activeElement?.dataset?.fkey||"")).startsWith("t"),"focus returns to the compare button after re-render");
    assert.ok((await fp.locator(".compare-bar").innerText()).includes("已選 1／3 人"),"sticky comparison bar");assert.ok(await fp.locator(".cb-go").isDisabled());
    assert.equal(await fp.locator("#office option[value=\"2\"]").evaluate(o=>o.hidden),true,"Taipei has no township elections, so that choice is hidden");
+   assert.equal(await fp.locator(".cb-go").textContent(),"再選 1 人");
    assert.equal(await fp.locator("#explorer-status").getAttribute("role"),null);assert.equal(await fp.locator("#candidate-search-results").getAttribute("aria-live"),null);
    await fp.goto("http://127.0.0.1:8765/?county=05&office=chief&view=video",{waitUntil:"networkidle"});await fp.locator(".video-card").first().waitFor();
    assert.equal(await fp.locator(".video-card").count(),1,"one card per hearing: the schedule-only entry is merged into the video card");assert.ok((await fp.locator(".video-notes").textContent()).includes("影片查核說明"));
    await fp.close()}
+  {// Back button: return to the same candidate row (own context: the clock installed above would freeze the restore timer)
+   const bctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),bp=await bctx.newPage();bp.on("pageerror",e=>errors.push(String(e)));await bp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await bp.goto("http://127.0.0.1:8765/?county=01&office=council&district=1",{waitUntil:"networkidle"});await bp.locator(".person-row").nth(3).waitFor();await bp.locator(".person-row").nth(3).evaluate(e=>e.scrollIntoView({block:"start"}));await bp.waitForTimeout(300);
+   const y0=await bp.evaluate(()=>scrollY);await bp.locator("#council-sum a").evaluate(a=>a.click());await bp.waitForURL(/results\.html/);await bp.goBack({waitUntil:"networkidle"});
+   for(let i=0;i<30&&Math.abs((await bp.evaluate(()=>scrollY))-y0)>40;i++)await bp.waitForTimeout(100);const y1=await bp.evaluate(()=>scrollY);assert.ok(Math.abs(y1-y0)<=40,"back button returns to the same candidate row: "+y0+" vs "+y1);await bctx.close()}
   const rp=await ctx.newPage();await rp.clock.install({time:new Date("2026-11-28T20:00:00+08:00")});
   await rp.route("**/*",route=>{const u=route.request().url();if(u.includes("/data/results-snapshot.json"))return route.fulfill({contentType:"application/json",body:JSON.stringify({version:"0.1.22",races:{"22-chief":{status:"final",source:"https://info.cec.gov.tw/vote2026/test",published_at:"2026-11-28T19:00:00+08:00",valid_votes:3000,candidates:[{id:"22-chief-1",name:"王忠銘",number:1,votes:1000,elected:false},{id:"22-chief-2",name:"曹爾元",number:2,votes:2000,elected:true}]}}})});return u.startsWith("http://127.0.0.1:8765/")?route.continue():route.abort()});
   rp.on("pageerror",e=>errors.push(String(e)));

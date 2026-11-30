@@ -45,7 +45,7 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
 (()=>{const host=document.getElementById('results-map');if(!host)return;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW'),NS='http://www.w3.org/2000/svg';
  const PC={'中國國民黨':'#2f5ea8','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b'},OTHER='#9c7f55',col=p=>PC[p]||OTHER,pname=p=>p==='無'?'無推薦政黨':p;const SMALL=['10017','10018','10020'];
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
- const time=s=>new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const time=s=>new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).replace(' ','\u00a0');
  const okSrc=s=>{try{const u=new URL(s);return u.protocol==='https:'&&u.hostname==='vote.cec.gov.tw'}catch{return false}};
  function word(c){if(!c.leader)return c.status==='none'?'尚無票數':'同票';return c.status==='final'?'當選':c.status==='all_reported'?'預計當選':'領先'}
  function draw(geo,m){host.replaceChildren();const rows=m.counties.filter(c=>c.status==='none'||(okSrc(c.source)&&Date.parse(c.published_at)>=opening));
@@ -83,3 +83,12 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
   box.append(top,head,body,el('p','small','依各當選人之推薦政黨統計，與結果頁「政黨提名與當選席次」相同。'),link);box.hidden=false}
  function load(){if(Date.now()<opening)return;Promise.all(['data/taiwan-counties-map.json','data/results-map.json?t='+Date.now()].map(u=>fetch(u,{cache:u.includes('?t=')?'no-store':'default'}).then(r=>r.ok?r.json():Promise.reject()))).then(([g,m])=>{if(Object.keys(g.counties||{}).length===22&&Array.isArray(m.counties)&&m.counties.length===22)draw(g,m)}).catch(()=>{})}
  let archived=false;load();setInterval(()=>{if(!document.hidden&&!archived)load()},180000);})();
+// Back/forward and reload: the browser restores the scroll position before the results map and the
+// candidate list exist, so the page lands at its bottom. Remember the element at the top of the screen
+// and return to it once it has been rendered again.
+(()=>{const KEY=()=>'civiclens-pos:'+location.pathname+location.search;try{history.scrollRestoration='manual'}catch{return}
+ addEventListener('pagehide',()=>{let a=null;for(const e of document.querySelectorAll('main [id], #results [id]')){if(e.closest('[hidden]'))continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>0){a={id:e.id,top:Math.round(r.top)};if(r.top>=0)break}}try{sessionStorage.setItem(KEY(),JSON.stringify({y:Math.round(scrollY),a}))}catch{}});
+ const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;if(nav!=='back_forward'&&nav!=='reload')return;let saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY())||'null')}catch{}if(!saved||!(saved.y>0))return;
+ window.civiclensRestoring=saved;let stop=false,n=0;const quit=()=>{stop=true};for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,quit,{once:true,passive:true});
+ const step=()=>{if(stop||n++>60)return;const el=saved.a&&document.getElementById(saved.a.id);if(el&&el.getBoundingClientRect().height){scrollTo(0,el.getBoundingClientRect().top+scrollY-saved.a.top);if(n>8)return}else if(document.documentElement.scrollHeight>=saved.y+innerHeight)scrollTo(0,saved.y);setTimeout(step,100)};
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',step);else step()})();
