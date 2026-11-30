@@ -1,4 +1,4 @@
-const assert=require("node:assert/strict"),{validateRace,opening,officialSource,partySeats,partyName,priorSeats}=require("../scripts/results.js");
+const assert=require("node:assert/strict"),{validateRace,opening,officialSource,partySeats,partyName,priorSeats,partyRows,plurality,reservedNote}=require("../scripts/results.js");
 const g={candidates:[{id:"a",name:"甲",number:1},{id:"b",name:"乙",number:2}]},now=opening+3600000;
 const p={status:"preliminary",source:"https://web.cec.gov.tw/central/article/123",published_at:new Date(opening+60000).toISOString(),valid_votes:10,candidates:[{id:"a",name:"甲",number:1,votes:5}]};
 assert.ok(validateRace(p,g,1,now));assert.equal(validateRace(p,g,1,opening-1),null);
@@ -22,6 +22,14 @@ const H={national:{chief_seats:[{party:"甲黨",seats:2}],council_parties:[{part
 assert.equal(priorSeats(H,"all","chief").get("甲黨"),2);assert.equal(priorSeats(H,"all","council").get("無推薦政黨"),3);
 assert.equal(priorSeats(H,"county","chief","01").get("乙黨"),undefined);assert.equal(priorSeats(H,"county","council","01").get("乙黨"),4);assert.equal(priorSeats(null,"all","chief").size,0);
 console.log("PASS: prior-term seats come only from the official historical dataset");
+{const T={candidates:10,parties:[{party:"甲黨",candidates:6},{party:"乙黨",candidates:3},{party:"無",candidates:1}]},S={races:1,finalRaces:0,byParty:new Map()};
+ const r=partyRows(T,S,new Map([["甲黨",1],["丙黨",2]]));
+ assert.deepEqual(r.map(x=>x.prior),[1,0,0,2],"once the prior map empties, later parties still show 0 rather than —");assert.equal(r[3].name,"丙黨");assert.equal(r[3].share,null);assert.ok(r.every(x=>x.seats===null));
+ assert.ok(partyRows(T,S,new Map()).every(x=>x.prior===null),"no prior-term data at all shows —");
+ const F={races:1,finalRaces:1,byParty:new Map([["乙黨",1]])};assert.deepEqual(partyRows(T,F,new Map()).map(x=>[x.name,x.seats]),[["乙黨",1],["甲黨",0],["無推薦政黨",0]],"completed scope sorts by seats with unaffiliated last");}
+console.log("PASS: party table rows keep 0 for parties without prior seats");
+assert.equal(plurality(["甲黨","甲黨","乙黨"]),"甲黨");assert.equal(plurality(["甲黨","乙黨"]),"__tie");assert.equal(plurality([]),null);assert.equal(plurality(null),null);
+console.log("PASS: council map plurality rule (single leader, tie, none marked)");
 {// Home seat blocks (data/results-map.json) must equal what the results page computes from the validated snapshot.
  const fs=require("node:fs"),path=require("node:path"),D=f=>JSON.parse(fs.readFileSync(path.join(__dirname,"../data",f),"utf8"));
  const snap=D("results-snapshot.json"),pm=D("party-summary.json").candidates,map=D("results-map.json").council,dist=D("council-districts.json");
@@ -30,4 +38,12 @@ console.log("PASS: prior-term seats come only from the official historical datas
  const asObj=s=>Object.fromEntries([...s.byParty].map(([k,n])=>[k,n])),fromMap=x=>Object.fromEntries(x.parties.map(p=>[partyName(p.party),p.seats]));
  let nd=0;for(const g of groups){const s=partySeats([g],snap.races,seatsFor,pm,t);if(s.finalRaces!==1)continue;assert.deepEqual(asObj(s),fromMap(map.districts[g.id]),g.id);nd++}
  for(const [code,x] of Object.entries(map.counties)){const s=partySeats(groups.filter(g=>g.county===code),snap.races,seatsFor,pm,t);assert.equal(s.finalRaces,x.final_races,code);assert.deepEqual(asObj(s),fromMap(x),code)}
- assert.equal(nd,map.final_races);console.log("PASS: home and candidate-list seat blocks equal the results-page computation for "+nd+" districts and "+Object.keys(map.counties).length+" counties");}
+ assert.equal(nd,map.final_races);console.log("PASS: home and candidate-list seat blocks equal the results-page computation for "+nd+" districts and "+Object.keys(map.counties).length+" counties");
+ // Women's reserved seat note: built only from the CEC marks, with ranks by votes.
+ assert.equal(reservedNote(snap.races["11-council-1"]),"本選區依婦女保障名額規定，由得票第11位之廖郁賢（●）當選；得票第10位之邱世文未當選。");
+ assert.deepEqual(Object.keys(snap.races).filter(k=>reservedNote(snap.races[k])),["11-council-1"]);assert.equal(reservedNote({...snap.races["11-council-1"],status:"preliminary"}),"");assert.equal(reservedNote(null),"");
+ console.log("PASS: reserved-seat note appears only where the CEC marked ● or -");
+ // Regression: 彰化縣 chief — a party absent from the prior term shows 0 even after the prior map is used up.
+ const H2=D("historical-results-2022.json"),ps=D("party-summary.json"),chief=[...D("published-roster.json").districts,...D("national-roster-supplement.json").districts].filter(g=>g.office==="chief"&&g.county==="09");
+ const rows=partyRows(ps.counties["09"].chief,partySeats(chief,snap.races,()=>1,pm,t),priorSeats(H2,"county","chief","09"));
+ assert.equal(chief.length,1);assert.ok(rows.length>1&&rows.every(x=>Number.isInteger(x.prior)),JSON.stringify(rows));console.log("PASS: 彰化縣 chief party rows show a prior-term count on every row");}
