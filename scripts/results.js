@@ -42,7 +42,7 @@ function priorSeats(h,scope,role,code){
 // matched: a party with no prior seats shows 0, and "—" only when no prior-term data exists at all.
 function partyRows(t,s,prior){
  const hasPrior=prior.size>0,left=new Map(prior),done=s.races>0&&s.finalRaces===s.races,last=x=>["無推薦政黨","政黨欄位待核"].includes(partyName(x.party));
- const list=done?[...t.parties].sort((a,b)=>last(a)-last(b)||(s.byParty.get(partyName(b.party))||0)-(s.byParty.get(partyName(a.party))||0)||b.candidates-a.candidates):t.parties;
+ const list=done?[...t.parties].sort((a,b)=>last(a)-last(b)||(s.byParty.get(partyName(b.party))||0)-(s.byParty.get(partyName(a.party))||0)||(partyName(a.party)<partyName(b.party)?-1:partyName(a.party)>partyName(b.party)?1:0)):t.parties;  // ties by name, as in the seat panels and home blocks
  const seat=name=>s.finalRaces?s.byParty.get(name)||0:null,out=[];
  for(const x of list){const name=partyName(x.party);out.push({name,candidates:x.candidates,share:x.candidates/t.candidates*100,seats:seat(name),prior:hasPrior?left.get(name)||0:null});left.delete(name)}
  for(const [name,n] of left)if(n)out.push({name,candidates:0,share:null,seats:seat(name),prior:n});
@@ -82,9 +82,9 @@ if(typeof document!=="undefined")(()=>{
   const t=scope==="all"?data.parties.national[role]:data.parties.counties[c.code]?.[role];if(!t)return;
   const groups=data.groups.filter(g=>g.office===role&&(scope==="all"||g.county===c.code));
   const s=partySeats(groups,data.snapshot.races,seatsFor,data.parties.candidates,Date.now());
-  const where=scope==="all"?"全國":c.name,label=where+"｜"+(role==="chief"?"縣市長":"縣市議員");
+  const where=scope==="all"?"全國":c.name,label=where+"｜"+(role==="chief"?"縣市長":"縣市議員"),office=scope==="all"?(role==="chief"?"縣市長":"縣市議員"):(role==="chief"?"長":"議員");
   $("party-heading").textContent="政黨提名與當選席次｜"+label;
-  $("party-caption").textContent=where+(role==="chief"?"縣市長":"縣市議員")+"政黨提名與當選席次";
+  $("party-caption").textContent=where+office+"政黨提名與當選席次";
   st.textContent=fmt.format(t.candidates)+" 位候選人 · 應選 "+fmt.format(s.seats)+" 席 · "+(s.finalRaces?"已開票完成並標示當選 "+s.finalRaces+"／"+s.races+" 個"+(role==="chief"?"縣市":"選區")+"（"+s.finalSeats+" 席）":"尚無開票完成之選區，當選席次不推估");
   for(const r of partyRows(t,s,priorSeats(data.history,scope,role,c.code))){
    const tr=el("tr"),name=el("th",r.name),share=el("td");name.scope="row";
@@ -104,14 +104,14 @@ if(typeof document!=="undefined")(()=>{
   seatPanel(db,"第"+number+"選舉區當選席次","依推薦政黨統計",group?partySeats([group],data.snapshot.races,seatsFor,data.parties.candidates,now):null)}
  function renderHistory(c,role){
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
-  const h=data.history?.counties[c.code];$("history-heading").textContent="前屆結果參考｜111年"+c.name+(role==="chief"?"縣市長":"議員（全縣市）");
+  const h=data.history?.counties[c.code];$("history-heading").textContent="前屆結果參考｜111年"+c.name+(role==="chief"?"長":"議員（全縣市）");
   $("history-caption").textContent="111年"+c.name+(role==="chief"?"長"+(c.code==="20"?"重行":"")+"選舉各候選人結果":"議員各政黨結果");
   $("history-note").hidden=!(c.code==="20"&&role==="chief");
   if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}
   const th=(t,s="col")=>{const x=el("th",t);x.scope=s;return x};
   if(role==="chief"){const x=h.chief;head.append(th("號次"),th("候選人"),th("得票"),th("得票率"),th("結果"));
-   st.textContent=x.election+"（"+x.vote_date+"）｜有效票 "+fmt.format(x.valid_votes)+"｜投票率 "+x.turnout_percent+"%";
-   for(const v of x.candidates){const tr=el("tr"),nm=th(v.name+(v.incumbent?"（時任）":""),"row"),ps=el("span",partyName(v.party)),rc=el("td"),rt=el("span",v.elected?"當選":"未當選");ps.className="party-sub";nm.append(ps);rt.className="res";rc.append(rt);tr.append(el("td",String(v.number)),nm,el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),rc);if(v.elected)tr.className="elected";body.append(tr)}}
+   st.textContent=x.election+"（"+x.vote_date+"）｜有效票 "+fmt.format(x.valid_votes)+"｜投票率 "+Number(x.turnout_percent).toFixed(2)+"%";
+   for(const v of x.candidates){const tr=el("tr"),nm=th(v.name+(v.incumbent?"（時任"+(c.name.endsWith("市")?"市長":"縣長")+"）":""),"row"),ps=el("span",partyName(v.party)),rc=el("td"),rt=el("span",v.elected?"當選":"未當選");ps.className="party-sub";nm.append(ps);rt.className="res";rc.append(rt);tr.append(el("td",String(v.number)),nm,el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),rc);if(v.elected)tr.className="elected";body.append(tr)}}
   else{const x=h.council;head.append(th("政黨"),th("候選人"),th("得票"),th("當選席次"));
    st.textContent="111年議員選舉（含"+x.types.join("、")+"選區）｜"+x.districts+" 個選區、"+fmt.format(x.candidates)+" 位候選人、"+x.seats+" 席；本屆應選 "+data.districts.counties.find(d=>d.code===c.code).seats+" 席，選區劃分可能不同。";
    for(const v of x.parties){const tr=el("tr");tr.append(th(partyName(v.party),"row"),el("td",fmt.format(v.candidates)),el("td",fmt.format(v.votes)),el("td",fmt.format(v.seats)));body.append(tr)}}
@@ -147,7 +147,7 @@ if(typeof document!=="undefined")(()=>{
   const group=data.groups.find(g=>g.county===c.code&&g.office===role&&(role==="chief"||g.number===number));
   const seats=role==="chief"?1:data.districts.counties.find(x=>x.code===c.code).districts.find(d=>d.number===number)?.seats;
   const where=role==="chief"?c.name+"長":c.name+"議員第"+number+"選舉區";
-  headline.textContent=c.name+(role==="chief"?"｜縣市長":"｜議員第"+number+"選舉區");$("result-body").classList.toggle("council",role==="council");
+  headline.textContent=c.name+(role==="chief"?"｜"+c.name.slice(-1)+"長":"｜議員第"+number+"選舉區");$("result-body").classList.toggle("council",role==="council");
   $("result-caption").textContent=where+"候選人得票";
   summary.textContent="";
   rows.replaceChildren();src.hidden=true;src.removeAttribute("href");
