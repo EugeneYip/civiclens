@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+.pytest_cache/
+# Root-level screenshots are working files, not site content (apple-touch-icon.png is the only root image).
+/*.png
+!/apple-touch-icon.png
