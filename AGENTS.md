@@ -91,6 +91,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main �
 | 公投 | `data/referendum.json`（`scripts/build.py` 的 `render_ref`）、`data/referendum-result.json` |
 | 開票 | `scripts/adapt_cec_vote.py` → `scripts/build_results_snapshot.py` → `data/results-snapshot.json`；`scripts/build_results_map.py`；`scripts/ops/refresh_results.sh` |
 | 地圖 | `scripts/build_map_geometry.py`、`scripts/build_council_maps.py`（圖資：taiwan-atlas，源自內政部國土測繪中心） |
+| 歷屆紀錄 | `history-2024.html` + `scripts/history.js` + `assets/history.css`；資料 `data/history-2024.json`（`scripts/import_national_2024.py` 自 db.cec.gov.tw 匯入，`tests/test_history_2024.py` 核對） |
 | 預覽圖 | `assets/og-image.png`（1200×630，以 HTML 渲染產生；不含政黨顏色） |
 
 ## 7. 已知陷阱（摘要，詳見手冊第六節）
