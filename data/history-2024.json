@@ -1,0 +1,5515 @@
+{
+ "version": "0.1.106",
+ "vote_date": "2024-01-13",
+ "label": "113年（2024）總統副總統及立法委員選舉",
+ "notice": "中選會選舉資料庫之正式結果；本站未作任何估算或補值。",
+ "source": {
+  "database": "https://db.cec.gov.tw/",
+  "files": [
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/P0/00/4d83db17c1707e3defae5dc4d4e9c800/N/00_000_00_000_0000.json",
+    "sha256": "53e33cad80e9276cab86987691174071aa46e6c082c43cf31485139f8b3a386b"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/P0/00/4d83db17c1707e3defae5dc4d4e9c800/N/00_000_00_000_0000.json",
+    "sha256": "cdde7586ed08a774fa8b5e365da820d8d92be86ffeedd652b3104252b123c3fa"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/P0/00/4d83db17c1707e3defae5dc4d4e9c800/C/00_000_00_000_0000.json",
+    "sha256": "8ca796ce664093d3b32a4aab34e8f6a39babbe517c3104ac2ab4de9e42254f01"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/P0/00/4d83db17c1707e3defae5dc4d4e9c800/C/00_000_00_000_0000.json",
+    "sha256": "fadab86e5b54d4191478b7ba38ff6b544ed84c94b11934f1e7c76542c28bba39"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/63_000_00_000_0000.json",
+    "sha256": "1941a18fe64819d6d18ec0f02d8b851b90078b7a245d1777dc215e4713809074"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/63_000_00_000_0000.json",
+    "sha256": "c3ce2b0ee8d8fe569d6d476a92db3c14e812e0cc95d3b6698197e145b3d60b81"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/65_000_00_000_0000.json",
+    "sha256": "259d4d675703a2c16fad32303aa89c7f37f83719ed2ca3e2d151ab5bccaa6647"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/65_000_00_000_0000.json",
+    "sha256": "e3c752f031aaf809a6cc2e25c28e8b673c63355578b7e2c114f67128e4cc8bae"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/66_000_00_000_0000.json",
+    "sha256": "9364dce7247af246f69ca741f8b36649ac23bd09d6afe74a0be104f1bec8c479"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/66_000_00_000_0000.json",
+    "sha256": "0206e06ffe310e77abb36ab6621416b144950cf7e9eff78f6a000b9b3b05adec"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/67_000_00_000_0000.json",
+    "sha256": "4fb19465818ab6cd0d2a4bf712ca1df1ac93d07e8a8af400a7687b9530c21090"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/67_000_00_000_0000.json",
+    "sha256": "5fd53984bb0c8467d4aaaa5e0778e8637201c8d967ee6f623fcb55c3c49cc6a4"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/64_000_00_000_0000.json",
+    "sha256": "179f8ac0e1f1ddbbde5300b15aae7db7aff2e81ff4092a7dbe970a148e285bec"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/64_000_00_000_0000.json",
+    "sha256": "120c61f28dc72d8d24537a4ad520b195f71fee0a23b8e609d3e66ca1fe82401b"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/68_000_00_000_0000.json",
+    "sha256": "1263d5bb8c7856fa47ee92327b366854e374e8ea19d4049896aa5747b7186b66"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/68_000_00_000_0000.json",
+    "sha256": "a445c791da9f6b7b3fb6cde57ea623d9fe4efef5b870fcbeb57ea593d72be291"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_004_00_000_0000.json",
+    "sha256": "b24bbbf624f3d22303bd96f33fce7261b179063a3f57ad2fac458a0927a7e5a4"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_004_00_000_0000.json",
+    "sha256": "3bf68ea5c8cae4106642dcfde3a4ff78f3976a63ada1cd88886399459002627c"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_005_00_000_0000.json",
+    "sha256": "927311f5c56e02a603addd816fe5093439596a3c8d749128f0af63520f7c03d3"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_005_00_000_0000.json",
+    "sha256": "68bc6476d1754d4c7e849e050728ff17464b2749f547a7f16f31b98f5326e3d5"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_007_00_000_0000.json",
+    "sha256": "bf7cb6aaa9d62d68ce532e02504b590858e17e5f1cd816d7e1caec072ebcfcd5"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_007_00_000_0000.json",
+    "sha256": "ed9868c8e61a3cdeccac80e8affaaee27f394d7688d8a065e35f573db13861d1"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_008_00_000_0000.json",
+    "sha256": "f34cf3b11c4afe8d65ebe421cbab7081de5be07d09047c7ff74df8b6aa22a4f4"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_008_00_000_0000.json",
+    "sha256": "c6a281865e63bd1c798d9c93ca8388f26a8212ae7144bb07ed5ffedee0b30412"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_009_00_000_0000.json",
+    "sha256": "7c1aee1645d0f93b34f8348204b705ebb3fdac6369109b8ea6fc04ef2380311c"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_009_00_000_0000.json",
+    "sha256": "2aa98f8f2814ce902b2c6119c44d62bcd3e02c11743b566a77892cd7894baec6"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_010_00_000_0000.json",
+    "sha256": "5cc2e9a6ee3ea4997f8472a4f3ed073bcac9d47e38ee24abc68d2c0fbc910b2c"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_010_00_000_0000.json",
+    "sha256": "d6a27da187ccd9010d3e685b4c3370d11762835d7857a23feaabe3fd1e5ad1ea"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_013_00_000_0000.json",
+    "sha256": "c54a5a62762870ec5cd4e6a25e0612b5e0a1df523071b142deaec7369856c82a"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_013_00_000_0000.json",
+    "sha256": "786833de849d2586ec63b7bf8f6f33c0a084a476fc84a3e0ecb9fd2a7d9810c5"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_014_00_000_0000.json",
+    "sha256": "66f56c73764a2de5828fd5e8b28b794ce5f7d66f9365bddef4e82cdbf7a48d7b"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_014_00_000_0000.json",
+    "sha256": "31734eab251e84d9e505a4942f3684debd518b0a721b1d0ea19fed79d863185d"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_015_00_000_0000.json",
+    "sha256": "b8a400a1d4733ffd7000bd4167cbddb7ac2948e734e5d1a8b29c9f70bcf078d9"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_015_00_000_0000.json",
+    "sha256": "4b2a9155cded9312a986c01c9af6e87dad95db8204ce7dda130a169120adadca"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_002_00_000_0000.json",
+    "sha256": "45298703175fda46229956bbddd6321f89b0b11bc9f694ecd5f2b89f9dd43039"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_002_00_000_0000.json",
+    "sha256": "373a6ac86ec3d835e73fb05d2f41c1f4be60379757df07c6ef1375368a2f4fd3"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_016_00_000_0000.json",
+    "sha256": "12363853405853fcfcd610786151dcc0e48517093c89b8b5b305f8e64ae75e0d"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_016_00_000_0000.json",
+    "sha256": "524f5264e0c7e68f7c2ad325e6e796e8f7ca02a16fe15b46cce10c4e532b0e9a"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_017_00_000_0000.json",
+    "sha256": "ac8739a0d9ac24365213ab8c238459e70fb2ae0eb516398a5e09d39fc4c5d20e"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_017_00_000_0000.json",
+    "sha256": "261daed475b61cf412f65bade0e37d674bf4246ca713c9f89825a6435769ce5d"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_018_00_000_0000.json",
+    "sha256": "9c44cfd3a1da4b8687a6d24e50d6a50a759bae6e780e6870674bda970b4f2445"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_018_00_000_0000.json",
+    "sha256": "90c99a7b44818d67616d448e1b281a1ec30a9ccb2e89bd2c2917a9f358d83515"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_020_00_000_0000.json",
+    "sha256": "8d742cf7539c654f8bff8704649625baef31848ea9723a7c67aeffc7f3953463"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/10_020_00_000_0000.json",
+    "sha256": "5c5b35f51c4c6a91e4401ac5d8d8299b55021fc0b0ce763daaec2f3ef043f4ba"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/09_020_00_000_0000.json",
+    "sha256": "c4ec239a3a9400351ea376c0a7ebdf5cea9463c8dfbba1daa7f9554f51a8706a"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/09_020_00_000_0000.json",
+    "sha256": "5f285f8bd55929ff364ced6b1789fd6e5d9e02ec4f044db9c34724cbef3f81ea"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/09_007_00_000_0000.json",
+    "sha256": "63ee88a1f0e15e387c376cd950b91dac50265780a69d07d352436bb807703fdc"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L1/9c96a2080bfc199c590ec54f3a2bda7b/A/09_007_00_000_0000.json",
+    "sha256": "ecc5071d142de1543045b85b0fb1b685cec426d31352cb2ed55545589d56c934"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L2/9f382748c91a4096d8a4f203530a57ab/N/00_000_00_000_0000.json",
+    "sha256": "803ba09e2f84975110d29923fc3999d4c387578d3592e2f82bb5035c85086628"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L2/9f382748c91a4096d8a4f203530a57ab/N/00_000_00_000_0000.json",
+    "sha256": "a666a65ae37bb2fbbb8ffc21ece5b1a6fefa55a6ef460ac238ea84e6253410d4"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L3/7fbfcdb409c14531893107df396133cb/N/00_000_00_000_0000.json",
+    "sha256": "25187d4b61a2323a12620751a4bc90ac1d5f8d26692693643d4eeed3c1062084"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L3/7fbfcdb409c14531893107df396133cb/N/00_000_00_000_0000.json",
+    "sha256": "545a569616c65a26099b9953c5f1c09526864877dc75e44b8f91d48dab268d2b"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/L0/L4/e753a8e7a7bcc09fa51d1aea0024a843/N/00_000_00_000_0000.json",
+    "sha256": "b4df0f34e4cf0cfe232a164ae8e456ec69c1b143a7390b3a8e1de7230999a3a2"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/L0/L4/e753a8e7a7bcc09fa51d1aea0024a843/N/00_000_00_000_0000.json",
+    "sha256": "89ed4740685be52d5958c4e1af89c9fe24c9e5683e51a3dca0058173f7647bfe"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/elections/data/candidates/ELC/L0/L4/e753a8e7a7bcc09fa51d1aea0024a843/N/00_000_00_000_0000.json",
+    "sha256": "b802c5b882e6588f4ff291cbc6afb8439b7ec70e1917ac173466e81f667a39e4"
+   }
+  ]
+ },
+ "president": {
+  "name": "第16任總統副總統選舉",
+  "national": {
+   "valid": 13947506,
+   "invalid": 100805,
+   "ballots": 14048311,
+   "electors": 19548531,
+   "turnout": 71.86,
+   "tickets": [
+    {
+     "number": 1,
+     "president": "柯文哲",
+     "vice": "吳欣盈",
+     "party": "台灣民眾黨",
+     "votes": 3690466,
+     "percent": 26.46,
+     "elected": false,
+     "incumbent_president": false,
+     "incumbent_vice": false
+    },
+    {
+     "number": 2,
+     "president": "賴清德",
+     "vice": "蕭美琴",
+     "party": "民主進步黨",
+     "votes": 5586019,
+     "percent": 40.05,
+     "elected": true,
+     "incumbent_president": true,
+     "incumbent_vice": false
+    },
+    {
+     "number": 3,
+     "president": "侯友宜",
+     "vice": "趙少康",
+     "party": "中國國民黨",
+     "votes": 4671021,
+     "percent": 33.49,
+     "elected": false,
+     "incumbent_president": false,
+     "incumbent_vice": false
+    }
+   ]
+  },
+  "counties": [
+   {
+    "code": "01",
+    "name": "臺北市",
+    "valid": 1542011,
+    "invalid": 10581,
+    "ballots": 1552592,
+    "electors": 2090062,
+    "turnout": 74.28,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 366854,
+      "percent": 23.79
+     },
+     {
+      "number": 2,
+      "votes": 587899,
+      "percent": 38.13
+     },
+     {
+      "number": 3,
+      "votes": 587258,
+      "percent": 38.08
+     }
+    ]
+   },
+   {
+    "code": "02",
+    "name": "新北市",
+    "valid": 2458480,
+    "invalid": 17597,
+    "ballots": 2476077,
+    "electors": 3402064,
+    "turnout": 72.78,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 645105,
+      "percent": 26.24
+     },
+     {
+      "number": 2,
+      "votes": 948818,
+      "percent": 38.59
+     },
+     {
+      "number": 3,
+      "votes": 864557,
+      "percent": 35.17
+     }
+    ]
+   },
+   {
+    "code": "03",
+    "name": "臺中市",
+    "valid": 1707203,
+    "invalid": 12714,
+    "ballots": 1719917,
+    "electors": 2328896,
+    "turnout": 73.85,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 513025,
+      "percent": 30.05
+     },
+     {
+      "number": 2,
+      "votes": 641622,
+      "percent": 37.58
+     },
+     {
+      "number": 3,
+      "votes": 552556,
+      "percent": 32.37
+     }
+    ]
+   },
+   {
+    "code": "04",
+    "name": "臺南市",
+    "valid": 1120238,
+    "invalid": 7977,
+    "ballots": 1128215,
+    "electors": 1567432,
+    "turnout": 71.98,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 262560,
+      "percent": 23.44
+     },
+     {
+      "number": 2,
+      "votes": 570811,
+      "percent": 50.95
+     },
+     {
+      "number": 3,
+      "votes": 286867,
+      "percent": 25.61
+     }
+    ]
+   },
+   {
+    "code": "05",
+    "name": "高雄市",
+    "valid": 1636962,
+    "invalid": 10504,
+    "ballots": 1647466,
+    "electors": 2312303,
+    "turnout": 71.25,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 358096,
+      "percent": 21.88
+     },
+     {
+      "number": 2,
+      "votes": 800390,
+      "percent": 48.89
+     },
+     {
+      "number": 3,
+      "votes": 478476,
+      "percent": 29.23
+     }
+    ]
+   },
+   {
+    "code": "06",
+    "name": "桃園市",
+    "valid": 1350792,
+    "invalid": 8897,
+    "ballots": 1359689,
+    "electors": 1882592,
+    "turnout": 72.22,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 413528,
+      "percent": 30.61
+     },
+     {
+      "number": 2,
+      "votes": 476441,
+      "percent": 35.27
+     },
+     {
+      "number": 3,
+      "votes": 460823,
+      "percent": 34.12
+     }
+    ]
+   },
+   {
+    "code": "07",
+    "name": "新竹縣",
+    "valid": 340310,
+    "invalid": 2442,
+    "ballots": 342752,
+    "electors": 466558,
+    "turnout": 73.46,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 120985,
+      "percent": 35.55
+     },
+     {
+      "number": 2,
+      "votes": 93309,
+      "percent": 27.42
+     },
+     {
+      "number": 3,
+      "votes": 126016,
+      "percent": 37.03
+     }
+    ]
+   },
+   {
+    "code": "08",
+    "name": "苗栗縣",
+    "valid": 318665,
+    "invalid": 2326,
+    "ballots": 320991,
+    "electors": 447767,
+    "turnout": 71.69,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 95637,
+      "percent": 30.01
+     },
+     {
+      "number": 2,
+      "votes": 91798,
+      "percent": 28.81
+     },
+     {
+      "number": 3,
+      "votes": 131230,
+      "percent": 41.18
+     }
+    ]
+   },
+   {
+    "code": "09",
+    "name": "彰化縣",
+    "valid": 741368,
+    "invalid": 6389,
+    "ballots": 747757,
+    "electors": 1032636,
+    "turnout": 72.41,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 214714,
+      "percent": 28.96
+     },
+     {
+      "number": 2,
+      "votes": 282514,
+      "percent": 38.11
+     },
+     {
+      "number": 3,
+      "votes": 244140,
+      "percent": 32.93
+     }
+    ]
+   },
+   {
+    "code": "10",
+    "name": "南投縣",
+    "valid": 287296,
+    "invalid": 2218,
+    "ballots": 289514,
+    "electors": 407149,
+    "turnout": 71.11,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 74854,
+      "percent": 26.05
+     },
+     {
+      "number": 2,
+      "votes": 103279,
+      "percent": 35.95
+     },
+     {
+      "number": 3,
+      "votes": 109163,
+      "percent": 38.0
+     }
+    ]
+   },
+   {
+    "code": "11",
+    "name": "雲林縣",
+    "valid": 380619,
+    "invalid": 3418,
+    "ballots": 384037,
+    "electors": 560296,
+    "turnout": 68.54,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 99470,
+      "percent": 26.13
+     },
+     {
+      "number": 2,
+      "votes": 169516,
+      "percent": 44.54
+     },
+     {
+      "number": 3,
+      "votes": 111633,
+      "percent": 29.33
+     }
+    ]
+   },
+   {
+    "code": "12",
+    "name": "嘉義縣",
+    "valid": 292534,
+    "invalid": 2464,
+    "ballots": 294998,
+    "electors": 423199,
+    "turnout": 69.71,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 67382,
+      "percent": 23.03
+     },
+     {
+      "number": 2,
+      "votes": 139510,
+      "percent": 47.69
+     },
+     {
+      "number": 3,
+      "votes": 85642,
+      "percent": 29.28
+     }
+    ]
+   },
+   {
+    "code": "13",
+    "name": "屏東縣",
+    "valid": 475927,
+    "invalid": 3452,
+    "ballots": 479379,
+    "electors": 681631,
+    "turnout": 70.33,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 103028,
+      "percent": 21.65
+     },
+     {
+      "number": 2,
+      "votes": 226110,
+      "percent": 47.51
+     },
+     {
+      "number": 3,
+      "votes": 146789,
+      "percent": 30.84
+     }
+    ]
+   },
+   {
+    "code": "14",
+    "name": "臺東縣",
+    "valid": 109941,
+    "invalid": 895,
+    "ballots": 110836,
+    "electors": 178728,
+    "turnout": 62.01,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 25590,
+      "percent": 23.28
+     },
+     {
+      "number": 2,
+      "votes": 30131,
+      "percent": 27.41
+     },
+     {
+      "number": 3,
+      "votes": 54220,
+      "percent": 49.32
+     }
+    ]
+   },
+   {
+    "code": "15",
+    "name": "花蓮縣",
+    "valid": 174157,
+    "invalid": 1861,
+    "ballots": 176018,
+    "electors": 267824,
+    "turnout": 65.72,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 43047,
+      "percent": 24.72
+     },
+     {
+      "number": 2,
+      "votes": 43157,
+      "percent": 24.78
+     },
+     {
+      "number": 3,
+      "votes": 87953,
+      "percent": 50.5
+     }
+    ]
+   },
+   {
+    "code": "16",
+    "name": "宜蘭縣",
+    "valid": 267129,
+    "invalid": 1925,
+    "ballots": 269054,
+    "electors": 379026,
+    "turnout": 70.99,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 70171,
+      "percent": 26.27
+     },
+     {
+      "number": 2,
+      "votes": 119517,
+      "percent": 44.74
+     },
+     {
+      "number": 3,
+      "votes": 77441,
+      "percent": 28.99
+     }
+    ]
+   },
+   {
+    "code": "17",
+    "name": "澎湖縣",
+    "valid": 49277,
+    "invalid": 473,
+    "ballots": 49750,
+    "electors": 92642,
+    "turnout": 53.7,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 12202,
+      "percent": 24.76
+     },
+     {
+      "number": 2,
+      "votes": 19023,
+      "percent": 38.6
+     },
+     {
+      "number": 3,
+      "votes": 18052,
+      "percent": 36.63
+     }
+    ]
+   },
+   {
+    "code": "18",
+    "name": "基隆市",
+    "valid": 218781,
+    "invalid": 1584,
+    "ballots": 220365,
+    "electors": 312207,
+    "turnout": 70.58,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 58195,
+      "percent": 26.6
+     },
+     {
+      "number": 2,
+      "votes": 76079,
+      "percent": 34.77
+     },
+     {
+      "number": 3,
+      "votes": 84507,
+      "percent": 38.63
+     }
+    ]
+   },
+   {
+    "code": "19",
+    "name": "新竹市",
+    "valid": 266389,
+    "invalid": 1738,
+    "ballots": 268127,
+    "electors": 359465,
+    "turnout": 74.59,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 91384,
+      "percent": 34.3
+     },
+     {
+      "number": 2,
+      "votes": 92679,
+      "percent": 34.79
+     },
+     {
+      "number": 3,
+      "votes": 82326,
+      "percent": 30.9
+     }
+    ]
+   },
+   {
+    "code": "20",
+    "name": "嘉義市",
+    "valid": 157656,
+    "invalid": 939,
+    "ballots": 158595,
+    "electors": 217549,
+    "turnout": 72.9,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 39950,
+      "percent": 25.34
+     },
+     {
+      "number": 2,
+      "votes": 68199,
+      "percent": 43.26
+     },
+     {
+      "number": 3,
+      "votes": 49507,
+      "percent": 31.4
+     }
+    ]
+   },
+   {
+    "code": "21",
+    "name": "金門縣",
+    "valid": 45612,
+    "invalid": 369,
+    "ballots": 45981,
+    "electors": 126422,
+    "turnout": 36.37,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 13038,
+      "percent": 28.58
+     },
+     {
+      "number": 2,
+      "votes": 4569,
+      "percent": 10.02
+     },
+     {
+      "number": 3,
+      "votes": 28005,
+      "percent": 61.4
+     }
+    ]
+   },
+   {
+    "code": "22",
+    "name": "連江縣",
+    "valid": 6159,
+    "invalid": 42,
+    "ballots": 6201,
+    "electors": 12083,
+    "turnout": 51.32,
+    "tickets": [
+     {
+      "number": 1,
+      "votes": 1651,
+      "percent": 26.81
+     },
+     {
+      "number": 2,
+      "votes": 648,
+      "percent": 10.52
+     },
+     {
+      "number": 3,
+      "votes": 3860,
+      "percent": 62.67
+     }
+    ]
+   }
+  ]
+ },
+ "legislators": {
+  "name": "第11屆立法委員選舉",
+  "seats": 113,
+  "composition": [
+   {
+    "party": "中國國民黨",
+    "regional": 36,
+    "indigenous": 3,
+    "party_list": 13,
+    "total": 52
+   },
+   {
+    "party": "民主進步黨",
+    "regional": 36,
+    "indigenous": 2,
+    "party_list": 13,
+    "total": 51
+   },
+   {
+    "party": "台灣民眾黨",
+    "regional": 0,
+    "indigenous": 0,
+    "party_list": 8,
+    "total": 8
+   },
+   {
+    "party": "無",
+    "regional": 1,
+    "indigenous": 1,
+    "party_list": 0,
+    "total": 2
+   }
+  ],
+  "regional": [
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 1,
+    "label": "臺北市第01選區",
+    "valid": 194738,
+    "invalid": 3800,
+    "ballots": 198538,
+    "electors": 267166,
+    "turnout": 74.31,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "吳思瑤",
+      "party": "民主進步黨",
+      "votes": 91958,
+      "percent": 47.22,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "張斯綱",
+      "party": "中國國民黨",
+      "votes": 71837,
+      "percent": 36.89,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "賴宗育",
+      "party": "人民民主黨",
+      "votes": 836,
+      "percent": 0.43,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "侯漢廷",
+      "party": "無",
+      "votes": 28510,
+      "percent": 14.64,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "張臺勝",
+      "party": "人民最大黨",
+      "votes": 161,
+      "percent": 0.08,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "胡金城",
+      "party": "人民最大黨",
+      "votes": 255,
+      "percent": 0.13,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 7,
+      "name": "許盛鋒",
+      "party": "無",
+      "votes": 231,
+      "percent": 0.12,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 8,
+      "name": "陳執中",
+      "party": "臺灣雙語無法黨",
+      "votes": 950,
+      "percent": 0.49,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 2,
+    "label": "臺北市第02選區",
+    "valid": 184373,
+    "invalid": 4702,
+    "ballots": 189075,
+    "electors": 254827,
+    "turnout": 74.2,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "熊嘉玲",
+      "party": "制度救世島",
+      "votes": 968,
+      "percent": 0.53,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "何梅娟",
+      "party": "人民最大黨",
+      "votes": 1741,
+      "percent": 0.94,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "王世堅",
+      "party": "民主進步黨",
+      "votes": 111605,
+      "percent": 60.53,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "郭啟源",
+      "party": "中華統一促進黨",
+      "votes": 305,
+      "percent": 0.17,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "游淑慧",
+      "party": "中國國民黨",
+      "votes": 69754,
+      "percent": 37.83,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 3,
+    "label": "臺北市第03選區",
+    "valid": 200027,
+    "invalid": 4976,
+    "ballots": 205003,
+    "electors": 277328,
+    "turnout": 73.92,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "余新造",
+      "party": "人民最大黨",
+      "votes": 596,
+      "percent": 0.3,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "陳源發",
+      "party": "無",
+      "votes": 1851,
+      "percent": 0.93,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "謝佩芬",
+      "party": "民主進步黨",
+      "votes": 89850,
+      "percent": 44.92,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "高士恩",
+      "party": "制度救世島",
+      "votes": 195,
+      "percent": 0.1,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "王鴻薇",
+      "party": "中國國民黨",
+      "votes": 105050,
+      "percent": 52.52,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 6,
+      "name": "楊時睿",
+      "party": "台灣維新",
+      "votes": 1378,
+      "percent": 0.69,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 7,
+      "name": "陳一郎",
+      "party": "臺灣雙語無法黨",
+      "votes": 1107,
+      "percent": 0.55,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 4,
+    "label": "臺北市第04選區",
+    "valid": 236669,
+    "invalid": 3894,
+    "ballots": 240563,
+    "electors": 318085,
+    "turnout": 75.63,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "李彥秀",
+      "party": "中國國民黨",
+      "votes": 112743,
+      "percent": 47.64,
+      "elected": true,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "吳欣岱",
+      "party": "台灣基進",
+      "votes": 26382,
+      "percent": 11.15,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "高嘉瑜",
+      "party": "民主進步黨",
+      "votes": 95241,
+      "percent": 40.24,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "黃啟彬",
+      "party": "制度救世島",
+      "votes": 422,
+      "percent": 0.18,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "林秋彤",
+      "party": "台灣整復師聯盟工黨",
+      "votes": 1881,
+      "percent": 0.79,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 5,
+    "label": "臺北市第05選區",
+    "valid": 168140,
+    "invalid": 3142,
+    "ballots": 171282,
+    "electors": 233914,
+    "turnout": 73.22,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "鍾小平",
+      "party": "中國國民黨",
+      "votes": 57634,
+      "percent": 34.28,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "陳燕玉",
+      "party": "無",
+      "votes": 194,
+      "percent": 0.12,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "許敬民",
+      "party": "合一行動聯盟",
+      "votes": 174,
+      "percent": 0.1,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "林志成",
+      "party": "無",
+      "votes": 138,
+      "percent": 0.08,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "于美人",
+      "party": "無",
+      "votes": 38913,
+      "percent": 23.14,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 6,
+      "name": "蘇諍",
+      "party": "經濟黨",
+      "votes": 472,
+      "percent": 0.28,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 7,
+      "name": "吳沛憶",
+      "party": "民主進步黨",
+      "votes": 66932,
+      "percent": 39.81,
+      "elected": true,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 8,
+      "name": "孫智麗",
+      "party": "無",
+      "votes": 1489,
+      "percent": 0.89,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 9,
+      "name": "張華特",
+      "party": "台灣麻將最大黨",
+      "votes": 692,
+      "percent": 0.41,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 10,
+      "name": "李慧曦",
+      "party": "司法改革黨",
+      "votes": 1502,
+      "percent": 0.89,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 6,
+    "label": "臺北市第06選區",
+    "valid": 166106,
+    "invalid": 4435,
+    "ballots": 170541,
+    "electors": 233123,
+    "turnout": 73.15,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "張雪卿",
+      "party": "制度救世島",
+      "votes": 896,
+      "percent": 0.54,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "苗博雅",
+      "party": "社會民主黨",
+      "votes": 74375,
+      "percent": 44.78,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "崔建章",
+      "party": "臺灣雙語無法黨",
+      "votes": 2202,
+      "percent": 1.33,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "羅智強",
+      "party": "中國國民黨",
+      "votes": 87973,
+      "percent": 52.96,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "朱翊銘",
+      "party": "台灣維新",
+      "votes": 660,
+      "percent": 0.4,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 7,
+    "label": "臺北市第07選區",
+    "valid": 170509,
+    "invalid": 3143,
+    "ballots": 173652,
+    "electors": 234816,
+    "turnout": 73.95,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "李承龍",
+      "party": "中華愛國同心黨",
+      "votes": 310,
+      "percent": 0.18,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "徐巧芯",
+      "party": "中國國民黨",
+      "votes": 89727,
+      "percent": 52.62,
+      "elected": true,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "羅丹",
+      "party": "台灣維新",
+      "votes": 1073,
+      "percent": 0.63,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "陳韋安",
+      "party": "無",
+      "votes": 3286,
+      "percent": 1.93,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "許淑華",
+      "party": "民主進步黨",
+      "votes": 76113,
+      "percent": 44.64,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "01",
+    "county_name": "臺北市",
+    "number": 8,
+    "label": "臺北市第08選區",
+    "valid": 183518,
+    "invalid": 2630,
+    "ballots": 186148,
+    "electors": 248318,
+    "turnout": 74.96,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "劉佩玲",
+      "party": "台灣維新",
+      "votes": 1122,
+      "percent": 0.61,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "賴士葆",
+      "party": "中國國民黨",
+      "votes": 87099,
+      "percent": 47.46,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "王閔生",
+      "party": "民主進步黨",
+      "votes": 59490,
+      "percent": 32.42,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "賴宣任",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 6374,
+      "percent": 3.47,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "夏萬浪",
+      "party": "無",
+      "votes": 761,
+      "percent": 0.41,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "張其祿",
+      "party": "台灣民眾黨",
+      "votes": 28335,
+      "percent": 15.44,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 7,
+      "name": "張維學",
+      "party": "無",
+      "votes": 201,
+      "percent": 0.11,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 8,
+      "name": "胡之壯",
+      "party": "興中同盟會",
+      "votes": 136,
+      "percent": 0.07,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 1,
+    "label": "新北市第01選區",
+    "valid": 270120,
+    "invalid": 7820,
+    "ballots": 277940,
+    "electors": 387634,
+    "turnout": 71.7,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "徐百弟",
+      "party": "台灣維新",
+      "votes": 2633,
+      "percent": 0.97,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "何博文",
+      "party": "民主進步黨",
+      "votes": 106454,
+      "percent": 39.41,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "游清池",
+      "party": "制度救世島",
+      "votes": 1867,
+      "percent": 0.69,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "洪孟楷",
+      "party": "中國國民黨",
+      "votes": 158596,
+      "percent": 58.71,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "翁藤原",
+      "party": "中華統一促進黨",
+      "votes": 570,
+      "percent": 0.21,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 2,
+    "label": "新北市第02選區",
+    "valid": 207782,
+    "invalid": 7891,
+    "ballots": 215673,
+    "electors": 297867,
+    "turnout": 72.41,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "林淑芬",
+      "party": "民主進步黨",
+      "votes": 118544,
+      "percent": 57.05,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "何淯笙",
+      "party": "中華統一促進黨",
+      "votes": 4845,
+      "percent": 2.33,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "李有宜",
+      "party": "台灣民眾黨",
+      "votes": 84393,
+      "percent": 40.62,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 3,
+    "label": "新北市第03選區",
+    "valid": 187868,
+    "invalid": 6528,
+    "ballots": 194396,
+    "electors": 265754,
+    "turnout": 73.15,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "蔡明堂",
+      "party": "中國國民黨",
+      "votes": 79828,
+      "percent": 42.49,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "蘇卿彥",
+      "party": "無",
+      "votes": 4805,
+      "percent": 2.56,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "李坤城",
+      "party": "民主進步黨",
+      "votes": 100141,
+      "percent": 53.3,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "陳東雲",
+      "party": "無",
+      "votes": 3094,
+      "percent": 1.65,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 4,
+    "label": "新北市第04選區",
+    "valid": 214659,
+    "invalid": 7069,
+    "ballots": 221728,
+    "electors": 301391,
+    "turnout": 73.57,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "洪懿馥",
+      "party": "無",
+      "votes": 14840,
+      "percent": 6.91,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "吳秉叡",
+      "party": "民主進步黨",
+      "votes": 107772,
+      "percent": 50.21,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "蘇輝湟",
+      "party": "無",
+      "votes": 1924,
+      "percent": 0.9,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "蔣欣璋",
+      "party": "中國國民黨",
+      "votes": 89121,
+      "percent": 41.52,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "邱吉均",
+      "party": "制度救世島",
+      "votes": 1002,
+      "percent": 0.47,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 5,
+    "label": "新北市第05選區",
+    "valid": 182010,
+    "invalid": 4474,
+    "ballots": 186484,
+    "electors": 257063,
+    "turnout": 72.54,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "蘇巧慧",
+      "party": "民主進步黨",
+      "votes": 98586,
+      "percent": 54.17,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "洪佳君",
+      "party": "中國國民黨",
+      "votes": 83424,
+      "percent": 45.83,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 6,
+    "label": "新北市第06選區",
+    "valid": 160949,
+    "invalid": 3808,
+    "ballots": 164757,
+    "electors": 222016,
+    "turnout": 74.21,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "黃淑珍",
+      "party": "司法改革黨",
+      "votes": 7450,
+      "percent": 4.63,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "林國春",
+      "party": "中國國民黨",
+      "votes": 74652,
+      "percent": 46.38,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "張宏陸",
+      "party": "民主進步黨",
+      "votes": 78847,
+      "percent": 48.99,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 7,
+    "label": "新北市第07選區",
+    "valid": 169454,
+    "invalid": 3808,
+    "ballots": 173262,
+    "electors": 233122,
+    "turnout": 74.32,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "葉元之",
+      "party": "中國國民黨",
+      "votes": 78134,
+      "percent": 46.11,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "羅致政",
+      "party": "民主進步黨",
+      "votes": 75841,
+      "percent": 44.76,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "劉書婷",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 15479,
+      "percent": 9.13,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 8,
+    "label": "新北市第08選區",
+    "valid": 210330,
+    "invalid": 3314,
+    "ballots": 213644,
+    "electors": 287651,
+    "turnout": 74.27,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "吳崢",
+      "party": "民主進步黨",
+      "votes": 77763,
+      "percent": 36.97,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "邱臣遠",
+      "party": "台灣民眾黨",
+      "votes": 42759,
+      "percent": 20.33,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "張智倫",
+      "party": "中國國民黨",
+      "votes": 89808,
+      "percent": 42.7,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 9,
+    "label": "新北市第09選區",
+    "valid": 170218,
+    "invalid": 6740,
+    "ballots": 176958,
+    "electors": 238299,
+    "turnout": 74.26,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "林德福",
+      "party": "中國國民黨",
+      "votes": 98260,
+      "percent": 57.73,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "莊銘淵",
+      "party": "民主進步黨",
+      "votes": 50613,
+      "percent": 29.73,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "陳愷寧",
+      "party": "台灣維新",
+      "votes": 21345,
+      "percent": 12.54,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 10,
+    "label": "新北市第10選區",
+    "valid": 204511,
+    "invalid": 5779,
+    "ballots": 210290,
+    "electors": 290715,
+    "turnout": 72.34,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "孟藹倫",
+      "party": "人民最大黨",
+      "votes": 3319,
+      "percent": 1.62,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "袁興",
+      "party": "復康聯盟黨",
+      "votes": 2608,
+      "percent": 1.28,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "吳琪銘",
+      "party": "民主進步黨",
+      "votes": 103437,
+      "percent": 50.58,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "林金結",
+      "party": "中國國民黨",
+      "votes": 95147,
+      "percent": 46.52,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 11,
+    "label": "新北市第11選區",
+    "valid": 207826,
+    "invalid": 7274,
+    "ballots": 215100,
+    "electors": 296636,
+    "turnout": 72.51,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "羅明才",
+      "party": "中國國民黨",
+      "votes": 123399,
+      "percent": 59.38,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "鄭添泉",
+      "party": "無",
+      "votes": 2208,
+      "percent": 1.06,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "魏趨安",
+      "party": "制度救世島",
+      "votes": 915,
+      "percent": 0.44,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "張家榛",
+      "party": "人民最大黨",
+      "votes": 4038,
+      "percent": 1.94,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "陳聖",
+      "party": "中華婦女黨",
+      "votes": 1029,
+      "percent": 0.5,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "曾柏瑜",
+      "party": "民主進步黨",
+      "votes": 76237,
+      "percent": 36.68,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "02",
+    "county_name": "新北市",
+    "number": 12,
+    "label": "新北市第12選區",
+    "valid": 181947,
+    "invalid": 4483,
+    "ballots": 186430,
+    "electors": 265111,
+    "turnout": 70.32,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "黃瑞傳",
+      "party": "無",
+      "votes": 2348,
+      "percent": 1.29,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "楊木火",
+      "party": "無",
+      "votes": 1023,
+      "percent": 0.56,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "李佳蒨",
+      "party": "臺灣雙語無法黨",
+      "votes": 3170,
+      "percent": 1.74,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "陳長志",
+      "party": "台灣維新",
+      "votes": 980,
+      "percent": 0.54,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "賴品妤",
+      "party": "民主進步黨",
+      "votes": 81937,
+      "percent": 45.03,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 6,
+      "name": "廖先翔",
+      "party": "中國國民黨",
+      "votes": 92489,
+      "percent": 50.83,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 1,
+    "label": "臺中市第01選區",
+    "valid": 160945,
+    "invalid": 2541,
+    "ballots": 163486,
+    "electors": 223459,
+    "turnout": 73.16,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "蔡壁如",
+      "party": "台灣民眾黨",
+      "votes": 72634,
+      "percent": 45.13,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "賴信全",
+      "party": "無",
+      "votes": 3742,
+      "percent": 2.33,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "劉燈鐘",
+      "party": "無",
+      "votes": 4685,
+      "percent": 2.91,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "蔡其昌",
+      "party": "民主進步黨",
+      "votes": 79884,
+      "percent": 49.63,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 2,
+    "label": "臺中市第02選區",
+    "valid": 223676,
+    "invalid": 4456,
+    "ballots": 228132,
+    "electors": 302779,
+    "turnout": 75.35,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "顏寬恒",
+      "party": "中國國民黨",
+      "votes": 118962,
+      "percent": 53.18,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "林靜儀",
+      "party": "民主進步黨",
+      "votes": 96151,
+      "percent": 42.99,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "洪麗華",
+      "party": "司法正義黨",
+      "votes": 6331,
+      "percent": 2.83,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "紀銘修",
+      "party": "無",
+      "votes": 2232,
+      "percent": 1.0,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 3,
+    "label": "臺中市第03選區",
+    "valid": 190802,
+    "invalid": 3101,
+    "ballots": 193903,
+    "electors": 260251,
+    "turnout": 74.51,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "張烱春",
+      "party": "司法改革黨",
+      "votes": 4368,
+      "percent": 2.29,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "謝子涵",
+      "party": "民主進步黨",
+      "votes": 80128,
+      "percent": 42.0,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "楊瓊瓔",
+      "party": "中國國民黨",
+      "votes": 106306,
+      "percent": 55.72,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 4,
+    "label": "臺中市第04選區",
+    "valid": 239367,
+    "invalid": 4877,
+    "ballots": 244244,
+    "electors": 329203,
+    "turnout": 74.19,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "張廖萬堅",
+      "party": "民主進步黨",
+      "votes": 113350,
+      "percent": 47.35,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "廖偉翔",
+      "party": "中國國民黨",
+      "votes": 119740,
+      "percent": 50.02,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "林中翊",
+      "party": "臺灣雙語無法黨",
+      "votes": 1661,
+      "percent": 0.69,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "陳志彬",
+      "party": "無",
+      "votes": 3824,
+      "percent": 1.6,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "李海碩",
+      "party": "臺灣雙語無法黨",
+      "votes": 792,
+      "percent": 0.33,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 5,
+    "label": "臺中市第05選區",
+    "valid": 261316,
+    "invalid": 5902,
+    "ballots": 267218,
+    "electors": 363225,
+    "turnout": 73.57,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "彭振芳",
+      "party": "司法改革黨",
+      "votes": 2647,
+      "percent": 1.01,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "蔡善雯",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 9266,
+      "percent": 3.55,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "陳維新",
+      "party": "無",
+      "votes": 4224,
+      "percent": 1.62,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "黃健豪",
+      "party": "中國國民黨",
+      "votes": 134706,
+      "percent": 51.55,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "苗豐隆",
+      "party": "無",
+      "votes": 718,
+      "percent": 0.27,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "謝旻汎",
+      "party": "臺灣雙語無法黨",
+      "votes": 2113,
+      "percent": 0.81,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 7,
+      "name": "莊競程",
+      "party": "民主進步黨",
+      "votes": 107357,
+      "percent": 41.08,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 8,
+      "name": "林澤培",
+      "party": "中華統一促進黨",
+      "votes": 285,
+      "percent": 0.11,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 6,
+    "label": "臺中市第06選區",
+    "valid": 198899,
+    "invalid": 4191,
+    "ballots": 203090,
+    "electors": 273367,
+    "turnout": 74.29,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "羅廷瑋",
+      "party": "中國國民黨",
+      "votes": 103630,
+      "percent": 52.1,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "紀文清",
+      "party": "無",
+      "votes": 1532,
+      "percent": 0.77,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "賀姿華",
+      "party": "無",
+      "votes": 2972,
+      "percent": 1.49,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "江肇國",
+      "party": "民主進步黨",
+      "votes": 88674,
+      "percent": 44.58,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "黃千庭",
+      "party": "中華統一促進黨",
+      "votes": 2091,
+      "percent": 1.05,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 7,
+    "label": "臺中市第07選區",
+    "valid": 233695,
+    "invalid": 5446,
+    "ballots": 239141,
+    "electors": 329666,
+    "turnout": 72.54,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "林家興",
+      "party": "中國國民黨",
+      "votes": 95549,
+      "percent": 40.89,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "何欣純",
+      "party": "民主進步黨",
+      "votes": 132235,
+      "percent": 56.58,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "林振東",
+      "party": "司法改革黨",
+      "votes": 5911,
+      "percent": 2.53,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "03",
+    "county_name": "臺中市",
+    "number": 8,
+    "label": "臺中市第08選區",
+    "valid": 153193,
+    "invalid": 3442,
+    "ballots": 156635,
+    "electors": 210595,
+    "turnout": 74.38,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "江啟臣",
+      "party": "中國國民黨",
+      "votes": 88651,
+      "percent": 57.87,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "謝志忠",
+      "party": "民主進步黨",
+      "votes": 64542,
+      "percent": 42.13,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "04",
+    "county_name": "臺南市",
+    "number": 1,
+    "label": "臺南市第01選區",
+    "valid": 160415,
+    "invalid": 6452,
+    "ballots": 166867,
+    "electors": 245226,
+    "turnout": 68.05,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "魏耀乾",
+      "party": "無",
+      "votes": 8978,
+      "percent": 5.6,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "林芳竹",
+      "party": "中華統一促進黨",
+      "votes": 1603,
+      "percent": 1.0,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "賴惠員",
+      "party": "民主進步黨",
+      "votes": 96662,
+      "percent": 60.26,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "周宏昌",
+      "party": "中國國民黨",
+      "votes": 49045,
+      "percent": 30.57,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "蔡承攸",
+      "party": "復康聯盟黨",
+      "votes": 1305,
+      "percent": 0.81,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "侯陸太",
+      "party": "無",
+      "votes": 2822,
+      "percent": 1.76,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "04",
+    "county_name": "臺南市",
+    "number": 2,
+    "label": "臺南市第02選區",
+    "valid": 178370,
+    "invalid": 4195,
+    "ballots": 182565,
+    "electors": 254767,
+    "turnout": 71.66,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "陳昆和",
+      "party": "無",
+      "votes": 76614,
+      "percent": 42.95,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "郭國文",
+      "party": "民主進步黨",
+      "votes": 97981,
+      "percent": 54.93,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "詹秋嫻",
+      "party": "人民最大黨",
+      "votes": 3775,
+      "percent": 2.12,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "04",
+    "county_name": "臺南市",
+    "number": 3,
+    "label": "臺南市第03選區",
+    "valid": 188725,
+    "invalid": 7084,
+    "ballots": 195809,
+    "electors": 270260,
+    "turnout": 72.45,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "姚正玉",
+      "party": "中國國民黨",
+      "votes": 56348,
+      "percent": 29.86,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "陳亭妃",
+      "party": "民主進步黨",
+      "votes": 132377,
+      "percent": 70.14,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "04",
+    "county_name": "臺南市",
+    "number": 4,
+    "label": "臺南市第04選區",
+    "valid": 182127,
+    "invalid": 6988,
+    "ballots": 189115,
+    "electors": 259650,
+    "turnout": 72.83,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "劉清田",
+      "party": "司法改革黨",
+      "votes": 10082,
+      "percent": 5.54,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "林宜瑾",
+      "party": "民主進步黨",
+      "votes": 104688,
+      "percent": 57.48,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "李全教",
+      "party": "無",
+      "votes": 67357,
+      "percent": 36.98,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "04",
+    "county_name": "臺南市",
+    "number": 5,
+    "label": "臺南市第05選區",
+    "valid": 164943,
+    "invalid": 27197,
+    "ballots": 192140,
+    "electors": 265687,
+    "turnout": 72.32,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "蕭燐洪",
+      "party": "臺灣雙語無法黨",
+      "votes": 38695,
+      "percent": 23.46,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "林俊憲",
+      "party": "民主進步黨",
+      "votes": 126248,
+      "percent": 76.54,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "04",
+    "county_name": "臺南市",
+    "number": 6,
+    "label": "臺南市第06選區",
+    "valid": 190238,
+    "invalid": 3499,
+    "ballots": 193737,
+    "electors": 260372,
+    "turnout": 74.41,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "王定宇",
+      "party": "民主進步黨",
+      "votes": 89235,
+      "percent": 46.91,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "陳永和",
+      "party": "無",
+      "votes": 36985,
+      "percent": 19.44,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "陳以信",
+      "party": "中國國民黨",
+      "votes": 64018,
+      "percent": 33.65,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 1,
+    "label": "高雄市第01選區",
+    "valid": 145551,
+    "invalid": 3100,
+    "ballots": 148651,
+    "electors": 217467,
+    "turnout": 68.36,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "林義迪",
+      "party": "無",
+      "votes": 42219,
+      "percent": 29.01,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "曾尹儷",
+      "party": "台灣民眾黨",
+      "votes": 22169,
+      "percent": 15.23,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "劉承智",
+      "party": "人民最大黨",
+      "votes": 1596,
+      "percent": 1.1,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "邱議瑩",
+      "party": "民主進步黨",
+      "votes": 79567,
+      "percent": 54.67,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 2,
+    "label": "高雄市第02選區",
+    "valid": 186160,
+    "invalid": 4920,
+    "ballots": 191080,
+    "electors": 263401,
+    "turnout": 72.54,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "曹桓榮",
+      "party": "中國國民黨",
+      "votes": 68168,
+      "percent": 36.62,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "邱志偉",
+      "party": "民主進步黨",
+      "votes": 117992,
+      "percent": 63.38,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 3,
+    "label": "高雄市第03選區",
+    "valid": 220514,
+    "invalid": 4285,
+    "ballots": 224799,
+    "electors": 314457,
+    "turnout": 71.49,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "郭璽",
+      "party": "台灣麻將最大黨",
+      "votes": 7147,
+      "percent": 3.24,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "陳銓霖",
+      "party": "無",
+      "votes": 2549,
+      "percent": 1.16,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "李眉蓁",
+      "party": "中國國民黨",
+      "votes": 101513,
+      "percent": 46.03,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "李柏毅",
+      "party": "民主進步黨",
+      "votes": 108184,
+      "percent": 49.06,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "張正達",
+      "party": "無",
+      "votes": 1121,
+      "percent": 0.51,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 4,
+    "label": "高雄市第04選區",
+    "valid": 185262,
+    "invalid": 5802,
+    "ballots": 191064,
+    "electors": 270354,
+    "turnout": 70.67,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "林岱樺",
+      "party": "民主進步黨",
+      "votes": 121001,
+      "percent": 65.31,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "陳若翠",
+      "party": "中國國民黨",
+      "votes": 64261,
+      "percent": 34.69,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 5,
+    "label": "高雄市第05選區",
+    "valid": 215009,
+    "invalid": 3097,
+    "ballots": 218106,
+    "electors": 302097,
+    "turnout": 72.2,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "楊椒喬",
+      "party": "無",
+      "votes": 3964,
+      "percent": 1.84,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "李昆澤",
+      "party": "民主進步黨",
+      "votes": 108735,
+      "percent": 50.57,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "張芳愉",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 12264,
+      "percent": 5.7,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "黃柏霖",
+      "party": "中國國民黨",
+      "votes": 90046,
+      "percent": 41.88,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 6,
+    "label": "高雄市第06選區",
+    "valid": 222853,
+    "invalid": 3528,
+    "ballots": 226381,
+    "electors": 313653,
+    "turnout": 72.18,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "郭倍宏",
+      "party": "喜樂島聯盟",
+      "votes": 15433,
+      "percent": 6.93,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "黃捷",
+      "party": "民主進步黨",
+      "votes": 113670,
+      "percent": 51.01,
+      "elected": true,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "陳美雅",
+      "party": "中國國民黨",
+      "votes": 93750,
+      "percent": 42.07,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 7,
+    "label": "高雄市第07選區",
+    "valid": 207958,
+    "invalid": 3871,
+    "ballots": 211829,
+    "electors": 293502,
+    "turnout": 72.17,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "洪啟修",
+      "party": "無",
+      "votes": 7978,
+      "percent": 3.84,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "王和平統一",
+      "party": "司法改革黨",
+      "votes": 1141,
+      "percent": 0.55,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "鍾易仲",
+      "party": "中國國民黨",
+      "votes": 89355,
+      "percent": 42.97,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "許智傑",
+      "party": "民主進步黨",
+      "votes": 109484,
+      "percent": 52.65,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "05",
+    "county_name": "高雄市",
+    "number": 8,
+    "label": "高雄市第08選區",
+    "valid": 209629,
+    "invalid": 4014,
+    "ballots": 213643,
+    "electors": 302464,
+    "turnout": 70.63,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "李政憲",
+      "party": "司法改革黨",
+      "votes": 3087,
+      "percent": 1.47,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "李明璇",
+      "party": "中國國民黨",
+      "votes": 82602,
+      "percent": 39.4,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "賴瑞隆",
+      "party": "民主進步黨",
+      "votes": 121064,
+      "percent": 57.75,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "湛秀英",
+      "party": "勞動黨",
+      "votes": 2876,
+      "percent": 1.37,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "06",
+    "county_name": "桃園市",
+    "number": 1,
+    "label": "桃園市第01選區",
+    "valid": 240637,
+    "invalid": 4680,
+    "ballots": 245317,
+    "electors": 339558,
+    "turnout": 72.25,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "馬治薇",
+      "party": "無",
+      "votes": 20600,
+      "percent": 8.56,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "鄭運鵬",
+      "party": "民主進步黨",
+      "votes": 103466,
+      "percent": 43.0,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "牛煦庭",
+      "party": "中國國民黨",
+      "votes": 116571,
+      "percent": 48.44,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "06",
+    "county_name": "桃園市",
+    "number": 2,
+    "label": "桃園市第02選區",
+    "valid": 215204,
+    "invalid": 6043,
+    "ballots": 221247,
+    "electors": 308717,
+    "turnout": 71.67,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "黃世杰",
+      "party": "民主進步黨",
+      "votes": 102468,
+      "percent": 47.61,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "陳志豪",
+      "party": "中華統一促進黨",
+      "votes": 1912,
+      "percent": 0.89,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "王思玟",
+      "party": "無",
+      "votes": 7127,
+      "percent": 3.31,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "涂權吉",
+      "party": "中國國民黨",
+      "votes": 103697,
+      "percent": 48.19,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "06",
+    "county_name": "桃園市",
+    "number": 3,
+    "label": "桃園市第03選區",
+    "valid": 217896,
+    "invalid": 3975,
+    "ballots": 221871,
+    "electors": 301213,
+    "turnout": 73.66,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "戴浙",
+      "party": "制度救世島",
+      "votes": 721,
+      "percent": 0.33,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "游智彬",
+      "party": "新黨",
+      "votes": 8280,
+      "percent": 3.8,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "魯明哲",
+      "party": "中國國民黨",
+      "votes": 102056,
+      "percent": 46.84,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "徐鶯慈",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 11258,
+      "percent": 5.17,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "彭俊豪",
+      "party": "民主進步黨",
+      "votes": 95581,
+      "percent": 43.87,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "06",
+    "county_name": "桃園市",
+    "number": 4,
+    "label": "桃園市第04選區",
+    "valid": 215332,
+    "invalid": 4767,
+    "ballots": 220099,
+    "electors": 302323,
+    "turnout": 72.8,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "范綱祥",
+      "party": "民主進步黨",
+      "votes": 83183,
+      "percent": 38.63,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "甘乃迪",
+      "party": "台灣國民黨",
+      "votes": 3293,
+      "percent": 1.53,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "萬美玲",
+      "party": "中國國民黨",
+      "votes": 119430,
+      "percent": 55.46,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "黃明莉",
+      "party": "無",
+      "votes": 9426,
+      "percent": 4.38,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "06",
+    "county_name": "桃園市",
+    "number": 5,
+    "label": "桃園市第05選區",
+    "valid": 203665,
+    "invalid": 2476,
+    "ballots": 206141,
+    "electors": 280634,
+    "turnout": 73.46,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "劉仁照",
+      "party": "民主進步黨",
+      "votes": 69022,
+      "percent": 33.89,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "呂玉玲",
+      "party": "中國國民黨",
+      "votes": 89372,
+      "percent": 43.88,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "賴香伶",
+      "party": "台灣民眾黨",
+      "votes": 43691,
+      "percent": 21.45,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "易乃文",
+      "party": "司法改革黨",
+      "votes": 1580,
+      "percent": 0.78,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "06",
+    "county_name": "桃園市",
+    "number": 6,
+    "label": "桃園市第06選區",
+    "valid": 199144,
+    "invalid": 4486,
+    "ballots": 203630,
+    "electors": 282216,
+    "turnout": 72.15,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "葉堂宇",
+      "party": "無",
+      "votes": 2523,
+      "percent": 1.27,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "趙正宇",
+      "party": "無",
+      "votes": 76346,
+      "percent": 38.34,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "李慕妍",
+      "party": "台灣民眾黨",
+      "votes": 35183,
+      "percent": 17.67,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "邱若華",
+      "party": "中國國民黨",
+      "votes": 81513,
+      "percent": 40.93,
+      "elected": true,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "翁紹庭",
+      "party": "人民最大黨",
+      "votes": 890,
+      "percent": 0.45,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 6,
+      "name": "劉睿宸",
+      "party": "復康聯盟黨",
+      "votes": 2689,
+      "percent": 1.35,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "07",
+    "county_name": "新竹縣",
+    "number": 1,
+    "label": "新竹縣第01選區",
+    "valid": 151963,
+    "invalid": 4282,
+    "ballots": 156245,
+    "electors": 215267,
+    "turnout": 72.58,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "劉復嵐",
+      "party": "台灣維新",
+      "votes": 1392,
+      "percent": 0.92,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "徐欣瑩",
+      "party": "中國國民黨",
+      "votes": 84959,
+      "percent": 55.91,
+      "elected": true,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "劉台穠",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 4610,
+      "percent": 3.03,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "余筱菁",
+      "party": "台灣綠黨",
+      "votes": 15557,
+      "percent": 10.24,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "詹紀緹",
+      "party": "民主進步黨",
+      "votes": 45445,
+      "percent": 29.91,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "07",
+    "county_name": "新竹縣",
+    "number": 2,
+    "label": "新竹縣第02選區",
+    "valid": 170912,
+    "invalid": 3846,
+    "ballots": 174758,
+    "electors": 232865,
+    "turnout": 75.05,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "王婉諭",
+      "party": "時代力量",
+      "votes": 63566,
+      "percent": 37.19,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "曾聖凱",
+      "party": "民主進步黨",
+      "votes": 30738,
+      "percent": 17.98,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "林思銘",
+      "party": "中國國民黨",
+      "votes": 76608,
+      "percent": 44.82,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "08",
+    "county_name": "苗栗縣",
+    "number": 1,
+    "label": "苗栗縣第01選區",
+    "valid": 139879,
+    "invalid": 7569,
+    "ballots": 147448,
+    "electors": 205858,
+    "turnout": 71.63,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "康世明",
+      "party": "民主進步黨",
+      "votes": 60358,
+      "percent": 43.15,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "陳超明",
+      "party": "無",
+      "votes": 79521,
+      "percent": 56.85,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "08",
+    "county_name": "苗栗縣",
+    "number": 2,
+    "label": "苗栗縣第02選區",
+    "valid": 161860,
+    "invalid": 5225,
+    "ballots": 167085,
+    "electors": 231863,
+    "turnout": 72.06,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "邱鎮軍",
+      "party": "中國國民黨",
+      "votes": 89111,
+      "percent": 55.05,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "曾玟學",
+      "party": "無",
+      "votes": 72749,
+      "percent": 44.95,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "09",
+    "county_name": "彰化縣",
+    "number": 1,
+    "label": "彰化縣第01選區",
+    "valid": 180388,
+    "invalid": 5528,
+    "ballots": 185916,
+    "electors": 254642,
+    "turnout": 73.01,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "陳秀寳",
+      "party": "民主進步黨",
+      "votes": 98437,
+      "percent": 54.57,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "蘇群傑",
+      "party": "無",
+      "votes": 5503,
+      "percent": 3.05,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "阮厚爵",
+      "party": "中國國民黨",
+      "votes": 76448,
+      "percent": 42.38,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "09",
+    "county_name": "彰化縣",
+    "number": 2,
+    "label": "彰化縣第02選區",
+    "valid": 172091,
+    "invalid": 5639,
+    "ballots": 177730,
+    "electors": 239682,
+    "turnout": 74.15,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "黃秀芳",
+      "party": "民主進步黨",
+      "votes": 90688,
+      "percent": 52.7,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "楊曜聰",
+      "party": "中國國民黨",
+      "votes": 81403,
+      "percent": 47.3,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "09",
+    "county_name": "彰化縣",
+    "number": 3,
+    "label": "彰化縣第03選區",
+    "valid": 181745,
+    "invalid": 4852,
+    "ballots": 186597,
+    "electors": 267187,
+    "turnout": 69.84,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "洪建興",
+      "party": "無",
+      "votes": 4908,
+      "percent": 2.7,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "謝衣鳯",
+      "party": "中國國民黨",
+      "votes": 97681,
+      "percent": 53.75,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "吳音寧",
+      "party": "民主進步黨",
+      "votes": 78473,
+      "percent": 43.18,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "桂麗娜",
+      "party": "中華統一促進黨",
+      "votes": 683,
+      "percent": 0.38,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "09",
+    "county_name": "彰化縣",
+    "number": 4,
+    "label": "彰化縣第04選區",
+    "valid": 187662,
+    "invalid": 5749,
+    "ballots": 193411,
+    "electors": 264830,
+    "turnout": 73.03,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "鄭錫懋",
+      "party": "臺灣雙語無法黨",
+      "votes": 4257,
+      "percent": 2.27,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "鄭俊雄",
+      "party": "中國國民黨",
+      "votes": 83214,
+      "percent": 44.34,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "陳素月",
+      "party": "民主進步黨",
+      "votes": 97608,
+      "percent": 52.01,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "蔡念諶",
+      "party": "中華文化共和黨",
+      "votes": 2583,
+      "percent": 1.38,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "10",
+    "county_name": "南投縣",
+    "number": 1,
+    "label": "南投縣第01選區",
+    "valid": 129761,
+    "invalid": 2518,
+    "ballots": 132279,
+    "electors": 186220,
+    "turnout": 71.03,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "馬文君",
+      "party": "中國國民黨",
+      "votes": 68890,
+      "percent": 53.09,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "許文忠",
+      "party": "勞動黨",
+      "votes": 3577,
+      "percent": 2.76,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "蔡銘軒",
+      "party": "民主進步黨",
+      "votes": 50886,
+      "percent": 39.22,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "李圓恩",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 3035,
+      "percent": 2.34,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "林金潭",
+      "party": "無",
+      "votes": 3373,
+      "percent": 2.6,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "10",
+    "county_name": "南投縣",
+    "number": 2,
+    "label": "南投縣第02選區",
+    "valid": 140586,
+    "invalid": 2316,
+    "ballots": 142902,
+    "electors": 198325,
+    "turnout": 72.05,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "陳癸佑",
+      "party": "無",
+      "votes": 4023,
+      "percent": 2.86,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "蔡培慧",
+      "party": "民主進步黨",
+      "votes": 66551,
+      "percent": 47.34,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "游顥",
+      "party": "中國國民黨",
+      "votes": 70012,
+      "percent": 49.8,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "11",
+    "county_name": "雲林縣",
+    "number": 1,
+    "label": "雲林縣第01選區",
+    "valid": 177395,
+    "invalid": 4669,
+    "ballots": 182064,
+    "electors": 275008,
+    "turnout": 66.2,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "郭炳宏",
+      "party": "中華統一促進黨",
+      "votes": 445,
+      "percent": 0.25,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "吳炳輝",
+      "party": "無",
+      "votes": 1470,
+      "percent": 0.83,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "蘇治芬",
+      "party": "民主進步黨",
+      "votes": 81707,
+      "percent": 46.06,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "李昭儀",
+      "party": "台灣革命黨",
+      "votes": 3072,
+      "percent": 1.73,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "丁學忠",
+      "party": "中國國民黨",
+      "votes": 84736,
+      "percent": 47.77,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "陳俊龍",
+      "party": "無",
+      "votes": 5965,
+      "percent": 3.36,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "11",
+    "county_name": "雲林縣",
+    "number": 2,
+    "label": "雲林縣第02選區",
+    "valid": 193972,
+    "invalid": 5996,
+    "ballots": 199968,
+    "electors": 281988,
+    "turnout": 70.91,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "劉建國",
+      "party": "民主進步黨",
+      "votes": 115376,
+      "percent": 59.48,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "邱良閱",
+      "party": "中國國民黨",
+      "votes": 78596,
+      "percent": 40.52,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "12",
+    "county_name": "嘉義縣",
+    "number": 1,
+    "label": "嘉義縣第01選區",
+    "valid": 132648,
+    "invalid": 3920,
+    "ballots": 136568,
+    "electors": 196901,
+    "turnout": 69.36,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "詹琬蓁",
+      "party": "中國國民黨",
+      "votes": 54097,
+      "percent": 40.78,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "蔡易餘",
+      "party": "民主進步黨",
+      "votes": 78551,
+      "percent": 59.22,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "12",
+    "county_name": "嘉義縣",
+    "number": 2,
+    "label": "嘉義縣第02選區",
+    "valid": 148689,
+    "invalid": 6006,
+    "ballots": 154695,
+    "electors": 220303,
+    "turnout": 70.22,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "廖昱婧",
+      "party": "無",
+      "votes": 6601,
+      "percent": 4.44,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "簡銘傑",
+      "party": "制度救世島",
+      "votes": 2499,
+      "percent": 1.68,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "林國慶",
+      "party": "無",
+      "votes": 64778,
+      "percent": 43.57,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "黃一哲",
+      "party": "台灣維新",
+      "votes": 1213,
+      "percent": 0.82,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "陳冠廷",
+      "party": "民主進步黨",
+      "votes": 73598,
+      "percent": 49.5,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "13",
+    "county_name": "屏東縣",
+    "number": 1,
+    "label": "屏東縣第01選區",
+    "valid": 224629,
+    "invalid": 3499,
+    "ballots": 228128,
+    "electors": 319941,
+    "turnout": 71.3,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "曾鈺庭",
+      "party": "無",
+      "votes": 1158,
+      "percent": 0.52,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "鍾佳濱",
+      "party": "民主進步黨",
+      "votes": 108723,
+      "percent": 48.4,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "蔣月惠",
+      "party": "無",
+      "votes": 25270,
+      "percent": 11.25,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "張庭源",
+      "party": "台灣維新",
+      "votes": 496,
+      "percent": 0.22,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "李孟翰",
+      "party": "中華統一促進黨",
+      "votes": 464,
+      "percent": 0.21,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "黃明賢",
+      "party": "中國國民黨",
+      "votes": 88518,
+      "percent": 39.41,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "13",
+    "county_name": "屏東縣",
+    "number": 2,
+    "label": "屏東縣第02選區",
+    "valid": 204054,
+    "invalid": 11796,
+    "ballots": 215850,
+    "electors": 312045,
+    "turnout": 69.17,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "吳媚宮",
+      "party": "中華聯合黨",
+      "votes": 4139,
+      "percent": 2.03,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "何秋葺",
+      "party": "人民最大黨",
+      "votes": 8845,
+      "percent": 4.33,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "徐富癸",
+      "party": "民主進步黨",
+      "votes": 108923,
+      "percent": 53.38,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "蘇孟淳",
+      "party": "無",
+      "votes": 82147,
+      "percent": 40.26,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "14",
+    "county_name": "臺東縣",
+    "number": 1,
+    "label": "臺東縣第01選區",
+    "valid": 74103,
+    "invalid": 1118,
+    "ballots": 75221,
+    "electors": 115336,
+    "turnout": 65.22,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "賴坤成",
+      "party": "民主進步黨",
+      "votes": 23420,
+      "percent": 31.6,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "黃婉茹",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 1428,
+      "percent": 1.93,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "許瑞貴",
+      "party": "無",
+      "votes": 4522,
+      "percent": 6.1,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "陳長宏",
+      "party": "無",
+      "votes": 211,
+      "percent": 0.28,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "黃建賓",
+      "party": "中國國民黨",
+      "votes": 25778,
+      "percent": 34.79,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "劉櫂豪",
+      "party": "無",
+      "votes": 18744,
+      "percent": 25.29,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "15",
+    "county_name": "花蓮縣",
+    "number": 1,
+    "label": "花蓮縣第01選區",
+    "valid": 127890,
+    "invalid": 3336,
+    "ballots": 131226,
+    "electors": 193766,
+    "turnout": 67.72,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "許願神",
+      "party": "無",
+      "votes": 6493,
+      "percent": 5.08,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "張美慧",
+      "party": "民主進步黨",
+      "votes": 51732,
+      "percent": 40.45,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "傅崐萁",
+      "party": "中國國民黨",
+      "votes": 68786,
+      "percent": 53.79,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "周玉梅",
+      "party": "制度救世島",
+      "votes": 879,
+      "percent": 0.69,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "16",
+    "county_name": "宜蘭縣",
+    "number": 1,
+    "label": "宜蘭縣第01選區",
+    "valid": 255529,
+    "invalid": 4553,
+    "ballots": 260082,
+    "electors": 365227,
+    "turnout": 71.21,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "陳俊宇",
+      "party": "民主進步黨",
+      "votes": 107308,
+      "percent": 41.99,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "林錦坤",
+      "party": "無",
+      "votes": 1754,
+      "percent": 0.69,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "邱介勲",
+      "party": "制度救世島",
+      "votes": 647,
+      "percent": 0.25,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 4,
+      "name": "陳琬惠",
+      "party": "台灣民眾黨",
+      "votes": 53499,
+      "percent": 20.94,
+      "elected": false,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 5,
+      "name": "林意評",
+      "party": "台灣基進",
+      "votes": 6201,
+      "percent": 2.43,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "黃琤婷",
+      "party": "中國國民黨",
+      "votes": 86120,
+      "percent": 33.7,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "17",
+    "county_name": "澎湖縣",
+    "number": 1,
+    "label": "澎湖縣第01選區",
+    "valid": 48420,
+    "invalid": 809,
+    "ballots": 49229,
+    "electors": 91352,
+    "turnout": 53.89,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "楊曜",
+      "party": "民主進步黨",
+      "votes": 24669,
+      "percent": 50.95,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "吳政杰",
+      "party": "中國國民黨",
+      "votes": 20226,
+      "percent": 41.77,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "陳慧娟",
+      "party": "無",
+      "votes": 3525,
+      "percent": 7.28,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "18",
+    "county_name": "基隆市",
+    "number": 1,
+    "label": "基隆市第01選區",
+    "valid": 210871,
+    "invalid": 4374,
+    "ballots": 215245,
+    "electors": 303939,
+    "turnout": 70.82,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "邱紹祐",
+      "party": "家庭基本收入",
+      "votes": 2361,
+      "percent": 1.12,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "黃傑陽",
+      "party": "無",
+      "votes": 1331,
+      "percent": 0.63,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "謝海菁",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 8192,
+      "percent": 3.88,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "王醒之",
+      "party": "無",
+      "votes": 37260,
+      "percent": 17.67,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "林沛祥",
+      "party": "中國國民黨",
+      "votes": 91986,
+      "percent": 43.62,
+      "elected": true,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 6,
+      "name": "鄭文婷",
+      "party": "民主進步黨",
+      "votes": 69741,
+      "percent": 33.07,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "19",
+    "county_name": "新竹市",
+    "number": 1,
+    "label": "新竹市第01選區",
+    "valid": 261218,
+    "invalid": 3671,
+    "ballots": 264889,
+    "electors": 354646,
+    "turnout": 74.69,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "趙福龍",
+      "party": "制度救世島",
+      "votes": 249,
+      "percent": 0.1,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "楊清華",
+      "party": "司法改革黨",
+      "votes": 566,
+      "percent": 0.22,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "柯美蘭",
+      "party": "無",
+      "votes": 51663,
+      "percent": 19.78,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "王榮德",
+      "party": "無",
+      "votes": 405,
+      "percent": 0.16,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "林志潔",
+      "party": "民主進步黨",
+      "votes": 83298,
+      "percent": 31.89,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 6,
+      "name": "邱顯智",
+      "party": "時代力量",
+      "votes": 33023,
+      "percent": 12.64,
+      "elected": false,
+      "incumbent": true,
+      "gender": "男"
+     },
+     {
+      "number": 7,
+      "name": "鄭正鈐",
+      "party": "中國國民黨",
+      "votes": 92014,
+      "percent": 35.22,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "20",
+    "county_name": "嘉義市",
+    "number": 1,
+    "label": "嘉義市第01選區",
+    "valid": 154171,
+    "invalid": 3303,
+    "ballots": 157474,
+    "electors": 215871,
+    "turnout": 72.95,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "王美惠",
+      "party": "民主進步黨",
+      "votes": 78069,
+      "percent": 50.64,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 2,
+      "name": "簡明廉",
+      "party": "無",
+      "votes": 1219,
+      "percent": 0.79,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "陳玥妗",
+      "party": "小民參政歐巴桑聯盟",
+      "votes": 6232,
+      "percent": 4.04,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 4,
+      "name": "林智勲",
+      "party": "臺灣雙語無法黨",
+      "votes": 990,
+      "percent": 0.64,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 5,
+      "name": "張秀華",
+      "party": "中國國民黨",
+      "votes": 66822,
+      "percent": 43.34,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     },
+     {
+      "number": 6,
+      "name": "蔡松益",
+      "party": "復康聯盟黨",
+      "votes": 839,
+      "percent": 0.54,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     }
+    ]
+   },
+   {
+    "county": "21",
+    "county_name": "金門縣",
+    "number": 1,
+    "label": "金門縣第01選區",
+    "valid": 44191,
+    "invalid": 1263,
+    "ballots": 45454,
+    "electors": 124669,
+    "turnout": 36.46,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "洪和成",
+      "party": "無",
+      "votes": 2168,
+      "percent": 4.91,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "陳玉珍",
+      "party": "中國國民黨",
+      "votes": 28846,
+      "percent": 65.28,
+      "elected": true,
+      "incumbent": true,
+      "gender": "女"
+     },
+     {
+      "number": 3,
+      "name": "尚文凱",
+      "party": "台灣民眾黨",
+      "votes": 13177,
+      "percent": 29.82,
+      "elected": false,
+      "incumbent": false,
+      "gender": "女"
+     }
+    ]
+   },
+   {
+    "county": "22",
+    "county_name": "連江縣",
+    "number": 1,
+    "label": "連江縣第01選區",
+    "valid": 5874,
+    "invalid": 151,
+    "ballots": 6025,
+    "electors": 11640,
+    "turnout": 51.76,
+    "candidates": [
+     {
+      "number": 1,
+      "name": "李問",
+      "party": "民主進步黨",
+      "votes": 1382,
+      "percent": 23.53,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 2,
+      "name": "曹爾凱",
+      "party": "台灣民眾黨",
+      "votes": 1374,
+      "percent": 23.39,
+      "elected": false,
+      "incumbent": false,
+      "gender": "男"
+     },
+     {
+      "number": 3,
+      "name": "陳雪生",
+      "party": "中國國民黨",
+      "votes": 3118,
+      "percent": 53.08,
+      "elected": true,
+      "incumbent": true,
+      "gender": "男"
+     }
+    ]
+   }
+  ],
+  "lowland": {
+   "seats": 3,
+   "valid": 119063,
+   "invalid": 3280,
+   "ballots": 122343,
+   "electors": 210036,
+   "turnout": 58.25,
+   "candidates": [
+    {
+     "number": 1,
+     "name": "高美珠",
+     "party": "無",
+     "votes": 6928,
+     "percent": 5.82,
+     "elected": false,
+     "incumbent": false,
+     "gender": "女"
+    },
+    {
+     "number": 2,
+     "name": "陳瑩",
+     "party": "民主進步黨",
+     "votes": 27431,
+     "percent": 23.04,
+     "elected": true,
+     "incumbent": true,
+     "gender": "女"
+    },
+    {
+     "number": 3,
+     "name": "陳國榮",
+     "party": "台灣維新",
+     "votes": 1055,
+     "percent": 0.89,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 4,
+     "name": "陳政宗",
+     "party": "無",
+     "votes": 9823,
+     "percent": 8.25,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 5,
+     "name": "忠仁．達祿斯",
+     "party": "無",
+     "votes": 5148,
+     "percent": 4.32,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 6,
+     "name": "吳建智咖啡哥",
+     "party": "無",
+     "votes": 2486,
+     "percent": 2.09,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 7,
+     "name": "黃仁",
+     "party": "中國國民黨",
+     "votes": 20087,
+     "percent": 16.87,
+     "elected": true,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 8,
+     "name": "米甘幹．理佛克",
+     "party": "新黨",
+     "votes": 863,
+     "percent": 0.72,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 9,
+     "name": "鄭天財 Sra‧Kacaw",
+     "party": "中國國民黨",
+     "votes": 45242,
+     "percent": 38.0,
+     "elected": true,
+     "incumbent": true,
+     "gender": "男"
+    }
+   ]
+  },
+  "highland": {
+   "seats": 3,
+   "valid": 144214,
+   "invalid": 2536,
+   "ballots": 146750,
+   "electors": 228164,
+   "turnout": 64.32,
+   "candidates": [
+    {
+     "number": 1,
+     "name": "林世偉",
+     "party": "無",
+     "votes": 6331,
+     "percent": 4.39,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 2,
+     "name": "李我要單列族名我的布農族名字是Savungaz Valincinan",
+     "party": "無",
+     "votes": 6840,
+     "percent": 4.74,
+     "elected": false,
+     "incumbent": false,
+     "gender": "女"
+    },
+    {
+     "number": 3,
+     "name": "盧縣一",
+     "party": "中國國民黨",
+     "votes": 22284,
+     "percent": 15.45,
+     "elected": true,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 4,
+     "name": "林果",
+     "party": "無",
+     "votes": 230,
+     "percent": 0.16,
+     "elected": false,
+     "incumbent": false,
+     "gender": "女"
+    },
+    {
+     "number": 5,
+     "name": "張子孝",
+     "party": "無",
+     "votes": 11726,
+     "percent": 8.13,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 6,
+     "name": "胡黃廣文",
+     "party": "台灣民眾黨",
+     "votes": 6143,
+     "percent": 4.26,
+     "elected": false,
+     "incumbent": false,
+     "gender": "男"
+    },
+    {
+     "number": 7,
+     "name": "高畹芯",
+     "party": "司法改革黨",
+     "votes": 351,
+     "percent": 0.24,
+     "elected": false,
+     "incumbent": false,
+     "gender": "女"
+    },
+    {
+     "number": 8,
+     "name": "高金素梅",
+     "party": "無",
+     "votes": 37131,
+     "percent": 25.75,
+     "elected": true,
+     "incumbent": true,
+     "gender": "女"
+    },
+    {
+     "number": 9,
+     "name": "孔文吉",
+     "party": "中國國民黨",
+     "votes": 21304,
+     "percent": 14.77,
+     "elected": false,
+     "incumbent": true,
+     "gender": "男"
+    },
+    {
+     "number": 10,
+     "name": "伍麗華 Saidhai．Tahovecahe",
+     "party": "民主進步黨",
+     "votes": 31874,
+     "percent": 22.1,
+     "elected": true,
+     "incumbent": true,
+     "gender": "女"
+    }
+   ]
+  },
+  "party_list": {
+   "seats": 34,
+   "valid": 13776736,
+   "invalid": 267316,
+   "ballots": 14044052,
+   "electors": 19566007,
+   "turnout": 71.78,
+   "parties": [
+    {
+     "number": 1,
+     "party": "小民參政歐巴桑聯盟",
+     "votes": 128613,
+     "percent": 0.93,
+     "seats": 0
+    },
+    {
+     "number": 2,
+     "party": "台灣綠黨",
+     "votes": 117298,
+     "percent": 0.85,
+     "seats": 0
+    },
+    {
+     "number": 3,
+     "party": "臺灣雙語無法黨",
+     "votes": 44852,
+     "percent": 0.33,
+     "seats": 0
+    },
+    {
+     "number": 4,
+     "party": "台灣基進",
+     "votes": 95078,
+     "percent": 0.69,
+     "seats": 0
+    },
+    {
+     "number": 5,
+     "party": "中華統一促進黨",
+     "votes": 17423,
+     "percent": 0.13,
+     "seats": 0
+    },
+    {
+     "number": 6,
+     "party": "民主進步黨",
+     "votes": 4982062,
+     "percent": 36.16,
+     "seats": 13
+    },
+    {
+     "number": 7,
+     "party": "制度救世島",
+     "votes": 19665,
+     "percent": 0.14,
+     "seats": 0
+    },
+    {
+     "number": 8,
+     "party": "時代力量",
+     "votes": 353412,
+     "percent": 2.57,
+     "seats": 0
+    },
+    {
+     "number": 9,
+     "party": "中國國民黨",
+     "votes": 4764576,
+     "percent": 34.58,
+     "seats": 13
+    },
+    {
+     "number": 10,
+     "party": "司法改革黨",
+     "votes": 37615,
+     "percent": 0.27,
+     "seats": 0
+    },
+    {
+     "number": 11,
+     "party": "新黨",
+     "votes": 40288,
+     "percent": 0.29,
+     "seats": 0
+    },
+    {
+     "number": 12,
+     "party": "台灣民眾黨",
+     "votes": 3040615,
+     "percent": 22.07,
+     "seats": 8
+    },
+    {
+     "number": 13,
+     "party": "台灣維新",
+     "votes": 10300,
+     "percent": 0.07,
+     "seats": 0
+    },
+    {
+     "number": 14,
+     "party": "親民黨",
+     "votes": 69818,
+     "percent": 0.51,
+     "seats": 0
+    },
+    {
+     "number": 15,
+     "party": "人民最大黨",
+     "votes": 11746,
+     "percent": 0.09,
+     "seats": 0
+    },
+    {
+     "number": 16,
+     "party": "台灣團結聯盟",
+     "votes": 43375,
+     "percent": 0.31,
+     "seats": 0
+    }
+   ],
+   "elected": [
+    {
+     "party": "中國國民黨",
+     "rank": 1,
+     "name": "韓國瑜",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 2,
+     "name": "柯志恩",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 3,
+     "name": "葛如鈞",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 4,
+     "name": "翁曉玲",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 5,
+     "name": "陳菁徽",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 6,
+     "name": "吳宗憲",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 7,
+     "name": "林倩綺",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 8,
+     "name": "陳永康",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 9,
+     "name": "許宇甄",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 10,
+     "name": "謝龍介",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 11,
+     "name": "蘇清泉",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 12,
+     "name": "張嘉郡",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "中國國民黨",
+     "rank": 13,
+     "name": "王育敏",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 1,
+     "name": "林月琴",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 2,
+     "name": "沈伯洋",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 3,
+     "name": "張雅琳",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 4,
+     "name": "洪申翰",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 5,
+     "name": "羅美玲",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 6,
+     "name": "游錫堃",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 7,
+     "name": "范雲",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 8,
+     "name": "柯建銘",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 9,
+     "name": "沈發惠",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 10,
+     "name": "莊瑞雄",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 11,
+     "name": "林楚茵",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 12,
+     "name": "郭昱晴",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "民主進步黨",
+     "rank": 15,
+     "name": "陳培瑜",
+     "gender": "女",
+     "women_quota": true
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 1,
+     "name": "黃珊珊",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 2,
+     "name": "黃國昌",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 3,
+     "name": "陳昭姿",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 4,
+     "name": "吳春城",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 5,
+     "name": "麥玉珍",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 6,
+     "name": "林國成",
+     "gender": "男",
+     "women_quota": false
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 7,
+     "name": "林憶君",
+     "gender": "女",
+     "women_quota": false
+    },
+    {
+     "party": "台灣民眾黨",
+     "rank": 8,
+     "name": "張啓楷",
+     "gender": "男",
+     "women_quota": false
+    }
+   ],
+   "list_size": {
+    "中國國民黨": 34,
+    "民主進步黨": 34,
+    "新黨": 8,
+    "台灣綠黨": 8,
+    "親民黨": 10,
+    "台灣團結聯盟": 6,
+    "中華統一促進黨": 4,
+    "人民最大黨": 2,
+    "制度救世島": 5,
+    "時代力量": 8,
+    "台灣基進": 7,
+    "台灣民眾黨": 34,
+    "台灣維新": 3,
+    "小民參政歐巴桑聯盟": 3,
+    "臺灣雙語無法黨": 2,
+    "司法改革黨": 9
+   }
+  }
+ }
+}
