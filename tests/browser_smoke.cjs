@@ -271,7 +271,7 @@ const assert = require("node:assert/strict");
   assert.ok((await page.locator("#result-rows tr",{hasText:"邱世文"}).textContent()).includes("未當選（婦女保障名額排擠）"),"CEC displacement mark shown");
   await page.locator("#council-map .cm-legend").waitFor();
   assert.equal(await page.locator("#result-rows tr.cut").count(),0,"no cut line when a reserved-seat winner sits below a displaced candidate");
-  assert.ok(await page.locator(".tools").isHidden()&&await page.locator("#phase").isHidden(),"archive hides the refresh tool and the duplicate phase line");
+  assert.ok(await page.locator(".tools").isHidden(),"archive hides the refresh tool");assert.ok((await page.locator("#phase").textContent()).includes("審定公告"),"short source note at the top");assert.ok(await page.evaluate(()=>{const a=[...document.querySelectorAll(".result-card h2")].find(h=>h.textContent==="官方開票資料"),r=document.querySelector("section[aria-labelledby=result-heading]");return !!(a&&r.compareDocumentPosition(a)&Node.DOCUMENT_POSITION_FOLLOWING)}),"full source card follows the results");
   await page.goto("http://127.0.0.1:8765/results.html?county=01&office=council&district=1",{waitUntil:"networkidle"});await page.locator("#result-rows tr.cut").waitFor();
   assert.equal(await page.locator("#result-rows tr.cut").evaluate(t=>[...t.parentNode.children].indexOf(t)),12,"cut line sits under the 12 winners");
   assert.ok((await page.locator("#county-seats").innerText()).includes("應選 61 席｜8 個選區"),"county seat panel");assert.equal((await page.locator("#district-seats .seat-n").allTextContents()).reduce((a,x)=>a+parseInt(x),0),12,"district seat panel sums to its seats");
