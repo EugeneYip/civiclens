@@ -39,7 +39,7 @@
 .tk-names dd{margin:0;font-size:18px;font-weight:750;overflow-wrap:anywhere}
 .result-card .tk-party{margin:0;font-size:14px;color:var(--ink)}
 .result-card .tk-votes{margin:2px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--ink);font-variant-numeric:tabular-nums}
-.tk-v{font-size:14px}
+.tk-v{font-size:14px;white-space:nowrap}
 .tk-v b{font-size:18px}
 .tk-pct{font-size:20px;font-weight:750}
 .tk-bar{height:8px;border-radius:4px;background:#eef2f0;overflow:hidden}
@@ -182,7 +182,7 @@
 .loading.pre-county #reg-list{min-height:280px}
 .loading #low-body{min-height:660px}
 .loading #high-body{min-height:830px}
-.loading .pl-wrap{min-height:900px}
+.loading .pl-wrap{min-height:940px}
 .loading #pl-stats{min-height:44px}
 .loading #pl-elected{min-height:300px}
 @media(max-width:739px){

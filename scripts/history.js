@@ -89,7 +89,7 @@
    const li=el("li","ticket"),top=el("div","tk-top"),names=el("dl","tk-names"),pp=el("p","tk-party"),votes=el("p","tk-votes"),v=el("span","tk-v"),gauge=el("div","tk-bar"),fill=el("span");
    top.append(el("span","tk-no",t.number+"號"));if(t.elected)top.append(el("span","tag tag-el","當選"));
    names.append(el("dt",null,"總統"),el("dd","tk-name",t.president),el("dt",null,"副總統"),el("dd","tk-name",t.vice));
-   pp.append(party(t.party));v.append(el("b",null,num(t.votes)),"\u00a0票");votes.append(v,el("span","tk-pct",pct(t.percent)));
+   pp.append(party(t.party));v.append(el("b",null,num(t.votes))," 票");votes.append(v,el("span","tk-pct",pct(t.percent)));
    gauge.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);gauge.append(fill);
    li.append(top,names,pp,votes,gauge);ol.append(li)}
   stats($("pres-stats"),P.national);
@@ -122,7 +122,7 @@
   row.classList.add("pc-sel");if(a){const svg=a.parentNode;a.classList.add("pm-sel");svg.append(a);for(const s of svg.querySelectorAll("a[data-small]"))if(s!==a)svg.append(s)}
   const box=$("pc-summary"),t=leader(c),nt=t&&PRES.national.tickets.find(x=>x.number===t.number),line=el("p","pcs-line"),go=el("p","back-2026"),l=el("a");
   line.append(el("b",null,c.name));
-  if(nt)line.append("得票最多：",el("span","nw",ticketName(nt)),"（",pn(nt.party,false),"），",el("span","nw",pct(t.percent)),"（",el("span","nw",num(t.votes)+"\u00a0票"),"）；");else line.append("各組得票相同；");
+  if(nt)line.append("得票最多：",el("span","nw",ticketName(nt)),"（",pn(nt.party,false),"），",el("span","nw",pct(t.percent)),"（",el("span","nw",num(t.votes)+" 票"),"）；");else line.append("各組得票相同；");
   line.append(el("span","nw","投票率 "+pct(c.turnout)),"。");link2026(l,c,"chief");go.append(l);box.replaceChildren(line,go);box.hidden=false;
   if(scroll==="row")row.scrollIntoView({block:"nearest",behavior:motion()});
   else if(scroll==="deep"){const m=8,top=box.getBoundingClientRect().top+scrollY-m,r=row.getBoundingClientRect(),bottom=r.bottom+scrollY+m;
@@ -158,7 +158,7 @@
   box.replaceChildren(el("p","seat-title","113 席當選人推薦政黨"),el("p","seat-sub","區域 73 席・原住民 6 席・不分區 34 席"),bar,list);
   const body=$("comp-rows"),foot=$("comp-foot");body.replaceChildren();foot.replaceChildren();
   for(const r of L.composition){const seg=el("span"),li=el("li"),nm=el("span","seat-p",pname(r.party));seg.style.width=(r.total/113*100).toFixed(3)+"%";seg.style.background=col(r.party);bar.append(seg);
-   const dot=sw(r.party);dot.className="seat-sw";li.append(dot,nm,el("span","seat-n",num(r.total)+"\u00a0席"));list.append(li);
+   const dot=sw(r.party);dot.className="seat-sw";li.append(dot,nm,el("span","seat-n",num(r.total)+" 席"));list.append(li);
    const tr=el("tr"),th=el("th");th.scope="row";th.append(party(r.party));tr.append(th,el("td",null,num(r.regional)),el("td",null,num(r.indigenous)),el("td",null,num(r.party_list)),el("td","sum",num(r.total)));body.append(tr)}
   const tr=el("tr"),th=el("th",null,"合計");th.scope="row";const s=k=>num(L.composition.reduce((a,r)=>a+r[k],0));
   tr.append(th,el("td",null,s("regional")),el("td",null,s("indigenous")),el("td",null,s("party_list")),el("td","sum",s("total")));foot.append(tr);
@@ -168,7 +168,7 @@
  function district(r,only,level){
   const card=el("div","dist"),h=el(level,"dist-h","第"+r.number+"選舉區"),w=r.candidates.find(c=>c.elected),line=el("p","dw"),d=el("details"),sum=el("summary",null,"全部 "+r.candidates.length+" 位候選人與投票概況"),st=el("dl","stats small");
   card.id="d-"+r.county+"-"+r.number;if(only)h.append(sr("，"),el("span","dist-one","全"+r.county_name.slice(-1)+"為一選舉區"));
-  line.append(el("span","tag tag-el","當選"),cname(w.name,"dw-name"),party(w.party),el("span","dw-n",num(w.votes)+"\u00a0票・"+pct(w.percent)));
+  line.append(el("span","tag tag-el","當選"),cname(w.name,"dw-name"),party(w.party),el("span","dw-n",num(w.votes)+" 票・"+pct(w.percent)));
   stats(st,r);d.append(sum,candTable(r.candidates,r.county_name+"第"+r.number+"選舉區各候選人得票"),st);
   card.append(h,line,d);return card}
  // Party, seats, kept on one line: 「中國國民黨 5 席」.
@@ -187,7 +187,7 @@
     for(const r of g.rows)grid.append(district(r,g.rows.length===1,all?"h5":"h4"));
     if(all){const box=el("section","reg-group"),h=el("h4",null,g.name+"（"+g.rows.length+" 席）");h.id="reg-"+k;box.setAttribute("aria-labelledby",h.id);box.append(h,grid);list.append(box)}else list.append(grid)}
    const rows=keys.flatMap(k=>groups.get(k).rows),pairs=[...tally(rows)].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
-   out.replaceChildren("當選人推薦政黨：");seatItems(out,pairs,"\u00a0席");out.append("。");
+   out.replaceChildren("當選人推薦政黨：");seatItems(out,pairs," 席");out.append("。");
    const c=all?null:{code:sel.value,name:groups.get(sel.value).name};back.hidden=!c;if(c)link2026(back.firstElementChild,c,"council");fit()};
   sel.addEventListener("change",()=>{show();try{const u=new URL(location.href);u.searchParams.set("county",sel.value);history.replaceState(null,"",u)}catch{}});
   sel.disabled=false;show();
@@ -204,7 +204,7 @@
   stats($("pl-stats"),pl);
   const box=$("pl-elected");box.replaceChildren();
   for(const p of pl.parties.filter(x=>x.seats>0)){const sec=el("section","pl-group"),h=el("h5"),ol=el("ol","pl-names");h.id="pl-"+p.number;sec.setAttribute("aria-labelledby",h.id);
-   h.append(pn(p.party),el("span","pl-n",num(p.seats)+"\u00a0席"));
+   h.append(pn(p.party),el("span","pl-n",num(p.seats)+" 席"));
    for(const e of pl.elected.filter(x=>x.party===p.party).sort((a,b)=>a.rank-b.rank)){const li=el("li");li.append(el("span","rk","第"+e.rank+"名"),cname(e.name,"pl-name"));if(e.women_quota)li.append(el("span","tag","婦女保障名額"));ol.append(li)}
    sec.append(h,ol);box.append(sec)}
  }
@@ -216,7 +216,7 @@
  function keyResult(d){const t=d.president.national.tickets.find(x=>x.elected),comp=d.legislators.composition,total=comp.reduce((s,r)=>s+r.total,0);
   const p=el("p","key-line"),a=el("span","kp"),b=el("span","kp");
   a.append(el("b",null,"總統副總統"),"：",el("span","nw",t.president+"、"+t.vice+"當選"),el("span","nw","（得票率 "+pct(t.percent)+"）"));
-  b.append(el("b",null,"立法委員 "+num(total)+"\u00a0席"),"：");seatItems(b,comp.map(r=>[r.party,r.total]),"");
+  b.append(el("b","nw","立法委員 "+num(total)+" 席"),"：");seatItems(b,comp.map(r=>[r.party,r.total]),"");
   p.append(a,sr("；"),b);$("key").append(p)}
 
  // Sections keep reserved heights (main.loading) until the data arrive, so the page does not jump; a county in
