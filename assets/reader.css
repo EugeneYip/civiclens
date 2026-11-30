@@ -76,3 +76,4 @@ tr.projected td,tr.projected th{font-weight:600;color:#3d5a63}
 /* Gazette reader: county, office and document on one row on wide screens, so the PDF frame starts higher. */
 .doc-filters #doc-row{grid-column:1/-1;margin-top:0}
 @media(min-width:700px){.doc-filters:has(#doc-row:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}.doc-filters:has(#doc-row:not([hidden])) #doc-row{grid-column:auto}}
+.h24{margin:10px 0 0}.h24 a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:14px}

@@ -109,6 +109,7 @@ if(typeof document!=="undefined")(()=>{
   seatPanel(cb,c.name+"議員當選席次",["應選 ",nw(fmt.format(gs.reduce((a,g)=>a+(seatsFor(g)||0),0))+" 席"),"｜",nw(gs.length+" 個選區"),"・依推薦政黨"],partySeats(gs,data.snapshot.races,seatsFor,data.parties.candidates,now));
   seatPanel(db,"第"+number+"選舉區當選席次","依推薦政黨統計",group?partySeats([group],data.snapshot.races,seatsFor,data.parties.candidates,now):null)}
  function renderHistory(c,role){
+  const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.textContent="113年（2024）總統副總統及立法委員選舉："+c.name+"結果 →"}
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
   const h=data.history?.counties[c.code];$("history-heading").textContent="前屆結果參考｜111年"+c.name+(role==="chief"?"長":"議員（全縣市）");
   $("history-caption").textContent="111年"+c.name+(role==="chief"?"長"+(c.code==="20"?"重行":"")+"選舉各候選人結果":"議員各政黨結果");
