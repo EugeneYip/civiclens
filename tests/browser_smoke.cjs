@@ -279,6 +279,13 @@ const assert = require("node:assert/strict");
   assert.ok(seatCol.every((n,i)=>i===0||seatCol[i-1]>=n),"party table ordered by seats once every race is marked");
   assert.equal(errors.length,0,errors.join("\n"));
     // Election-night rehearsal with a fixture snapshot served by interception (the real file is untouched).
+  {const lp=await ctx.newPage(),rq=[];lp.on("request",r=>rq.push(r.url()));lp.on("pageerror",e=>errors.push(String(e)));await lp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await lp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});
+   assert.equal(rq.filter(u=>/\/data\/county\/|chief-policy-sources|policy-review-baseline|chief-bulletin-policies|candidate-photos/.test(u)).length,0,"top of the home page loads no candidate data or photos");
+   await lp.locator("#directory").scrollIntoViewIfNeeded();await lp.locator("#explorer-title",{hasText:"臺北市"}).waitFor();await lp.locator(".person-row").first().waitFor();
+   assert.equal(rq.filter(u=>/chief-policy-sources|policy-review-baseline|chief-bulletin-policies/.test(u)).length,0,"chief policy data waits for an expanded profile");
+   await lp.locator(".person-open").first().click();await lp.locator(".person-row .profile-fields, .person-row .person-close").first().waitFor();for(let i=0;i<20&&!rq.some(u=>u.includes("chief-bulletin-policies"));i++)await lp.waitForTimeout(150);
+   assert.ok(rq.some(u=>u.includes("chief-bulletin-policies")),"expanding a profile loads the policy text");await lp.close()}
   const rp=await ctx.newPage();await rp.clock.install({time:new Date("2026-11-28T20:00:00+08:00")});
   await rp.route("**/*",route=>{const u=route.request().url();if(u.includes("/data/results-snapshot.json"))return route.fulfill({contentType:"application/json",body:JSON.stringify({version:"0.1.22",races:{"22-chief":{status:"final",source:"https://info.cec.gov.tw/vote2026/test",published_at:"2026-11-28T19:00:00+08:00",valid_votes:3000,candidates:[{id:"22-chief-1",name:"王忠銘",number:1,votes:1000,elected:false},{id:"22-chief-2",name:"曹爾元",number:2,votes:2000,elected:true}]}}})});return u.startsWith("http://127.0.0.1:8765/")?route.continue():route.abort()});
   rp.on("pageerror",e=>errors.push(String(e)));
