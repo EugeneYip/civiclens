@@ -3,7 +3,7 @@
 <script>/* A county in the address (?county=09, from the results page) reserves room for its summary before the first paint; see history.js. */(()=>{const q=new URLSearchParams(location.search).get("county");if(q&&/^\d\d$/.test(q))document.getElementById("main").classList.add("pre-county")})()</script>
 <h1>113年（2024）總統副總統及立法委員選舉</h1>
 <p class="lede">投票日：2024年1月13日。本頁資料取自<a href="https://db.cec.gov.tw/" target="_blank" rel="noopener noreferrer">中選會選舉資料庫 ↗</a>之正式結果，本站未作任何估算或補值。本頁為歷史紀錄；113年結果與115年地方選舉候選人無必然關係，本站不據以預測或評分。</p>
-<div id="key" class="key"><p id="status" role="status">讀取資料…</p></div>
+<div id="key" class="hero"><p id="status" role="status">讀取資料…</p></div>
 <nav class="toc" aria-label="本頁內容"><ul><li><a href="#president">總統副總統</a></li><li><a href="#legislators">立法委員席次</a></li><li><a href="#regional">區域立委</a></li><li><a href="#indigenous">原住民立委</a></li><li><a href="#party-list">不分區政黨票</a></li><li><a href="#sources">資料來源</a></li></ul></nav>
 <noscript><p class="lede">本頁需要 JavaScript 才能顯示票數；亦可直接查閱<a href="https://db.cec.gov.tw/">中選會選舉資料庫</a>。</p></noscript>
 
@@ -16,8 +16,8 @@
 <p class="note">得票率＝得票÷有效票；投票率＝投票數÷選舉人數；均依中選會選舉資料庫所載（小數點後二位）。</p>
 <h3 id="pc-h">各縣市得票</h3>
 <div class="pc-grid">
-<figure id="pc-map" class="pc-map"><figcaption>顏色為各縣市得票最多之一組的推薦政黨；文字版見各縣市得票表。地圖依內政部國土測繪中心縣市界線（經 taiwan-atlas 轉製）簡化繪製，金門縣、連江縣以插圖表示。</figcaption></figure>
-<div class="pc-side"><div id="pc-summary" class="pc-summary" hidden></div><p class="note">每格上方為得票率、下方為得票數；粗體為該縣市得票最多之一組。</p><div class="result-table-wrap" data-label="各縣市得票表，可橫向捲動"><table class="result-table pc-table"><caption class="sr">各縣市各組候選人得票率、得票數及投票率</caption><thead><tr id="pc-head"><th scope="col">縣市</th></tr></thead><tbody id="pc-rows"></tbody></table></div></div>
+<figure id="pc-map" class="pc-map"><div id="pm-views" class="pm-views" role="group" aria-label="縣市地圖顯示方式"><button type="button" data-view="lead" aria-pressed="true" disabled>得票最多</button><button type="button" data-view="1" aria-pressed="false" disabled>1號得票率</button><button type="button" data-view="2" aria-pressed="false" disabled>2號得票率</button><button type="button" data-view="3" aria-pressed="false" disabled>3號得票率</button></div><div id="pm-draw" class="pm-draw"></div><div id="pm-legend" class="pm-legend"></div><figcaption>地圖可切換顯示各縣市得票最多之一組的推薦政黨，或各組得票率分級；文字版見各縣市得票表。地圖依內政部國土測繪中心縣市界線（經 taiwan-atlas 轉製）簡化繪製，金門縣、連江縣以插圖表示。</figcaption></figure>
+<div class="pc-side"><div id="pc-summary" class="pc-summary" hidden></div><p class="note">每格上方為得票率、下方為得票數；粗體為該縣市得票最多之一組，「差」為其與得票次多之一組的票數差。</p><div class="result-table-wrap" data-label="各縣市得票表，可橫向捲動"><table class="result-table pc-table"><caption class="sr">各縣市各組候選人得票率、得票數及投票率</caption><thead><tr id="pc-head"><th scope="col">縣市</th></tr></thead><tbody id="pc-rows"></tbody></table></div></div>
 </div>
 </section>
 
@@ -27,6 +27,12 @@
 <h3 id="comp-h">各政黨當選席次</h3>
 <div class="comp-grid"><section id="comp-seats" class="seat-block" aria-label="113 席當選人推薦政黨"></section>
 <div class="result-table-wrap" data-label="各政黨當選席次表，可橫向捲動"><table class="result-table comp-table"><caption class="sr">各政黨當選席次：區域、原住民、不分區及合計</caption><thead><tr><th scope="col">政黨</th><th scope="col">區域</th><th scope="col">原住民</th><th scope="col">不分區</th><th scope="col">合計</th></tr></thead><tbody id="comp-rows"></tbody><tfoot id="comp-foot"></tfoot></table></div></div>
+
+<h3 id="party-votes">各政黨得票與席次</h3>
+<p>依當選席次合計、不分區政黨票得票排列；無推薦政黨列於最後。各格上方為得票，下方為當選席次；「—」表示該政黨未提名該類候選人。</p>
+<div class="result-table-wrap pv-wrap" data-label="各政黨得票與席次表，可橫向捲動"><table class="result-table pv-table"><caption class="sr">各政黨區域、原住民及不分區得票與當選席次</caption><thead><tr><th scope="col">政黨</th><th scope="col">區域</th><th scope="col">原住民</th><th scope="col">不分區</th><th scope="col">席次<wbr>合計</th></tr></thead><tbody id="pv-rows"></tbody><tfoot id="pv-foot"></tfoot></table></div>
+<p class="pv-tools"><button type="button" id="pv-more" class="pv-more" aria-expanded="false" aria-controls="pv-rows" hidden></button></p>
+<p class="note">區域與原住民得票為本站將中選會各選舉區得票依推薦政黨加總（原住民為平地原住民與山地原住民合計）；不分區得票與得票率依中選會選舉資料庫。三種選票分別計票，本表不予相加。</p>
 
 <h3 id="regional">區域立法委員（73 席）</h3>
 <p>各選舉區應選 1 席，以得票最多者為當選。選擇縣市可查看各選舉區當選人；展開可查看全部候選人得票。</p>
@@ -46,6 +52,11 @@
 <p>依政黨票得票比率分配。依公職人員選舉罷免法，得票率未達 5% 之政黨不予分配席次；各政黨當選名單中，婦女不得低於二分之一。各政黨依號次排列。</p>
 <div class="result-table-wrap pl-wrap" data-label="政黨票得票表，可橫向捲動"><table class="result-table pl-table"><caption class="sr">全國不分區及僑居國外國民立法委員政黨票得票及當選席次</caption><thead><tr><th scope="col">號次</th><th scope="col">政黨</th><th scope="col">得票</th><th scope="col">得票率</th><th scope="col">席次</th></tr></thead><tbody id="pl-rows"></tbody></table></div>
 <dl id="pl-stats" class="stats small"></dl>
+<details id="pl-alloc" class="alloc"><summary>不分區席次如何分配</summary>
+<p>依<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0000002" target="_blank" rel="noopener noreferrer">中華民國憲法增修條文第4條 ↗</a>及<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020010" target="_blank" rel="noopener noreferrer">公職人員選舉罷免法第67條 ↗</a>：</p>
+<ol class="alloc-rules"><li>政黨選舉票得票比率達 5% 以上之政黨，始分配席次；未達 5% 之政黨，其得票不列入計算。</li><li>以上述政黨得票之和，除各該政黨得票，求得得票比率；以應選名額 34 乘得票比率，所得積數之整數即為該政黨分配之席次。</li><li>尚有剩餘名額時，依各政黨積數之小數部分（剩餘數）大小依序分配。</li><li>得票比率與積數均算至小數點第四位，第五位以下四捨五入。</li><li>各政黨當選名單中，婦女不得低於二分之一。</li></ol>
+<div id="pl-alloc-body"></div>
+</details>
 <h4 id="pl-elected-h">當選名單（34 人）</h4>
 <p>依各政黨登記之名單順位。標示「婦女保障名額」者，依上述婦女名額規定當選。</p>
 <div id="pl-elected" class="pl-groups"></div>
