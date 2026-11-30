@@ -49,6 +49,16 @@ class ResultsMapTests(unittest.TestCase):
                 self.assertTrue(sum(votes) == 0 or votes[0] == votes[1])
 
 
+    def test_leader_photos_are_official_records(self):
+        m, o = load("results-map.json"), load("cec-official-2026.json")["records"]
+        for c in m["counties"]:
+            for k in ("leader", "runner_up"):
+                x = c.get(k)
+                if x and "photo" in x:
+                    self.assertEqual(x["photo"], o[x["id"]]["photo"], (c["name"], k))
+                    self.assertRegex(x["photo"], r"^[0-9a-f]{64}$")
+        self.assertEqual(sum(1 for c in m["counties"] if c["leader"].get("photo")), 22)
+
     def test_council_seats_follow_cec_marks(self):
         m, snap, parties = load("results-map.json"), load("results-snapshot.json"), load("party-summary.json")["candidates"]
         seats = {d["id"]: d["seats"] for c in load("council-districts.json")["counties"] for d in c["districts"]}

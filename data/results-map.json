@@ -24,14 +24,16 @@
     "name": "蔣萬安",
     "party": "中國國民黨",
     "votes": 781312,
-    "share": 53.72
+    "share": 53.72,
+    "photo": "6bcd8b7189cf5509d090c6a652728b0d409568e4ee83f70970b664aa7a921506"
    },
    "runner_up": {
     "id": "01-chief-3",
     "name": "沈伯洋",
     "party": "民主進步黨",
     "votes": 664586,
-    "share": 45.69
+    "share": 45.69,
+    "photo": "9874230373f34b8ceca512bd553631a01d41c1a5ea09eff200c79d5912158217"
    }
   },
   {
@@ -51,14 +53,16 @@
     "name": "李四川",
     "party": "中國國民黨",
     "votes": 1120555,
-    "share": 51.21
+    "share": 51.21,
+    "photo": "4e0873832d6c7b6cd504941daaa4033d2f8b5981f3b5eae3093044d0210e6afd"
    },
    "runner_up": {
     "id": "02-chief-1",
     "name": "蘇巧慧",
     "party": "民主進步黨",
     "votes": 1055630,
-    "share": 48.25
+    "share": 48.25,
+    "photo": "eaddeddc85ca4d4328efb4913ffb7a569d76b8a70340a92049a4e56fd99f94d9"
    }
   },
   {
@@ -78,14 +82,16 @@
     "name": "何欣純",
     "party": "民主進步黨",
     "votes": 776310,
-    "share": 50.68
+    "share": 50.68,
+    "photo": "17ff57db301cd4bf35b37edd45fa60b2fddd2946665bde79f249a44282b98e46"
    },
    "runner_up": {
     "id": "03-chief-3",
     "name": "江啟臣",
     "party": "中國國民黨",
     "votes": 741231,
-    "share": 48.39
+    "share": 48.39,
+    "photo": "671fa5eefa0d731890c9872ff1fe48503df9a2f6e40787ee9bff354f2dbd13ea"
    }
   },
   {
@@ -105,14 +111,16 @@
     "name": "陳亭妃",
     "party": "民主進步黨",
     "votes": 521419,
-    "share": 52.49
+    "share": 52.49,
+    "photo": "57e747ea8dce3015f7d62e103622837ac9130dd09e85b44bac1dff4d75be3fa6"
    },
    "runner_up": {
     "id": "04-chief-2",
     "name": "謝龍介",
     "party": "中國國民黨",
     "votes": 444098,
-    "share": 44.7
+    "share": 44.7,
+    "photo": "d7fc4a392c35dedee7d1c042a1ba487e1ca75223a199ab7c95012d405fc6d0b6"
    }
   },
   {
@@ -132,14 +140,16 @@
     "name": "賴瑞隆",
     "party": "民主進步黨",
     "votes": 774882,
-    "share": 52.9
+    "share": 52.9,
+    "photo": "fda987fb5edaf44f158a1c5db7e74714786ea67a2227905186f939689d3afbf8"
    },
    "runner_up": {
     "id": "05-chief-3",
     "name": "柯志恩",
     "party": "中國國民黨",
     "votes": 670728,
-    "share": 45.79
+    "share": 45.79,
+    "photo": "d527cad8a23896c35b97bd11a1a290fa9f6fa2dac5f812acdc69e211e691c67a"
    }
   },
   {
@@ -159,14 +169,16 @@
     "name": "張善政",
     "party": "中國國民黨",
     "votes": 647498,
-    "share": 55.68
+    "share": 55.68,
+    "photo": "ebd1a642a81d5b1f61cce359e5bbc37a5eac38933dcbc8274dbf6942a64914a1"
    },
    "runner_up": {
     "id": "06-chief-1",
     "name": "黃世杰",
     "party": "民主進步黨",
     "votes": 515453,
-    "share": 44.32
+    "share": 44.32,
+    "photo": "cb5d7cc29160e9af09812ed2b4d0fc9a98499d04468433c7be24b0df0cdea481"
    }
   },
   {
@@ -186,14 +198,16 @@
     "name": "鄭朝方",
     "party": "民主進步黨",
     "votes": 174384,
-    "share": 57.35
+    "share": 57.35,
+    "photo": "f2fed3a2856e908d1034e96c719696d3c43a9e2e86ff3e696994875445e84da1"
    },
    "runner_up": {
     "id": "07-chief-2",
     "name": "徐欣瑩",
     "party": "中國國民黨",
     "votes": 122785,
-    "share": 40.38
+    "share": 40.38,
+    "photo": "4b6ae4c617675ebc83a7fe4d5eca0c4c9c65bdeaef174ad5bd6310ebbbf92d02"
    }
   },
   {
@@ -213,14 +227,16 @@
     "name": "鍾東錦",
     "party": "中國國民黨",
     "votes": 176917,
-    "share": 62.21
+    "share": 62.21,
+    "photo": "d3664324b02b3955909eea709b4d93a254f33c68468f3016c9210fece5c16113"
    },
    "runner_up": {
     "id": "08-chief-1",
     "name": "陳品安",
     "party": "民主進步黨",
     "votes": 107461,
-    "share": 37.79
+    "share": 37.79,
+    "photo": "6b00e407da4f37d362c780ef4a49edbf7965d4219688c6434a8ab5b9351609df"
    }
   },
   {
@@ -240,14 +256,16 @@
     "name": "陳素月",
     "party": "民主進步黨",
     "votes": 300929,
-    "share": 46.24
+    "share": 46.24,
+    "photo": "366f999b02712b601f9c6db3b632541691bac864769bcf9d5116ee2d6159a9e8"
    },
    "runner_up": {
     "id": "09-chief-2",
     "name": "魏平政",
     "party": "中國國民黨",
     "votes": 265486,
-    "share": 40.79
+    "share": 40.79,
+    "photo": "b49f2370833de71011de97711c86ea7b2c08f0b19c4b0e67cdd964551f3e1861"
    }
   },
   {
@@ -267,14 +285,16 @@
     "name": "許淑華",
     "party": "中國國民黨",
     "votes": 169905,
-    "share": 62.5
+    "share": 62.5,
+    "photo": "0494fba9244f4c1c1217fcb4c5a8597d809024bfe1e9a572d27ef0c894b2a1f2"
    },
    "runner_up": {
     "id": "10-chief-2",
     "name": "温世政",
     "party": "民主進步黨",
     "votes": 101958,
-    "share": 37.5
+    "share": 37.5,
+    "photo": "4c841e430164937748b15bc443170f5516e8d30b357bcb8b46f8fc90aa0e4f68"
    }
   },
   {
@@ -294,14 +314,16 @@
     "name": "劉建國",
     "party": "民主進步黨",
     "votes": 178357,
-    "share": 49.21
+    "share": 49.21,
+    "photo": "457485213412146498726539ee8b4bef40541ac0c0b07f6c5fca6bc98e88f1df"
    },
    "runner_up": {
     "id": "11-chief-2",
     "name": "張嘉郡",
     "party": "中國國民黨",
     "votes": 178184,
-    "share": 49.16
+    "share": 49.16,
+    "photo": "83563dd2118a97f32731b6756f20d2e5af6b26ad78e35bad4edf6a1bcddf81bd"
    }
   },
   {
@@ -321,14 +343,16 @@
     "name": "蔡易餘",
     "party": "民主進步黨",
     "votes": 149040,
-    "share": 55.87
+    "share": 55.87,
+    "photo": "6c3262225d43fa9ec76042a2f7decf7fa098615d3ed0e29bee4aafaf85863732"
    },
    "runner_up": {
     "id": "12-chief-1",
     "name": "吳品叡",
     "party": "無",
     "votes": 117743,
-    "share": 44.13
+    "share": 44.13,
+    "photo": "9b5ee7e4e5c5a291728cea841bccc5310ab51827c7538a1f5e540670edc45fc5"
    }
   },
   {
@@ -348,14 +372,16 @@
     "name": "周春米",
     "party": "民主進步黨",
     "votes": 271019,
-    "share": 61.46
+    "share": 61.46,
+    "photo": "e499835fee969c1ac9e7e41638d952c67287501f5d20b69a0f56663af2e4309a"
    },
    "runner_up": {
     "id": "13-chief-1",
     "name": "蘇清泉",
     "party": "中國國民黨",
     "votes": 169953,
-    "share": 38.54
+    "share": 38.54,
+    "photo": "43163ca12b5700bf9c90f8cff0ec1c7116b56beadc4a6b6736ac9d8425b5321f"
    }
   },
   {
@@ -375,14 +401,16 @@
     "name": "吳秀華",
     "party": "中國國民黨",
     "votes": 68845,
-    "share": 61.35
+    "share": 61.35,
+    "photo": "258e5c79135edc6ba1a5595ab8d5a09afab579ed1c6e645b31ad729e69139935"
    },
    "runner_up": {
     "id": "14-chief-2",
     "name": "陳瑩",
     "party": "民主進步黨",
     "votes": 40832,
-    "share": 36.39
+    "share": 36.39,
+    "photo": "d94484be7fb6cf83faa8d4fb2c43b9fbebfca20897b41fbe1a4f077453cc803e"
    }
   },
   {
@@ -402,14 +430,16 @@
     "name": "游淑貞",
     "party": "中國國民黨",
     "votes": 63013,
-    "share": 37.66
+    "share": 37.66,
+    "photo": "bfb6b3b6b88ab14a84461f52066510882e421d835bfe780e806da2047c452ac6"
    },
    "runner_up": {
     "id": "15-chief-2",
     "name": "張峻",
     "party": "無",
     "votes": 62656,
-    "share": 37.45
+    "share": 37.45,
+    "photo": "01d1007d527e8cd4d1c29e4d458fad6e8b28984cd327d8d01861d476b1528952"
    }
   },
   {
@@ -429,14 +459,16 @@
     "name": "林國漳",
     "party": "民主進步黨",
     "votes": 131828,
-    "share": 53.74
+    "share": 53.74,
+    "photo": "3360fe8d38eb291046b00d337367c782b617bafafc89292e64de35ede107f846"
    },
    "runner_up": {
     "id": "16-chief-3",
     "name": "吳宗憲",
     "party": "中國國民黨",
     "votes": 108735,
-    "share": 44.33
+    "share": 44.33,
+    "photo": "381d444bc14e8d7a51de66132108987f9cf2ecb3f1face0c52d912e77cbef4a3"
    }
   },
   {
@@ -456,14 +488,16 @@
     "name": "陳振中",
     "party": "中國國民黨",
     "votes": 21832,
-    "share": 42.24
+    "share": 42.24,
+    "photo": "3ee6629c1582dbc9d2b68bb15ef8bcbbe6fa43f60b16b03a613935d73e8bb95f"
    },
    "runner_up": {
     "id": "17-chief-4",
     "name": "吳淑瑾",
     "party": "民主進步黨",
     "votes": 16198,
-    "share": 31.34
+    "share": 31.34,
+    "photo": "2cbe6f7c4077167b0f7a7dc94e9added954b4e22d0a6e75702dd40eee907c0d9"
    }
   },
   {
@@ -483,14 +517,16 @@
     "name": "謝國樑",
     "party": "中國國民黨",
     "votes": 99915,
-    "share": 51.26
+    "share": 51.26,
+    "photo": "e7974c9182f3d8989c443ec4c2521c56b75bb02292353168432aa6f637783be7"
    },
    "runner_up": {
     "id": "18-chief-1",
     "name": "童子瑋",
     "party": "民主進步黨",
     "votes": 92790,
-    "share": 47.61
+    "share": 47.61,
+    "photo": "e672d2c96147234395833acb424fa68f58404574beb39a94b417ec3e76fd833c"
    }
   },
   {
@@ -510,14 +546,16 @@
     "name": "高虹安",
     "party": "無",
     "votes": 129159,
-    "share": 57.44
+    "share": 57.44,
+    "photo": "41568f675f18d495031d7fb504abc5b7e7c47af188835004c68f3608ab513cb9"
    },
    "runner_up": {
     "id": "19-chief-3",
     "name": "莊競程",
     "party": "民主進步黨",
     "votes": 89261,
-    "share": 39.7
+    "share": 39.7,
+    "photo": "dd7f31b8ff0ff1da8471ce152983200d9a4e84238067978e139e5607ac524463"
    }
   },
   {
@@ -537,14 +575,16 @@
     "name": "王美惠",
     "party": "民主進步黨",
     "votes": 69815,
-    "share": 53.28
+    "share": 53.28,
+    "photo": "410c74b6b88f54c3921ffceea563d0bbb0f8d50f48e157b6eb8518e861d90153"
    },
    "runner_up": {
     "id": "20-chief-3",
     "name": "張啓楷",
     "party": "台灣民眾黨",
     "votes": 55364,
-    "share": 42.25
+    "share": 42.25,
+    "photo": "145781dbb2eae6b2f9351b0b995297c3d96843ae0341e7e2168c0bb62eec8fe8"
    }
   },
   {
@@ -564,14 +604,16 @@
     "name": "陳玉珍",
     "party": "中國國民黨",
     "votes": 28750,
-    "share": 63.5
+    "share": 63.5,
+    "photo": "847c0c2f0f090ec8ae4019283fc74e10912a90a44a1ca33d40ad8b44d4b44196"
    },
    "runner_up": {
     "id": "21-chief-2",
     "name": "李文良",
     "party": "無",
     "votes": 13253,
-    "share": 29.27
+    "share": 29.27,
+    "photo": "2126b8ef89bba5a0a053f9a36aed5b0cd9424368a49e2fe664068e5c071215cf"
    }
   },
   {
@@ -591,14 +633,16 @@
     "name": "王忠銘",
     "party": "中國國民黨",
     "votes": 4494,
-    "share": 58.33
+    "share": 58.33,
+    "photo": "ef49cb4ccbd6d6eedb8a85ae95142edb41dae689abe8ce673219351c0f0b938a"
    },
    "runner_up": {
     "id": "22-chief-2",
     "name": "曹爾元",
     "party": "無",
     "votes": 3211,
-    "share": 41.67
+    "share": 41.67,
+    "photo": "783a5fce7a83929ac169a2d3d05538f364771ade26bca9c541c40c907f3636ca"
    }
   }
  ],

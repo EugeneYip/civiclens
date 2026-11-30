@@ -64,10 +64,12 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
   const key=el('p','small rm-key',allFinal?'顏色為當選人推薦政黨，數字為當選席次；點選縣市可查看各候選人得票。':allIn?'各縣市依全部投票所得票數之得票最高者；中選會尚未標示當選。':'淺色：開票中目前領先；深色：投票所全數送達之得票最高者'+(rows.some(c=>c.status==='final')?'；標示「當選」者為中選會已標示當選':'')+'。');
   fig.append(lg,key);
   const list=el('ol','rm-list');for(const c of rows){const li=el('li'),a=el('a');a.href='results.html?county='+c.code+'&office=chief';const nm=el('span','rm-cn',c.name);
-   const who=el('span','rm-who');if(c.leader){const d=el('span','rm-dot');d.style.background=col(c.leader.party);who.append(d,document.createTextNode(c.leader.name));const pt=el('span','rm-party',pname(c.leader.party));who.append(pt)}else who.append(document.createTextNode(word(c)));
-   const st=el('span','rm-st',c.leader?c.leader.share.toFixed(allFinal?2:1)+'%':''),pr=el('span','rm-pr',(c.leader?word(c):'')+(c.stations?.total?(c.leader?'・':'')+(c.status==='counting'?'開票 '+Math.floor(c.stations.reported/c.stations.total*100)+'%':'投票所全數送達'):''));if(allFinal)who.append(el('span','sr-only','，當選'));a.append(nm,st,who);if(!allFinal)a.append(pr);li.append(a);list.append(li)}
+   const who=el('span','rm-who');if(c.leader){const d=el('span','rm-dot');d.style.background=col(c.leader.party);who.append(d,document.createTextNode(c.leader.name));const pt=el('span','sr-only','（'+pname(c.leader.party)+'）');who.append(pt)}else who.append(document.createTextNode(word(c)));
+   // small official photo (CEC registration photo, same source as the candidate list); a fixed slot keeps the row height
+   const ph=el('span','rm-ph');if(c.leader&&/^[0-9a-f]{64}$/.test(c.leader.photo||'')){const im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';im.width=34;im.height=44;im.addEventListener('error',()=>im.remove(),{once:true});im.src='https://gazette2026.taiwangogo.tw/candidate-photos/'+c.leader.photo+'.webp';ph.append(im)}
+   const st=el('span','rm-st',c.leader?c.leader.share.toFixed(allFinal?2:1)+'%':''),pr=el('span','rm-pr',(c.leader?word(c):'')+(c.stations?.total?(c.leader?'・':'')+(c.status==='counting'?'開票 '+Math.floor(c.stations.reported/c.stations.total*100)+'%':'投票所全數送達'):''));if(allFinal)who.append(el('span','sr-only','，當選'));a.append(ph,nm,st,who);if(!allFinal)a.append(pr);li.append(a);list.append(li)}
   grid.append(fig,list);
-  const note=el('p','small rm-note',(allFinal?'得票率＝得票數÷有效票數，依中選會計票網站之票數計算。':'依中選會計票網站各縣市長得票數；中選會未標示當選前，僅顯示目前得票最高者，不代表當選。當選以中選會公告為準。')+'地圖依內政部國土測繪中心縣市界線（經 taiwan-atlas 轉製）簡化繪製，金門縣、連江縣以插圖表示。');
+  const note=el('p','small rm-note',(allFinal?'得票率＝得票數÷有效票數，依中選會計票網站之票數計算；照片為中選會公告登記照。':'依中選會計票網站各縣市長得票數；中選會未標示當選前，僅顯示目前得票最高者，不代表當選。當選以中選會公告為準。')+'地圖依內政部國土測繪中心縣市界線（經 taiwan-atlas 轉製）簡化繪製，金門縣、連江縣以插圖表示。');
   host.append(ttl,head,grid,note);council(m);archived=allFinal&&m.council?.final_races===m.council?.races}
  const whole=s=>s&&s.final_races===s.races&&s.elected===s.seats&&Array.isArray(s.parties)&&s.parties.reduce((a,x)=>a+x.seats,0)===s.seats;
  function seatBody(s){const bar=el('div','cs-bar'),list=el('ul','cs-list');bar.setAttribute('aria-hidden','true');

@@ -12,6 +12,7 @@ final races (party per data/party-summary.json, as on the results page); nothing
 Usage: python3 scripts/build_results_map.py
 """
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,7 @@ def load(name):
 
 def main():
     snap = load("results-snapshot.json"); parties = load("party-summary.json")["candidates"]
+    photos = {k: v["photo"] for k, v in load("cec-official-2026.json")["records"].items() if re.fullmatch(r"[0-9a-f]{64}", v.get("photo") or "")}
     geo = load("taiwan-counties-map.json")["counties"]
     by_name = {v["name"]: k for k, v in geo.items()}
     counties, rep_sum, tot_sum, latest = [], 0, 0, None
@@ -38,7 +40,7 @@ def main():
             total = sum(v["votes"] for v in r["candidates"])
             ranked = sorted(r["candidates"], key=lambda v: -v["votes"])
             share = lambda v: round(v["votes"] / total * 100, 2) if total else 0.0
-            pick = lambda v: {"id": v["id"], "name": v["name"], "party": parties.get(v["id"], ["待核"])[0], "votes": v["votes"], "share": share(v)}
+            pick = lambda v: {"id": v["id"], "name": v["name"], "party": parties.get(v["id"], ["待核"])[0], "votes": v["votes"], "share": share(v), **({"photo": photos[v["id"]]} if v["id"] in photos else {})}
             row.update(source=r["source"], published_at=r["published_at"], stations=st, valid=total)
             if r["status"] == "final":
                 won = [v for v in r["candidates"] if v.get("elected")]
