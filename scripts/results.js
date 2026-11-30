@@ -84,9 +84,9 @@ if(typeof document!=="undefined")(()=>{
   const h=data.history?.counties[c.code];$("history-heading").textContent="前屆結果參考｜111年"+c.name+(role==="chief"?"縣市長":"議員（全縣市）");
   if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}
   const th=t=>{const x=el("th",t);x.scope="col";return x};
-  if(role==="chief"){const x=h.chief;head.append(th("號次"),th("候選人"),th("推薦政黨"),th("得票"),th("得票率"),th("結果"));
+  if(role==="chief"){const x=h.chief;head.append(th("號次"),th("候選人"),th("得票"),th("得票率"),th("結果"));
    st.textContent=x.election+"（"+x.vote_date+"）｜有效票 "+fmt.format(x.valid_votes)+"｜投票率 "+x.turnout_percent+"%";
-   for(const v of x.candidates){const tr=el("tr");tr.append(el("td",String(v.number)),el("td",v.name+(v.incumbent?"（時任）":"")),el("td",partyName(v.party)),el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),el("td",v.elected?"當選":"未當選"));body.append(tr)}}
+   for(const v of x.candidates){const tr=el("tr"),nm=el("td",v.name+(v.incumbent?"（時任）":"")),ps=el("span",partyName(v.party)),rc=el("td"),rt=el("span",v.elected?"當選":"未當選");ps.className="party-sub";nm.append(ps);rt.className="res";rc.append(rt);tr.append(el("td",String(v.number)),nm,el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),rc);if(v.elected)tr.className="elected";body.append(tr)}}
   else{const x=h.council;head.append(th("政黨"),th("候選人"),th("得票"),th("當選席次"));
    st.textContent="111年議員選舉（含"+x.types.join("、")+"選區）｜"+x.districts+" 個選區、"+fmt.format(x.candidates)+" 位候選人、"+x.seats+" 席；本屆應選 "+data.districts.counties.find(d=>d.code===c.code).seats+" 席，選區劃分可能不同。";
    for(const v of x.parties){const tr=el("tr");tr.append(el("td",partyName(v.party)),el("td",fmt.format(v.candidates)),el("td",fmt.format(v.votes)),el("td",fmt.format(v.seats)));body.append(tr)}}
@@ -144,8 +144,8 @@ if(typeof document!=="undefined")(()=>{
   const partiesOk=p?.version==="0.1.26"&&p.national&&p.counties&&p.candidates&&groups.every(g=>g.candidates.every(c=>Array.isArray(p.candidates[c.id])));
   const historyOk=h?.version==="0.1.25"&&h.national&&e.counties.every(c=>h.counties?.[c.code]?.chief&&h.counties[c.code].council);
   data={election:e,districts:d,groups,parties:partiesOk?p:null,history:historyOk?h:null,snapshot:s?.version==="0.1.22"&&s.races&&typeof s.races==="object"?s:{races:{}}};
-  opt(county,e.counties.map(x=>[x.code,x.name]));const q=new URLSearchParams(location.search);if(e.counties.some(c=>c.code===q.get("county")))county.value=q.get("county");office.disabled=false;if(q.get("office")==="council")office.value="council";setDistrict(q.get("district"));archived=isArchived();document.querySelector(".tools").hidden=archived;render();refresh();
+  opt(county,e.counties.map(x=>[x.code,x.name]));const q=new URLSearchParams(location.search);if(e.counties.some(c=>c.code===q.get("county")))county.value=q.get("county");office.disabled=false;if(q.get("office")==="council")office.value="council";setDistrict(q.get("district"));partyScope.value="county";partyOffice.value=office.value;archived=isArchived();document.querySelector(".tools").hidden=archived;render();refresh();
  }).catch(()=>{status.textContent="名冊載入失敗，請使用中選會官方入口。";county.disabled=office.disabled=district.disabled=true});
- county.addEventListener("change",()=>{setDistrict();render()});office.addEventListener("change",()=>{setDistrict(district.value);render()});district.addEventListener("change",render);partyScope.addEventListener("change",renderParty);partyOffice.addEventListener("change",renderParty);
+ const follow=()=>{partyScope.value="county";partyOffice.value=office.value};county.addEventListener("change",()=>{setDistrict();follow();render()});office.addEventListener("change",()=>{setDistrict(district.value);follow();render()});district.addEventListener("change",render);partyScope.addEventListener("change",renderParty);partyOffice.addEventListener("change",renderParty);
  $("result-refresh").addEventListener("click",()=>{if(Date.now()<opening){$("result-refresh-status").textContent="尚未達預定開票時間。";return}refresh()});update();setInterval(()=>{if(archived)return;update();if(!document.hidden)refresh()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!archived){update();refresh()}});
 })();

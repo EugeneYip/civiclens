@@ -253,7 +253,7 @@ const assert = require("node:assert/strict");
   assert.equal((await page.locator("#party-rows tr td:nth-child(2)").allTextContents()).reduce((a,x)=>a+Number(x),0),6);
   assert.ok((await page.locator("#history-status").textContent()).includes("投票率"));
   assert.equal(await page.locator("#history-rows tr").count(),await page.locator("#history-rows tr").filter({hasText:"當選"}).count());
-  assert.equal(await page.locator("#history-rows tr td:nth-child(6)",{hasText:/^當選$/}).count(),1);
+  assert.equal(await page.locator("#history-rows tr td:nth-child(5)",{hasText:/^當選$/}).count(),1);assert.equal(await page.locator("#history-rows tr.elected").count(),1);
   await page.locator("#result-office").selectOption("council");await page.locator("#result-district").selectOption("2");
   assert.ok((await page.locator("#history-status").textContent()).includes("本屆應選"));
   assert.ok((await page.locator("#result-heading").textContent()).includes("第2選區"));
@@ -277,6 +277,8 @@ const assert = require("node:assert/strict");
   assert.ok((await page.locator("#county-seats").innerText()).includes("應選 61 席｜8 個選區"),"county seat panel");assert.equal((await page.locator("#district-seats .seat-n").allTextContents()).reduce((a,x)=>a+parseInt(x),0),12,"district seat panel sums to its seats");
   const seatCol=(await page.locator("#party-rows tr").evaluateAll(rs=>rs.filter(r=>!/無推薦政黨|政黨欄位待核/.test(r.cells[0].textContent)&&r.cells[1].textContent!=="0").map(r=>Number(r.cells[3].textContent.replace(/,/g,"")))));
   assert.ok(seatCol.every((n,i)=>i===0||seatCol[i-1]>=n),"party table ordered by seats once every race is marked");
+  assert.equal(await page.locator("#party-scope").inputValue(),"county");assert.ok((await page.locator("#party-heading").textContent()).includes("臺北市｜縣市議員"),"party table follows the selected county and office");
+  await page.locator("#result-office").selectOption("chief");assert.equal(await page.locator("#party-office").inputValue(),"chief");assert.equal(await page.locator("#history-rows tr").first().locator("td").count(),5,"prior mayoral table fits five columns");
   assert.equal(errors.length,0,errors.join("\n"));
     // Election-night rehearsal with a fixture snapshot served by interception (the real file is untouched).
   {const lp=await ctx.newPage(),rq=[];lp.on("request",r=>rq.push(r.url()));lp.on("pageerror",e=>errors.push(String(e)));await lp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
