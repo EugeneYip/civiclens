@@ -30,11 +30,11 @@ V0.1.22 圖片可用性抽查：724個圖檔項目（719肖像、5標誌），56
 
 | 人物 | 檔案 | 作者 | 授權 |
 |---|---|---|---|
-| 賴清德 | [賴清德總統_1.jpg](https://commons.wikimedia.org/wiki/File%3A%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg) | 總統府 | Attribution |
-| 侯友宜 | [侯友宜市長肖像_2.jpg](https://commons.wikimedia.org/wiki/File%3A%E4%BE%AF%E5%8F%8B%E5%AE%9C%E5%B8%82%E9%95%B7%E8%82%96%E5%83%8F_2.jpg) | 新北市政府捷運工程局 | Attribution |
-| 柯文哲 | [民眾黨創黨主席柯文哲2026年照片.jpg](https://commons.wikimedia.org/wiki/File%3A%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg) | 苗栗縣政府行政處新聞科 | Attribution |
-| 朱立倫 | [Eric_Chu_Chopped_2017.png](https://commons.wikimedia.org/wiki/File%3AEric_Chu_Chopped_2017.png) | 新北市政府 | Attribution |
-| 吳欣盈 | [吳欣盈肖像.jpg](https://commons.wikimedia.org/wiki/File%3A%E5%90%B3%E6%AC%A3%E7%9B%88%E8%82%96%E5%83%8F.jpg) | 立法院 | Attribution |
-| 蕭美琴 | [蕭美琴副總統_1.jpg](https://commons.wikimedia.org/wiki/File%3A%E8%95%AD%E7%BE%8E%E7%90%B4%E5%89%AF%E7%B8%BD%E7%B5%B1_1.jpg) | 總統府 | Attribution |
-| 趙少康 | [Jaw_Shaw-kong_Cropped.png](https://commons.wikimedia.org/wiki/File%3AJaw_Shaw-kong_Cropped.png) | Jerrymonkey | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0) |
+| 賴清德 | [賴清德總統_1.jpg](https://commons.wikimedia.org/wiki/File:%E8%B3%B4%E6%B8%85%E5%BE%B7%E7%B8%BD%E7%B5%B1_1.jpg) | 總統府 | Attribution |
+| 侯友宜 | [侯友宜市長肖像_2.jpg](https://commons.wikimedia.org/wiki/File:%E4%BE%AF%E5%8F%8B%E5%AE%9C%E5%B8%82%E9%95%B7%E8%82%96%E5%83%8F_2.jpg) | 新北市政府捷運工程局 | Attribution |
+| 柯文哲 | [民眾黨創黨主席柯文哲2026年照片.jpg](https://commons.wikimedia.org/wiki/File:%E6%B0%91%E7%9C%BE%E9%BB%A8%E5%89%B5%E9%BB%A8%E4%B8%BB%E5%B8%AD%E6%9F%AF%E6%96%87%E5%93%B22026%E5%B9%B4%E7%85%A7%E7%89%87.jpg) | 苗栗縣政府行政處新聞科 | Attribution |
+| 朱立倫 | [Eric_Chu_Chopped_2017.png](https://commons.wikimedia.org/wiki/File:Eric_Chu_Chopped_2017.png) | 新北市政府 | Attribution |
+| 吳欣盈 | [吳欣盈肖像.jpg](https://commons.wikimedia.org/wiki/File:%E5%90%B3%E6%AC%A3%E7%9B%88%E8%82%96%E5%83%8F.jpg) | 立法院 | Attribution |
+| 蕭美琴 | [蕭美琴副總統_1.jpg](https://commons.wikimedia.org/wiki/File:%E8%95%AD%E7%BE%8E%E7%90%B4%E5%89%AF%E7%B8%BD%E7%B5%B1_1.jpg) | 總統府 | Attribution |
+| 趙少康 | [Jaw_Shaw-kong_Cropped.png](https://commons.wikimedia.org/wiki/File:Jaw_Shaw-kong_Cropped.png) | Jerrymonkey | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0) |
 
