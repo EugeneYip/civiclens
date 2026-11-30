@@ -166,8 +166,8 @@
  .pc-v{font-size:11px}
  .pl-group{padding:8px 10px 4px}
 }
-/* While the data load (main.loading), sections that fill in keep about their rendered height, so the content
-   below does not jump; a little under it on phones, where the heights vary most with the width. The map keeps
+/* While the data load (main.loading), sections that fill in keep about their rendered height (measured at
+   320–1920px; on phones it varies a little with the width), so the content below does not jump. The map keeps
    its drawing's proportions (viewBox 360×482) and the legend's height. main.pre-county (a county in the address)
    also keeps room for that county's summary above the county table. */
 .loading #key{min-height:64px}

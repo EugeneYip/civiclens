@@ -83,7 +83,7 @@
   t.append(body);return wrap(t,caption)}
 
  // ---- President and Vice President ----
-  function president(P){
+ function president(P){
   const ol=$("pres-tickets");ol.replaceChildren();
   for(const t of P.national.tickets){
    const li=el("li","ticket"),top=el("div","tk-top"),names=el("dl","tk-names"),pp=el("p","tk-party"),votes=el("p","tk-votes"),v=el("span","tk-v"),gauge=el("div","tk-bar"),fill=el("span");
