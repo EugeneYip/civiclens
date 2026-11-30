@@ -29,6 +29,11 @@ INTRO = {}     # id -> [section indexes that are self-introduction or closing ap
 RECORD = {}    # id -> [section indexes that are self-described past achievements (政績), shown apart from 政見]
 ILLEGIBLE = {} # id -> reason; allows □ in that record (the page notes that the print is unreadable there)
 LOWRES = set() # ids whose bulletin image is low resolution (the page adds a reminder to check the original)
+# id -> [(printed text, replacement, reason)]: words the site leaves out of otherwise verbatim text; the page says so.
+REDACT = {
+    "PL-10": [("蔡學良", "〔姓名略〕", "私人姓名")],
+    "PL-7": [("www.lawlove.org/support", "〔網址略〕", "網址")],
+}
 
 BAD = [
     (re.compile(r"[A-Z][12]\d{8}"), "ID-like string"),
@@ -51,6 +56,30 @@ def decode(info):
             except UnicodeError:
                 pass
     return n
+
+
+def redact(rid, rec):
+    """Apply REDACT to every string of a transcription record; each rule must match at least once."""
+    rules = REDACT.get(rid, [])
+    if not rules:
+        return rec, []
+    hits = {old: 0 for old, _, _ in rules}
+    def walk(x):
+        if isinstance(x, str):
+            for old, new, _ in rules:
+                hits[old] += x.count(old)
+                x = x.replace(old, new)
+            return x
+        if isinstance(x, list):
+            return [walk(v) for v in x]
+        if isinstance(x, dict):
+            return {k: (walk(v) if k not in ("note", "pdf", "name", "party") else v) for k, v in x.items()}
+        return x
+    out = walk(rec)
+    miss = [o for o, n in hits.items() if not n]
+    if miss:
+        fail(f"{rid}: redaction matched nothing: {miss}")
+    return out, sorted({reason for _, _, reason in rules})
 
 
 def clean_policy(rid, rec):
@@ -97,11 +126,14 @@ def lines(xs):
 
 
 def person(rid, rec, flags):
+    rec, omitted = redact(rid, rec)
     head, pol, intro, recs = clean_policy(rid, rec)
     out = {"number": rec["number"], "name": rec["name"], "page": rec["page"],
            "education": lines(rec.get("education")), "experience": lines(rec.get("experience")),
            "headline": head, "policy": pol, "intro": intro, "record": recs,
            "image_policy": bool(rec.get("image_policy"))}
+    if omitted:
+        out["omitted"] = omitted
     if rid in LOWRES:
         out["low_resolution"] = True
     if rid in ILLEGIBLE:
@@ -167,6 +199,7 @@ def main():
         p, v = row("總統候選人", t["president"]), row("副總統候選人", t["vice"])
         rid = f"P-{t['number']}"
         rec = take(rid, f"{t['president']}／{t['vice']}", t["number"], "01第16任總統副總統選舉/")
+        rec, omitted = redact(rid, rec)
         head, pol, intro, recs = clean_policy(rid, rec)
         item = {"number": t["number"], "registration": p["登記方式"],
                 "president": {"name": p["姓名"], "education": [p["學歷"]], "experience": [p["經歷"]]},
@@ -230,11 +263,15 @@ def main():
         for rank, name in elected.get(p["party"], {}).items():
             if noms[rank - 1]["name"] != name:
                 fail(f"{rid}: rank {rank} is {noms[rank - 1]['name']}, elected list says {name}")
+        rec, omitted = redact(rid, rec)
+        noms = rec.get("nominees") or []
         head, pol, intro, recs = clean_policy(rid, rec)
         item = {"number": p["number"], "party": p["party"], "pages": rec["pages"], "headline": head, "policy": pol,
                 "intro": intro, "record": recs, "image_policy": bool(rec.get("image_policy")),
                 "nominees": [{"rank": n["rank"], "name": n["name"], "education": lines(n.get("education")),
                               "experience": lines(n.get("experience"))} for n in noms]}
+        if omitted:
+            item["omitted"] = omitted
         guard(rid, item)
         parties.append(item)
     outputs["party-list.json"] = {"version": VERSION, "source": {**source, "file": {"path": pfile, **files[pfile]}}, "parties": parties}
@@ -242,7 +279,7 @@ def main():
     extra = set(review) - used
     if extra:
         fail(f"transcriptions not matched to any candidate: {sorted(extra)}")
-    unused = [k for k in list(DROP) + list(INTRO) + list(RECORD) + list(ILLEGIBLE) + list(LOWRES) if k not in used]
+    unused = [k for k in list(DROP) + list(INTRO) + list(RECORD) + list(ILLEGIBLE) + list(LOWRES) + list(REDACT) if k not in used]
     if unused:
         fail(f"rules for unknown ids: {unused}")
 

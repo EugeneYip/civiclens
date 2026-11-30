@@ -49,6 +49,9 @@ def strings(rec):
     if rec.get("headline"):
         out.append(("headline", rec["headline"]))
     for s in rec.get("sections") or []:
+        for h in (s.get("heading"), s.get("group")):
+            if h:
+                out.append(("headline", h))
         for i in s.get("items") or []:
             out.append(("policy", i["text"]))
     return out
