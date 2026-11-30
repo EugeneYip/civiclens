@@ -211,12 +211,33 @@ def build(cache, offline):
     seats.sort(key=lambda x: (x["party"] == "無", -x["total"], x["party"]))
     if sum(s["total"] for s in seats) != 113:
         raise SystemExit("legislators: seats do not add up to 113")
+    # The database's own remarks for these elections (static/webs/remarks.json), national level only
+    rpath = cache / "webs__remarks.json"
+    if not rpath.exists():
+        if offline:
+            raise SystemExit("not cached: remarks")
+        req = urllib.request.Request("https://db.cec.gov.tw/static/webs/remarks.json", headers={"User-Agent": "civic-data-import/1.0"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rpath.write_bytes(r.read())
+    raw = rpath.read_bytes()
+    files.append({"url": "https://db.cec.gov.tw/static/webs/remarks.json", "sha256": hashlib.sha256(raw).hexdigest()})
+    themes = {PRESIDENT[2]: "president", **{v[2]: k for k, v in LEGIS.items()}}
+    remarks = defaultdict(list)
+    for x in json.loads(raw):
+        key = themes.get(x.get("themeId"))
+        text = (x.get("remarks") or "").strip()
+        if key and x.get("dataLevel") == "N" and text and text not in remarks[key]:
+            remarks[key].append(text)
+    president["remarks"] = remarks.get("president", [])
+    for key, race in (("lowland", lowland), ("highland", highland), ("party_list", party_list)):
+        race["remarks"] = remarks.get(key, [])
     out = {"version": VERSION, "vote_date": "2024-01-13", "label": "113年（2024）總統副總統及立法委員選舉",
            "notice": "中選會選舉資料庫之正式結果；本站未作任何估算或補值。",
            "source": {"database": "https://db.cec.gov.tw/", "files": files},
            "president": president,
            "legislators": {"name": "第11屆立法委員選舉", "seats": 113, "composition": seats, "regional": regional,
-                           "lowland": lowland, "highland": highland, "party_list": party_list}}
+                           "lowland": lowland, "highland": highland, "party_list": party_list,
+                           "regional_remarks": remarks.get("regional", [])}}
     OUTPUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print("president:", [(t["president"], t["votes"], t["elected"]) for t in nat])
     print("seats:", [(s["party"], s["total"]) for s in seats], "files:", len(files))

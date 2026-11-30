@@ -135,7 +135,7 @@
  function tally(rows){const m=new Map();for(const r of rows)for(const c of r.candidates)if(c.elected)m.set(c.party,(m.get(c.party)||0)+1);return m}
  function district(r,only){
   const card=el("div","dist"),h=el("h5",null,"第"+r.number+"選舉區"),w=r.candidates.find(c=>c.elected),line=el("p","dw"),d=el("details"),sum=el("summary",null,"全部 "+r.candidates.length+" 位候選人與投票概況"),st=el("dl","stats small");
-  card.id="d-"+r.county+"-"+r.number;if(only)h.append(sr("，"),el("span","dist-one","全縣為一選舉區"));
+  card.id="d-"+r.county+"-"+r.number;if(only)h.append(sr("，"),el("span","dist-one","全"+r.county_name.slice(-1)+"為一選舉區"));
   line.append(el("span","tag tag-el","當選"),el("b","dw-name",w.name),party(w.party),el("span","dw-n",num(w.votes)+" 票・"+pct(w.percent)));
   stats(st,r);d.append(sum,candTable(r.candidates,r.county_name+"第"+r.number+"選舉區各候選人得票"),st);
   card.append(h,line,d);return card}
@@ -156,7 +156,7 @@
  }
  function indigenous(L){
   for(const [key,id,label] of [["lowland","low-body","平地原住民"],["highland","high-body","山地原住民"]]){const r=L[key],box=$(id),st=el("dl","stats small");stats(st,r);
-   box.replaceChildren(candTable(r.candidates,label+"立法委員各候選人得票"),st)}
+   box.replaceChildren(candTable(r.candidates,label+"立法委員各候選人得票"),st);for(const t of r.remarks||[])box.append(el("p","db-remark","中選會選舉資料庫備註："+t.replace(/^\*\s*/,"")))}
  }
  function partyList(L){
   const pl=L.party_list,body=$("pl-rows");body.replaceChildren();

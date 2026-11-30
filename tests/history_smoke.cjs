@@ -85,8 +85,9 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    // Sources
    const n=await page.evaluate(()=>fetch("data/history-2024.json").then(r=>r.json()).then(d=>d.source.files.length));
    assert.equal(await page.locator("#src-list a").count(),n,"every source file is listed");
-   assert.ok((await page.locator("#src-list a").evaluateAll(a=>a.every(x=>x.href.startsWith("https://db.cec.gov.tw/static/elections/data/")&&x.rel.includes("noopener")))),"source links point at the CEC database");
+   assert.ok((await page.locator("#src-list a").evaluateAll(a=>a.every(x=>(x.href.startsWith("https://db.cec.gov.tw/static/elections/data/")||x.href==="https://db.cec.gov.tw/static/webs/remarks.json")&&x.rel.includes("noopener")))),"source links point at the CEC database");
    assert.ok((await page.locator("#src-sum").innerText()).includes(String(n)));
+   assert.ok((await page.locator("#high-body .db-remark").innerText()).includes("基隆市第177投票所"),"database remark on the highland race is shown");assert.ok((await page.locator("main").innerText()).includes("以平地原住民、山地原住民為選舉區"));assert.ok((await page.locator("main").innerText()).includes("以中華民國自由地區為選舉區"));
    // Structure and language
    const levels=await page.locator("h1,h2,h3,h4,h5,h6").evaluateAll(a=>a.map(h=>+h.tagName[1]));
    assert.equal(levels.filter(l=>l===1).length,1,"one h1");

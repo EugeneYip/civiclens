@@ -225,6 +225,10 @@
    {
     "url": "https://db.cec.gov.tw/static/elections/data/candidates/ELC/L0/L4/e753a8e7a7bcc09fa51d1aea0024a843/N/00_000_00_000_0000.json",
     "sha256": "b802c5b882e6588f4ff291cbc6afb8439b7ec70e1917ac173466e81f667a39e4"
+   },
+   {
+    "url": "https://db.cec.gov.tw/static/webs/remarks.json",
+    "sha256": "a117b997fa4294dcdbd982a1754ac33500cfefdd535f12c433d2516c420f54e8"
    }
   ]
  },
@@ -845,7 +849,8 @@
      }
     ]
    }
-  ]
+  ],
+  "remarks": []
  },
  "legislators": {
   "name": "第11屆立法委員選舉",
@@ -5019,7 +5024,8 @@
      "incumbent": true,
      "gender": "男"
     }
-   ]
+   ],
+   "remarks": []
   },
   "highland": {
    "seats": 3,
@@ -5129,6 +5135,9 @@
      "incumbent": true,
      "gender": "女"
     }
+   ],
+   "remarks": [
+    "* 基隆市第177投票所因區域選舉票1張誤發為山地原住民選舉票，致電腦計票系統之選舉人數較原公告人數多1人。"
    ]
   },
   "party_list": {
@@ -5509,7 +5518,9 @@
     "小民參政歐巴桑聯盟": 3,
     "臺灣雙語無法黨": 2,
     "司法改革黨": 9
-   }
-  }
+   },
+   "remarks": []
+  },
+  "regional_remarks": []
  }
 }

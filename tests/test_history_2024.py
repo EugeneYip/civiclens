@@ -18,7 +18,7 @@ class History2024Tests(unittest.TestCase):
         files = D["source"]["files"]
         self.assertGreaterEqual(len(files), 50)
         for f in files:
-            self.assertTrue(f["url"].startswith("https://db.cec.gov.tw/static/elections/data/"), f["url"])
+            self.assertTrue(f["url"].startswith("https://db.cec.gov.tw/static/elections/data/") or f["url"] == "https://db.cec.gov.tw/static/webs/remarks.json", f["url"])
             self.assertRegex(f["sha256"], r"^[0-9a-f]{64}$")
 
     def test_president_national_and_counties(self):
@@ -74,6 +74,11 @@ class History2024Tests(unittest.TestCase):
         self.assertEqual(sum(comp.values()), 113)
         # 2024-01-13 official composition, CEC election database
         self.assertEqual(comp, {"中國國民黨": 52, "民主進步黨": 51, "台灣民眾黨": 8, "無": 2})
+
+    def test_database_remarks_kept(self):
+        # the database's note on the highland indigenous race (a ballot issued in error in Keelung)
+        self.assertEqual(len(D["legislators"]["highland"]["remarks"]), 1)
+        self.assertIn("基隆市第177投票所", D["legislators"]["highland"]["remarks"][0])
 
     def test_no_private_or_unexpected_fields(self):
         text = json.dumps(D, ensure_ascii=False)
