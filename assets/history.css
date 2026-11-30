@@ -1,26 +1,24 @@
 /* 113年（2024）總統副總統及立法委員選舉紀錄 (history-2024.html). Builds on reader.css: header, cards,
    tables, seat bars and footer come from there; this file adds the page's own pieces. */
 [id]{scroll-margin-top:8px}
-.lede{font-size:14px;color:var(--muted);margin:0 0 10px}
+.lede{font-size:14px;color:var(--muted);margin:0 0 12px}
+.toc{margin:0 0 4px}
 .toc ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
+.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
 #status{font-size:13px;color:var(--muted);margin:8px 0}
 #status.warn{color:#8a3b12;font-weight:650}
-.result-card h3{font-size:17px;margin:20px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
-.result-card h2+p+h3,.result-card h2+h3{border-top:0;padding-top:0;margin-top:12px}
-.result-card h4{font-size:15px;margin:14px 0 4px}
+/* Section rhythm: h2 opens a card (as on the results page); h3 parts are separated by a rule. */
+.result-card{padding:16px}
+.result-card h2{font-size:20px;margin:0 0 6px}
+.result-card h3{font-size:17px;margin:26px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.result-card h2+p+h3,.result-card h2+h3{border-top:0;padding-top:0;margin-top:14px}
+.result-card h4{font-size:15px;margin:16px 0 6px}
 .result-card h5{font-size:15px;margin:0;line-height:1.5}
-.result-card p.note{font-size:12.5px}
+.result-card p.note{font-size:12.5px;line-height:1.55}
 .result-card p a{display:inline;min-height:0}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none;margin-right:5px;vertical-align:-1px}
 .pty{display:inline}
 .nw{white-space:nowrap}
-/* Key results under the lede; it holds the loading status until the data arrive. */
-.key{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin:0 0 10px}
-.key #status{margin:0}
-.key-line{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink)}
-.kp{display:block}
-.kp b{font-weight:750}
 /* Links to the 115年 results of the selected county. */
 .result-card .back-2026{margin:2px 0 4px}
 .result-card .back-2026 a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
@@ -28,23 +26,59 @@
 .inc{font-size:12.5px}
 .tag{display:inline-block;font-size:12px;font-weight:650;line-height:20px;padding:0 6px;border:1px solid #aab8b8;border-radius:4px;color:var(--ink);white-space:nowrap;vertical-align:1px}
 .tag-el{background:#20343e;border-color:#20343e;color:#fff;font-size:13px;line-height:22px;padding:0 8px}
+/* Photos (Wikimedia Commons; credits in the sources section): one size for everyone in a group. */
+.ph{display:block;flex:none;width:56px;height:70px;object-fit:cover;object-position:50% 22%;border-radius:8px;background:#e6ebe9}
+.ph-sm{width:48px;height:60px;border-radius:7px}
+@media(min-width:720px){.ph{width:72px;height:90px}.ph-sm{width:52px;height:65px}}
 
-/* President: one card per ticket in ballot-number order. */
+/* Key results: two cards of the same build, side by side from 640px. The bars repeat the figures. */
+.hero{display:grid;gap:10px;margin:0 0 12px}
+.hero #status{margin:0;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+@media(min-width:640px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.hero #status{grid-column:1/-1}}
+.hc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.hc-t{margin:0;font-size:13px;font-weight:750;color:var(--muted);letter-spacing:.03em}
+.hc-main{display:flex;align-items:center;gap:12px;min-width:0}
+.hc-ph{display:flex;gap:6px;flex:none}
+.hc-info{min-width:0}
+.hc-who{margin:0;display:flex;align-items:center;gap:8px}
+.hc-no{font-size:14px;font-weight:750;color:var(--muted)}
+.hc-names{margin:3px 0 0;font-size:20px;font-weight:800;line-height:1.3;color:var(--ink)}
+.hc-party{margin:2px 0 0;font-size:14px;color:var(--ink)}
+.hc-fig{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hc-pct{font-size:30px;font-weight:800;line-height:1.1}
+.hc-votes{font-size:15px;font-weight:650}
+.hc-bar{position:relative;display:flex;height:10px;border-radius:5px;background:#e6ebe9;overflow:hidden}
+.hc-bar>span{display:block;flex:none;height:100%}
+.hc-stack>span+span{box-shadow:inset 1px 0 0 #fff}
+.hc-bar>.hc-half{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#20343e;box-shadow:0 0 0 1px #fff}
+.hc-foot{margin:auto 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.hc-seats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.hc-seats li{display:flex;flex-direction:column;min-width:0;padding:2px 0 4px;border-bottom:1px solid var(--line)}
+.hc-seats .pn{font-size:13.5px;font-weight:650;color:var(--ink)}
+.hc-s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.15}
+.hc-s b{font-size:26px;font-weight:800;color:var(--ink)}
+
+/* President: one card per ticket in ballot-number order, each with a top rule in its party's colour. */
 .tickets{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
-.ticket{border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.ticket{border:1px solid var(--line);border-top:4px solid var(--pc,#7b848b);border-radius:10px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .tk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
-.tk-no{font-size:14px;font-weight:750;color:var(--muted)}
-.tk-names{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline}
-.tk-names dt{font-size:12px;color:var(--muted)}
-.tk-names dd{margin:0;font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.tk-no{font-size:15px;font-weight:800;color:var(--muted)}
+.tk-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.result-card .tk-person{margin:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;color:var(--ink)}
+.tk-names.has-ph .tk-person{grid-template-columns:auto minmax(0,1fr);column-gap:9px}
+.tk-names.has-ph .ph{grid-row:1/3}
+.tk-role{font-size:12px;color:var(--muted);line-height:1.4;align-self:end}
+.tk-name{font-size:18px;font-weight:750;line-height:1.35;overflow-wrap:anywhere;align-self:start}
 .result-card .tk-party{margin:0;font-size:14px;color:var(--ink)}
-.result-card .tk-votes{margin:2px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.result-card .tk-votes{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;color:var(--ink);font-variant-numeric:tabular-nums}
 .tk-v{font-size:14px;white-space:nowrap}
 .tk-v b{font-size:18px}
-.tk-pct{font-size:20px;font-weight:750}
-.tk-bar{height:8px;border-radius:4px;background:#eef2f0;overflow:hidden}
+.tk-pct{font-size:26px;font-weight:800;line-height:1.1}
+.tk-bar{height:10px;border-radius:5px;background:#e6ebe9;overflow:hidden}
 .tk-bar span{display:block;height:100%}
-@media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tk-names.has-ph{grid-template-columns:repeat(2,minmax(0,max-content));column-gap:16px}
+ .tk-names.has-ph .tk-person{grid-template-columns:minmax(0,1fr)}.tk-names.has-ph .ph{grid-row:auto;margin-bottom:6px}}
 
 /* Figures: 有效票, 無效票, 投票數, 選舉人數, 投票率 */
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}
@@ -55,18 +89,31 @@
 .stats.small div{padding:3px 8px}
 .stats.small dd{font-size:13.5px}
 
-/* County map and table */
+/* County map, its view buttons and the county table */
+/* The county summary comes first in the page order (after a link to #president, Tab reaches its link first) but
+   shows under the map on phones and above the table beside the map on wider screens. */
 .pc-grid{display:grid;gap:12px}
+.pc-grid>.pc-map{order:-1}
 .pc-map{margin:0}
+.pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:#eef2f0;border-radius:10px}
+.pm-views button{min-height:40px;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:13px;line-height:1.25;word-break:keep-all}
+.pm-views button[aria-pressed=true]{background:#20343e;color:#fff}
+.pm-views button:disabled{opacity:1;color:var(--muted)}
 .pc-map svg{display:block;width:100%;max-width:360px;max-height:60vh;margin:0 auto}
 .pm-county{fill-rule:evenodd;stroke:#fff;stroke-width:1.1;stroke-linejoin:round;transition:opacity .15s}
 .pm-sel .pm-county{stroke:#1b262b!important;stroke-width:2!important}
 .pm-inset{fill:none;stroke:#b9c4c1;stroke-width:.7}
 .pm-inset-label{font-size:8px;fill:#53636b}
 .pm-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linejoin:round;pointer-events:stroke}
-.pm-legend{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:13px}
-.pm-legend li{display:flex;align-items:baseline;gap:0;line-height:1.45}
-.pm-legend .sw{transform:translateY(1px)}
+.pm-legend{margin:10px 0 0;min-height:82px}
+.pc-map .pm-lg-t{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}
+.pm-key{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px}
+.pm-key li{display:flex;align-items:baseline;line-height:1.45}
+.pm-key .sw{transform:translateY(1px)}
+.pm-scale{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;font-size:11.5px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
+.pm-scale li{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pm-step{display:block;height:12px;border-radius:3px}
+.pc-map .pm-lg-n{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
 .pc-map figcaption{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
 .result-card .pc-side>.note{margin-top:0}
 .pc-table{font-size:14px}
@@ -75,55 +122,124 @@
 .pc-table tbody th{min-width:0;white-space:nowrap;font-size:14px}
 .pc-table td,.pc-table th:not(:first-child){text-align:right}
 .pc-table tbody>tr>*{padding-top:6px;padding-bottom:6px}
-.pc-p,.pc-v{display:block;white-space:nowrap}
-.pc-v{font-size:11.5px;color:var(--muted)}
+.pc-p,.pc-v,.pc-m{display:block;white-space:nowrap}
+.pc-p{line-height:1.35}
+.pc-v{font-size:11.5px;line-height:1.3;color:var(--muted)}
+.pc-m{font-size:11px;line-height:1.3;font-weight:650;color:#3d5a63}
 .pc-table td.top .pc-p{font-weight:800}
-.pc-table tr.pc-sel>*{background-color:#e9f0ee}
+/* The ticket shown on the map is marked in the table. */
+.pc-table .pc-on{background-color:#f0f4f2}
+.pc-table thead th.pc-on{color:var(--ink);box-shadow:inset 0 -3px 0 #20343e}
+.pc-table tr.pc-sel>*{background-color:#e4ece9}
 .pc-table tr.pc-sel>th{font-weight:750;box-shadow:inset 3px 0 0 #20343e}
-.pc-summary{border:1px solid var(--line);border-left:3px solid #20343e;border-radius:6px;padding:6px 10px 0;margin:0 0 8px;background:#f8faf9}
+.pc-summary{border:1px solid var(--line);border-left:3px solid #20343e;border-radius:6px;padding:6px 10px 0;margin:0 0 -4px;background:#f8faf9;min-width:0}
 .result-card .pcs-line{margin:0;font-size:14px;color:var(--ink);line-height:1.6}
 .pc-summary .back-2026{margin:0}
 .pc-t{color:var(--muted)}
 /* Map beside the table from 740px (tablet portrait); the map column widens from 960px. */
-@media(min-width:740px){.pc-grid{grid-template-columns:minmax(220px,250px) minmax(0,1fr);gap:16px;align-items:start}}
-@media(min-width:960px){.pc-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px}}
+@media(min-width:740px){.pc-grid{grid-template-columns:minmax(220px,250px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"map sum" "map side";gap:0 18px;align-items:start}
+ .pc-grid>.pc-map{grid-area:map}.pc-grid>.pc-summary{grid-area:sum;margin:0 0 8px}.pc-grid>.pc-side{grid-area:side}.pm-views{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){.pc-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);column-gap:24px}.pm-views{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Wide and tall windows: the map stays in view beside the 22-row table. */
 @media(min-width:740px) and (min-height:760px){.pc-map{position:sticky;top:12px}}
 
-/* Legislative Yuan */
-.comp-grid{display:grid;gap:0 24px;align-items:start}
+/* Legislative Yuan: hemicycle and party cards beside the seat table */
+.comp-grid{display:grid;gap:4px}
 .comp-grid>*{min-width:0}
-@media(min-width:740px){.comp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.comp-grid .seat-block{margin-top:0}}
+.result-card .seat-block{padding:12px 14px;margin:6px 0 8px}
+.comp-vis{display:grid;gap:8px 24px;align-items:center}
+@media(min-width:740px){.comp-vis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hemi{display:block;width:100%;max-width:400px;height:auto;margin:6px auto 2px;overflow:visible}
+.hemi-half{stroke:#20343e;stroke-width:1;stroke-dasharray:2.4 1.6}
+.hemi-half-t{font-size:8px;font-weight:700;fill:#20343e;text-anchor:middle}
+.hemi-n{font-size:21px;font-weight:800;fill:#20343e;text-anchor:middle}
+.hemi-u{font-size:10px;font-weight:700}
+.pcards{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pcard{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
+.result-card .pcard-p{margin:0;font-size:13.5px;font-weight:650;color:var(--ink);line-height:1.4}
+.result-card .pcard-n{margin:0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;line-height:1.2}
+.pcard .seat-n{font-weight:650}
+.pcard .seat-n b{font-size:26px;font-weight:800;color:var(--ink)}
+.result-card .pcard-chair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}
+.pcard-cl{grid-column:1/-1;font-size:12px;line-height:1.35;color:var(--muted)}
+.pcard-cn{font-size:14.5px;font-weight:700;min-width:0}
+.result-card .pcard-src{margin:8px 0 0;overflow-wrap:anywhere}
 .comp-table{max-width:560px}
 .comp-table th:not(:first-child),.comp-table td{text-align:right}
 .comp-table tbody th{font-weight:650}
-.comp-table tfoot th,.comp-table tfoot td{font-weight:700;font-size:15px;color:var(--ink);border-bottom:0;border-top:2px solid var(--ink)}
+.comp-table tfoot th,.comp-table tfoot td,.pv-table tfoot th,.pv-table tfoot td{font-weight:700;font-size:15px;color:var(--ink);border-bottom:0;border-top:2px solid var(--ink)}
+.pv-table tfoot td:not(.sum){font-size:14px;font-weight:650}
+.pv-table tfoot .pv-v{font-size:inherit}
 .comp-table td.sum{font-weight:700}
+
+/* Votes and seats by party */
+.pv-table{max-width:720px;font-size:14px}
+.pv-table th:not(:first-child),.pv-table td{text-align:right;vertical-align:top}
+.pv-table tbody th{font-weight:650;font-size:14px;vertical-align:top}
+.pv-v,.pv-s{display:block;white-space:nowrap}
+.pv-v{font-size:14px;color:var(--ink)}
+.pv-s{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 7px;font-size:12px;line-height:1.45;color:var(--muted)}
+.pv-n{font-weight:700;color:var(--ink)}
+.pv-table .pv-zero{font-weight:400;color:var(--muted)}
+.pv-none{color:#6b787e}
+.pv-table td.sum{font-weight:800;font-size:15px}
+.pv-table tfoot .pv-s{color:var(--ink)}
+/* Wide screens: votes, share and seats on one line, the parts aligned down each column. */
+@media(min-width:740px){.pv-table td{white-space:nowrap}.pv-table td>.pv-v{display:inline-block}
+ .pv-table td>.pv-s{display:inline-flex;flex-wrap:nowrap;vertical-align:baseline;margin-left:10px;gap:0 10px}
+ .pv-table .pv-n{display:inline-block;min-width:41px;text-align:right}.pv-table .pv-p{display:inline-block;min-width:56px;text-align:right}
+ .pv-table .pv-none{display:inline-block;margin-right:51px}.pv-table td:nth-child(4) .pv-none{margin-right:117px}.pv-table :is(th,td){padding-top:7px;padding-bottom:7px}}
+.result-card .pv-tools{margin:8px 0 4px}
+.pv-more{width:auto;min-height:44px;padding:6px 14px;font-size:14px;background:#fff}
+.pv-more::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-right:2px solid #5d6b72;border-bottom:2px solid #5d6b72;transform:translateY(-3px) rotate(45deg)}
+.pv-more[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
+
+/* Regional districts: one card per district, two columns from 740px */
 .reg-filters{grid-template-columns:minmax(0,340px)}
 .result-card .reg-summary{margin:8px 0 0;color:var(--ink);font-size:13.5px}
 .result-card .reg-summary+.back-2026{margin-top:0}
-.reg-group{margin-top:6px}
-.reg-group h4{margin:16px 0 0}
-.dists{display:grid;column-gap:28px}
-.dist{border-bottom:1px solid var(--line);padding:10px 0;min-width:0}
+.reg-group{margin-top:8px}
+.reg-group h4{margin:18px 0 0}
+.dists{display:grid;gap:8px 12px;margin-top:8px}
+.dist{border:1px solid var(--line);border-radius:10px;padding:9px 12px 2px;min-width:0;background:#fff}
 .result-card .dist-h{font-size:15px;margin:0;line-height:1.5}
 .dist-one{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
-.result-card .dw{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;color:var(--ink);font-size:14px}
-.dw-name{font-size:16px}
-.dw-n{font-variant-numeric:tabular-nums;white-space:nowrap}
-.dist details{border:0;padding:0;margin:4px 0 0;background:none}
-.dist summary{font-size:13.5px;color:#274b59;min-height:40px;line-height:1.4}
+.result-card .dw{margin:6px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 10px;color:var(--ink);font-size:14px;line-height:1.35}
+.dw-who{display:flex;flex-direction:column;min-width:0}
+.dw-name{font-size:17px;font-weight:750;overflow-wrap:anywhere}
+.dw-who .pty{font-size:12.5px;color:var(--muted)}
+.dw-who .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
+.dw-n{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dw-v{font-size:14px;font-weight:650}
+.dw-p{font-size:12.5px;color:var(--muted)}
+.dist details{border:0;padding:0;margin:4px -12px 0;background:none}
+.dist summary{font-size:13.5px;color:#274b59;min-height:40px;line-height:1.4;padding:0 12px}
+.dist details .stats{margin-left:12px;margin-right:12px}
 .party-sub .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
 .cand-table{margin-top:2px}
 .ind-grid{display:grid;gap:0 28px}
 .ind-grid>section{min-width:0}
+
+/* Party list */
 .pl-table{max-width:680px}
 .pl-table th:nth-child(4),.pl-table td:nth-child(4),.pl-table th:nth-child(5),.pl-table td:nth-child(5){text-align:right}
 @media(min-width:360px){.pl-table .party-sub{white-space:nowrap}}
 .pl-table tbody th>.sw{margin-right:4px}
 .pl-table tbody th{font-weight:650}
+.result-card .alloc{margin:12px 0 4px;padding:6px 12px 8px}
+.alloc summary{font-size:14px}
+.result-card .alloc p{margin:6px 0;color:var(--ink);font-size:13.5px;line-height:1.6}
+.alloc-rules{margin:4px 0 10px;padding-left:1.7em;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.alloc-rules li+li{margin-top:2px}
+.al-table{max-width:600px;font-size:14px}
+.al-table th:not(:first-child),.al-table td{text-align:right}
+.al-table thead th{vertical-align:bottom;line-height:1.35}
+.al-table tbody th{font-weight:650;font-size:14px}
+.al-table td.sum{font-weight:800}
+.al-n{display:block;font-size:15px}
+.al-how{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 2px;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4}
 .pl-groups{display:grid;gap:10px;margin-top:6px}
-.pl-group{border:1px solid var(--line);border-radius:9px;padding:8px 12px 4px;min-width:0}
+.pl-group{border:1px solid var(--line);border-radius:10px;padding:8px 12px 4px;min-width:0}
 .pl-group h5{display:flex;align-items:center;gap:0;flex-wrap:wrap}
 .pl-n{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pl-names{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7.4em),1fr));gap:0 12px}
@@ -133,75 +249,59 @@
 .pl-name{font-weight:650;overflow-wrap:anywhere}
 @media(min-width:760px){.pl-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:740px){.dists,.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Share bars start from the right edge, under the right-aligned figure (history.js leaves out bars below 1%). */
-.result-table td.share{background-origin:content-box;background-position:right 0 bottom -8px}
+/* Share bars: a light track the width of the cell's content with the share drawn from the left, under the
+   right-aligned figure (history.js leaves out shares below 1%, which would be under a pixel). */
+.result-table td.share{background:linear-gradient(#274b59,#274b59) left 0 bottom -8px/var(--w,0) 4px no-repeat content-box border-box,linear-gradient(#e3e9e7,#e3e9e7) left 0 bottom -8px/100% 4px no-repeat content-box border-box}
 
 /* Sources */
 .src-list{margin:6px 0 0;padding-left:2.2em;font-size:12.5px}
 .src-list li{overflow-wrap:anywhere;word-break:break-all}
 .result-card .src-list a{display:inline;min-height:0;line-height:2.2}
+.ph-list li{word-break:normal;line-height:1.6;margin:4px 0}
+.result-card .ph-list a{line-height:1.6}
+#ph-notice{color:var(--ink)}
 
 .result-table-wrap:focus-visible{outline:3px solid #a05b16;outline-offset:2px}
+.pm-views button:focus-visible{outline-offset:1px}
 @media(hover:hover){
- .toc a:hover{background:#e7eeec}
+ .toc a:hover{background:#e7eeec;border-color:#c5d0cc}
  .result-table tbody tr:hover>*{background-color:#f1f5f4}
  .pc-map a:hover .pm-county{opacity:.78}
  .pc-map a{cursor:pointer}
+ .pm-views button:not([aria-pressed=true]):not(:disabled):hover{background:#dfe7e4}
+ .pv-more:hover{background:#e7eeec}
+ .dist:hover{border-color:#c5d0cc}
 }
 @media(prefers-reduced-motion:reduce){.pm-county{transition:none}}
 /* Phones, and the half-width district and indigenous columns: narrower share columns leave room for candidate
    and party names. */
 @media(max-width:430px){.result-table td.share{min-width:58px}.pl-table,.pl-table tbody th,.ind-grid .cand-table tbody th{font-size:14px}
- .cand-table :is(th,td),.pl-table :is(th,td){padding-left:4px;padding-right:4px}}
+ .cand-table :is(th,td),.pl-table :is(th,td),.pv-table :is(th,td),.al-table :is(th,td){padding-left:4px;padding-right:4px}
+ .pv-table tbody th,.pv-table tfoot th,.pv-table tfoot td:not(.sum),.pv-v{font-size:12.5px}.pv-s{font-size:11.5px}.pv-table tbody th .sw{margin-right:3px}.pv-table td.sum{font-size:14px}.pv-table tfoot td:not(.sum) .pv-v{font-size:11px;font-weight:600}}
+@media(max-width:380px){.pv-table :is(th,td){padding-left:3px;padding-right:3px}.pv-table tbody th,.pv-table tfoot th,.pv-table tfoot td:not(.sum),.pv-v{font-size:12px}}
 .dist .result-table td.share,.ind-grid .result-table td.share{min-width:58px}
 /* 320px phones: tables keep their columns without sideways scrolling. */
 @media(max-width:359px){
+ .result-card{padding:12px 8px}
  .toc a{padding:0 10px;font-size:13px}
  .result-table td.share,.dist .result-table td.share,.ind-grid .result-table td.share{min-width:50px}
  .pl-table,.pl-table tbody th{font-size:13px}
- .cand-table :is(th,td),.pl-table :is(th,td){padding-left:3px;padding-right:3px}
- .ticket{padding:9px 10px}
+ .cand-table :is(th,td),.pl-table :is(th,td),.pv-table :is(th,td),.al-table :is(th,td){padding-left:3px;padding-right:3px}
+ .pv-table tfoot td:not(.sum),.pv-v{font-size:11.5px}.pv-s{font-size:11px}.pv-table tbody th .sw{display:none}.pv-table tfoot td:not(.sum) .pv-v{font-size:10.5px}.pv-table td.sum{font-size:13px}
+ .result-card .alloc{padding:6px 8px 8px}.al-table tbody th{font-size:13px}
+ .hc{padding:11px 12px}.hc-names{font-size:18px}.hc-pct{font-size:27px}
+ .ticket{padding:9px 10px 11px}
  .pc-table{font-size:13px}
  .pc-table thead th{font-size:12px}
- .pc-v{font-size:11px}
+ .pc-v,.pc-m{font-size:11px}
+ .pm-views button{font-size:12.5px}
  .pl-group{padding:8px 10px 4px}
+ .pcard{padding:8px}
+ .dist{padding:9px 10px 2px}.dist details{margin:4px -10px 0}.dist summary{padding:0 10px}.dist details .stats{margin-left:10px;margin-right:10px}
 }
 /* While the data load (main.loading), sections that fill in keep about their rendered height (measured at
    320–1920px; on phones it varies a little with the width), so the content below does not jump. The map keeps
-   its drawing's proportions (viewBox 360×482) and the legend's height. main.pre-county (a county in the address)
-   also keeps room for that county's summary above the county table. */
-.loading #key{min-height:64px}
-.loading #pres-tickets{min-height:183px}
-.loading #pres-stats{min-height:51px}
-.loading #pc-map::before{content:"";display:block;max-width:360px;aspect-ratio:360/482;max-height:60vh;margin:0 auto 76.5px}
-.loading .pc-side{min-height:1188px}
-.loading.pre-county .pc-side{padding-top:105px;min-height:1293px}
-.loading .comp-grid{min-height:234px}
-.loading #reg-summary{min-height:21px}
-.loading #reg-list{min-height:500px}
-.loading.pre-county #reg-list{min-height:280px}
-.loading #low-body{min-height:660px}
-.loading #high-body{min-height:830px}
-.loading .pl-wrap{min-height:940px}
-.loading #pl-stats{min-height:44px}
-.loading #pl-elected{min-height:300px}
-@media(max-width:739px){
- .loading #pres-stats{min-height:107px}
- .loading .pc-side{min-height:1196px}
- .loading.pre-county .pc-side{padding-top:105px;min-height:1301px}
- .loading .comp-grid{min-height:418px}
- .loading #reg-list{min-height:900px}
- .loading.pre-county #reg-list{min-height:560px}
- .loading #low-body{min-height:640px}
- .loading #high-body{min-height:760px}
- .loading #pl-stats{min-height:93px}
- .loading #pl-elected{min-height:500px}
-}
-@media(max-width:719px){.loading #pres-tickets{min-height:569px}}
-@media(max-width:599px){.loading #key{min-height:88px}}
-@media(max-width:479px){.loading #pres-stats{min-height:164px}.loading #pl-stats{min-height:140px}.loading #pl-elected{min-height:780px}}
-@media(max-width:429px){.loading .pc-side{min-height:1224px}.loading.pre-county .pc-side{padding-top:127px;min-height:1351px}}
-@media(max-width:413px){.loading #key{min-height:111px}}
-@media(max-width:389px){.loading #reg-summary{min-height:41px}}
-@media(max-width:359px){.loading #pres-tickets{min-height:563px}.loading .comp-grid{min-height:412px}.loading .pc-side{min-height:1173px}.loading.pre-county .pc-side{padding-top:150px;min-height:1323px}}
+   its drawing's proportions (viewBox 360×482). main.pre-county (a county in the address) also keeps room for
+   that county's summary above the county table. */
+.loading #pc-map .pm-draw::before{content:"";display:block;max-width:360px;aspect-ratio:360/482;max-height:60vh;margin:0 auto}
 .db-remark{margin:8px 0 0;padding:8px 10px;font-size:13px;color:var(--muted);background:#f6f7f5;border-left:3px solid #aab8b8;border-radius:4px}

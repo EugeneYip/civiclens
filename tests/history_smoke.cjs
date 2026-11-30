@@ -7,12 +7,17 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true,args:["--no-sandbox"]});
  async function open(width,height,mobile,url=PAGE,tamper=null,opts={}){
-  const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,...opts});
+  // opts.block: files that fail (404); the browser then logs the failed request, which is expected.
+  const {block=[],...ctxOpts}=opts;
+  const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,...ctxOpts});
   const page=await ctx.newPage(),errors=[],external=[];
   page.on("pageerror",e=>{errors.push(String(e));console.error("pageerror",String(e))});
-  page.on("console",m=>{if(m.type()==="error"){errors.push(m.text());console.log("browser console",m.text())}});
+  page.on("console",m=>{if(m.type()==="error"&&!(block.length&&m.text().includes("404"))){errors.push(m.text());console.log("browser console",m.text())}});
+  // tamper: a function for data/history-2024.json, or {file: function} for any data file; opts.block: files to fail.
+  const tampers=typeof tamper==="function"?{"data/history-2024.json":tamper}:(tamper||{});
   await page.route("**/*",async route=>{const u=route.request().url();if(!u.startsWith(BASE)){external.push(u);return route.abort()}
-   if(tamper&&u.includes("data/history-2024.json")){const r=await route.fetch(),d=await r.json();tamper(d);return route.fulfill({response:r,json:d})}
+   if(block.some(f=>u.includes(f)))return route.fulfill({status:404,body:"blocked"});
+   for(const [f,fn] of Object.entries(tampers))if(u.includes(f)){const r=await route.fetch(),d=await r.json();fn(d);return route.fulfill({response:r,json:d})}
    return route.continue()});
   await page.goto(url,{waitUntil:"networkidle"});
   return {ctx,page,errors,external};
@@ -31,9 +36,21 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    // Head: lede wording, key results built from the data, page-specific preview text
    const lede=await page.locator(".lede").first().innerText();
    assert.ok(lede.includes("113年結果與115年地方選舉候選人無必然關係，本站不據以預測或評分")&&!lede.includes("無關"),"lede does not claim the 2026 candidates are unrelated");
-   const key=await page.locator("#key .key-line").innerText();
-   for(const s of ["總統副總統","賴清德、蕭美琴當選","40.05%","立法委員 113 席","中國國民黨 52","民主進步黨 51","台灣民眾黨 8","無推薦政黨 2"])assert.ok(key.includes(s),"key result shows "+s);
-   assert.ok((await page.locator("#key .key-line").boundingBox()).y<(await page.locator("#president").boundingBox()).y,"key result comes before the sections");
+   // Hero: two cards from the same data, before the sections
+   assert.equal(await page.locator("#key .hc").count(),2,"two summary cards");
+   const hp=(await page.locator("#key .hc-pres").innerText()).replace(/\s+/g," ");
+   for(const s of ["總統副總統","當選","2號","賴清德","蕭美琴","民主進步黨","40.05%","5,586,019 票","投票率 71.86%"])assert.ok(hp.includes(s),"hero shows "+s);
+   const hl=(await page.locator("#key .hc-ly").innerText()).replace(/\s+/g," ");
+   for(const s of ["立法委員 113 席","中國國民黨 52 席","民主進步黨 51 席","台灣民眾黨 8 席","無推薦政黨 2 席","過半 57 席"])assert.ok(hl.includes(s),"hero shows "+s);
+   assert.ok((await page.locator("#key .hc").first().boundingBox()).y<(await page.locator("#president").boundingBox()).y,"key result comes before the sections");
+   const [b1,b2]=await page.locator("#key .hc").evaluateAll(a=>a.map(x=>x.getBoundingClientRect().toJSON()));assert.ok(b2.y>b1.y+b1.height-1,"390: summary cards stacked");
+   // Photos: the hero's two and six on the tickets, the same size, alt="", width and height set, lazy except the hero
+   assert.deepEqual(await page.locator("#key .hc-pres img").evaluateAll(a=>a.map(i=>[i.getAttribute("src"),i.alt,i.loading,i.getAttribute("width"),i.getAttribute("height")])),
+    [["assets/people/2024/lai-ching-te.webp","","auto","56","70"],["assets/people/2024/hsiao-bi-khim.webp","","auto","56","70"]],"hero photos load at once");
+   assert.equal(await page.locator("#pres-tickets img.ph").count(),6,"six ticket photos");
+   assert.ok(await page.locator("#pres-tickets img.ph").evaluateAll(a=>a.every(i=>i.alt===""&&i.loading==="lazy"&&i.getAttribute("width")&&i.getAttribute("height"))),"ticket photos: alt, lazy, sizes");
+   const sizes=await page.locator("#pres-tickets img.ph, #key img.ph").evaluateAll(a=>[...new Set(a.map(i=>{const r=i.getBoundingClientRect();return r.width+"x"+r.height}))]);
+   assert.deepEqual(sizes,["56x70"],"every ticket photo has the same size on phones");
    for(const m of ['meta[property="og:image:alt"]','meta[name="twitter:image:alt"]','meta[name="twitter:description"]']){const c=await page.locator(m).getAttribute("content");assert.ok(c&&!c.includes("115年")&&!c.includes("地方公職"),m+" describes this page, not the 2026 election")}
    // President
    assert.equal(await page.locator("#pres-tickets .ticket").count(),3);
@@ -57,6 +74,29 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    const tp=await page.locator("#pc-01").innerText();assert.ok(tp.includes("38.13%")&&tp.includes("587,899")&&tp.includes("74.28%"),"Taipei row");
    assert.equal(await page.locator("#pc-01 td.top").count(),1);assert.ok((await page.locator("#pc-01 td.top").innerText()).includes("38.13%"));
    assert.equal(await page.locator("#pc-rows td.top").count(),22,"one bold cell per county (no ties)");
+   // Margin between the top two tickets, by subtraction: 臺北市 587,899 − 587,258
+   assert.equal(await page.locator("#pc-01 td.top .pc-m").innerText(),"差 641");
+   assert.ok((await page.locator("#pc-01 td.top").textContent()).includes("與得票次多之一組相差 641 票"));
+   assert.equal(await page.locator("#pc-rows .pc-m").count(),22);assert.equal(await page.locator("#pc-05 .pc-m").innerText(),"差 321,914");
+   // Map views: aria-pressed buttons; shares in the ticket's party colour with the same breaks; the table column marked
+   const btn=v=>page.locator(`#pm-views button[data-view="${v}"]`),pressed=()=>page.locator("#pm-views button").evaluateAll(a=>a.map(b=>b.getAttribute("aria-pressed")));
+   assert.deepEqual(await page.locator("#pm-views button").allInnerTexts(),["得票最多","1號得票率","2號得票率","3號得票率"]);
+   assert.deepEqual(await pressed(),["true","false","false","false"]);
+   const tint=(hex,t,base)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=p(hex),b=p(base);return "rgb("+a.map((v,i)=>Math.round(b[i]+(v-b[i])*t)).join(", ")+")"};
+   await btn(2).click();
+   assert.deepEqual(await pressed(),["false","false","true","false"]);
+   assert.equal(await fill("01"),tint("#2e9a5a",.66,"#ffffff"),"臺北市 38.13%: 30–40% class");
+   assert.equal(await fill("04"),tint("#2e9a5a",.64,"#000000"),"臺南市 50.95%: 50% and over");
+   assert.equal(await fill("21"),tint("#2e9a5a",.2,"#ffffff"),"金門縣 10.02%: under 20%");
+   assert.equal(await page.locator("#pc-map .pm-scale li").count(),5,"five classes in the legend");
+   assert.ok((await page.locator("#pm-legend").innerText()).includes("2號 賴清德・蕭美琴"));
+   assert.equal(await page.locator("#pc-head th.pc-on").count(),1);assert.ok((await page.locator("#pc-head th.pc-on").innerText()).includes("2號"));
+   assert.equal(await page.locator("#pc-rows td.pc-on").count(),22,"the ticket's column is marked in the table");
+   assert.equal(await page.locator('#pc-map a[data-code="01"] title').textContent(),"臺北市：2號 賴清德・蕭美琴 得票率 38.13%");
+   await btn(3).click();assert.equal(await fill("22"),tint("#2f5ea8",.64,"#000000"),"連江縣 62.67% for ticket 3");assert.equal(await fill("01"),tint("#2f5ea8",.66,"#ffffff"));
+   await btn(1).click();assert.equal(await fill("07"),tint("#23a3a6",.66,"#ffffff"),"新竹縣 35.55% for ticket 1");
+   await btn("lead").click();assert.deepEqual(await pressed(),["true","false","false","false"]);
+   assert.equal(await fill("01"),"rgb(46, 154, 90)","back to the leading ticket");assert.equal(await page.locator(".pc-table .pc-on").count(),0);
    assert.equal(await page.locator("#pc-rows tr.pc-sel").count(),0,"no county selected without ?county=");
    assert.ok(await page.locator("#pc-summary").isHidden(),"no county summary without a selection");
    // Seat composition
@@ -64,6 +104,42 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.deepEqual(comp,[["中國國民黨","36","3","13","52"],["民主進步黨","36","2","13","51"],["台灣民眾黨","0","0","8","8"],["無推薦政黨","1","1","0","2"]]);
    assert.deepEqual(await page.locator("#comp-foot tr").evaluate(r=>[...r.children].map(c=>c.textContent.trim())),["合計","73","6","34","113"]);
    assert.deepEqual(await page.locator("#comp-seats .seat-n").allInnerTexts(),["52 席","51 席","8 席","2 席"]);
+   // Hemicycle: 113 seats coloured in the composition order, hidden from assistive technology (the table is the text)
+   const hemi=page.locator("#comp-seats svg.hemi");
+   assert.equal(await hemi.getAttribute("aria-hidden"),"true");
+   assert.equal(await hemi.locator("circle").count(),113,"113 seats");
+   assert.deepEqual(await hemi.locator("g[data-party]").evaluateAll(gs=>gs.map(g=>[g.dataset.party,g.getAttribute("fill"),g.querySelectorAll("circle").length])),
+    [["中國國民黨","#2f5ea8",52],["民主進步黨","#2e9a5a",51],["台灣民眾黨","#23a3a6",8],["無","#7b848b",2]],"seat colours 52/51/8/2");
+   assert.ok((await hemi.textContent()).includes("過半 57 席"),"majority line labelled");
+   const xs=await hemi.locator("circle").evaluateAll(cs=>cs.map(c=>+c.getAttribute("cx")));
+   assert.ok(xs.slice(0,52).reduce((a,b)=>a+b,0)<0&&xs.slice(-10).every(x=>x>0),"seats fill from the left in composition order");
+   // Party chairs at the time (Wikipedia, not CEC data), with photos; 無推薦政黨 has none
+   assert.deepEqual(await page.locator("#comp-seats .pcard-cn").allInnerTexts(),["朱立倫","賴清德","柯文哲"]);
+   assert.equal(await page.locator("#comp-seats .pcard-cl",{hasText:"選舉時黨主席"}).count(),3);
+   assert.equal(await page.locator("#comp-seats .pcard-chair img.ph").count(),3,"three chair photos");
+   assert.equal(await page.locator("#comp-seats .pcard").nth(3).locator(".pcard-chair").count(),0,"no chair for 無推薦政黨");
+   assert.equal(await page.locator("#comp-seats .pcard-src").innerText(),"黨主席資料取自維基百科「2024年中華民國立法委員選舉」條目（https://zh.wikipedia.org/wiki/2024年中華民國立法委員選舉），非中選會資料。");
+   assert.ok((await page.locator("#comp-seats .pcard-src a").getAttribute("href")).startsWith("https://zh.wikipedia.org/wiki/2024%E5%B9%B4"));
+   const seatFont=await page.locator("#comp-seats .seat-n b").evaluateAll(a=>[...new Set(a.map(b=>getComputedStyle(b).fontSize))]);assert.equal(seatFont.length,1,"seat counts equally prominent");
+   // Votes and seats by party: sums of the official district figures; 無推薦政黨 last; the rest behind a button
+   const pvRow=name=>page.locator("#pv-rows tr",{has:page.locator("th",{hasText:new RegExp("^"+name+"$")})});
+   const cells=async loc=>(await loc.locator("td").allInnerTexts()).map(t=>t.replace(/\s+/g," ").trim());
+   assert.deepEqual(await cells(pvRow("中國國民黨")),["5,401,933 36 席","108,917 3 席","4,764,576 34.58% 13 席","52"]);
+   assert.deepEqual(await cells(pvRow("民主進步黨")),["6,035,971 36 席","59,305 2 席","4,982,062 36.16% 13 席","51"]);
+   assert.deepEqual(await cells(pvRow("台灣民眾黨")),["397,214 0 席","6,143 0 席","3,040,615 22.07% 8 席","8"]);
+   assert.deepEqual(await cells(pvRow("無推薦政黨")),["983,115 1 席","86,643 1 席","— 未提名","2"]);
+   assert.deepEqual(await cells(pvRow("親民黨")),["— 未提名","— 未提名","69,818 0.51% 0 席","0"],"no candidates: —");
+   assert.deepEqual(await cells(page.locator("#pv-foot tr")),["13,363,780 73 席","263,277 6 席","13,776,736 34 席","113"],"totals");
+   const want=await page.evaluate(()=>fetch("data/history-2024.json").then(r=>r.json()).then(d=>{const L=d.legislators;return [L.regional.reduce((s,r)=>s+r.valid,0),L.lowland.valid+L.highland.valid,L.party_list.valid]}));
+   assert.deepEqual(want,[13363780,263277,13776736],"totals equal the district valid votes");
+   const visible=()=>page.locator("#pv-rows tr:visible th").allInnerTexts();
+   let names=await visible();assert.equal(names.length,17,"parties with seats or a party ballot, and 無推薦政黨");
+   assert.deepEqual(names.slice(0,3),["中國國民黨","民主進步黨","台灣民眾黨"]);assert.equal(names.at(-1),"無推薦政黨");
+   assert.equal(await page.locator("#pv-more").getAttribute("aria-expanded"),"false");assert.equal(await page.locator("#pv-more").innerText(),"顯示其他 18 個政黨");
+   await page.locator("#pv-more").click();names=await visible();
+   assert.equal(names.length,35,"every party after the button");assert.equal(names.at(-1),"無推薦政黨","無推薦政黨 stays last");
+   assert.equal(await page.locator("#pv-more").getAttribute("aria-expanded"),"true");assert.ok(names.includes("社會民主黨"));
+   await page.locator("#pv-more").click();assert.equal((await visible()).length,17);
    // Regional districts: default county, then all 73
    assert.equal(await page.locator("#reg-county option").count(),23,"all counties plus every county");
    assert.equal(await page.locator("#reg-county").inputValue(),"01");
@@ -117,6 +193,24 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    const quota=page.locator("#pl-elected li",{hasText:"婦女保障名額"});
    assert.equal(await quota.count(),1);assert.ok((await quota.innerText()).includes("陳培瑜")&&(await quota.innerText()).includes("第15名"));
    assert.ok((await page.locator("#pl-elected li").first().innerText()).includes("林月琴"));
+   // Seat allocation: computed from the official votes, equal to the official seats
+   const alloc=page.locator("#pl-alloc");assert.ok(await alloc.isVisible());assert.equal(await alloc.getAttribute("open"),null,"collapsed at first");
+   await alloc.locator("summary").click();
+   assert.deepEqual(await alloc.locator("tbody tr").evaluateAll(rs=>rs.map(r=>[...r.children].map(c=>c.textContent))),
+    [["民主進步黨","0.3896","13.2464","13：整數 13"],["中國國民黨","0.3726","12.6684","13：整數 12＋剩餘 1"],["台灣民眾黨","0.2378","8.0852","8：整數 8"]],"allocation 13/13/8");
+   const at=await alloc.innerText();
+   for(const s of ["12,787,253 票","其餘 13 個政黨未達 5%","剩餘 1 席依剩餘數大小分配予中國國民黨（剩餘數 0.6684）","與中選會選舉資料庫所載當選席次相同","民主進步黨 7 人（共 13 人）","台灣民眾黨 4 人（共 8 人）","第五位以下四捨五入","婦女不得低於二分之一"])assert.ok(at.includes(s),"allocation shows "+s);
+   assert.deepEqual(await alloc.locator("a").evaluateAll(a=>a.map(x=>[x.textContent,x.href])),[["中華民國憲法增修條文第4條 ↗","https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0000002"],["公職人員選舉罷免法第67條 ↗","https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020010"]]);
+   // Photo credits: every photo shown, in page order, with author, licence and file page
+   assert.ok(await page.locator("#ph-credits").isVisible());assert.equal(await page.locator("#ph-sum").innerText(),"照片來源（7 張）");
+   await page.locator("#ph-sum").click();
+   assert.equal(await page.locator("#ph-list li").count(),7,"seven credits");
+   assert.deepEqual(await page.locator("#ph-list li b").allInnerTexts(),["賴清德","蕭美琴","柯文哲","吳欣盈","侯友宜","趙少康","朱立倫"]);
+   const jaw=await page.locator("#ph-list li",{hasText:"趙少康"});assert.ok((await jaw.innerText()).includes("作者 Jerrymonkey"));
+   assert.equal(await jaw.locator("a",{hasText:"CC BY-SA 4.0"}).getAttribute("href"),"https://creativecommons.org/licenses/by-sa/4.0");
+   assert.ok((await page.locator("#ph-list li",{hasText:"賴清德"}).innerText()).includes("授權 Attribution（須標示作者）"));
+   assert.ok(await page.locator("#ph-list li a[href^='https://commons.wikimedia.org/wiki/File']").count()===7,"links to every file page");
+   assert.ok((await page.locator("#ph-notice").innerText()).includes("縮小為 160 像素寬，未作其他修改"));
    // Sources
    const n=await page.evaluate(()=>fetch("data/history-2024.json").then(r=>r.json()).then(d=>d.source.files.length));
    assert.equal(await page.locator("#src-list a").count(),n,"every source file is listed");
@@ -149,6 +243,9 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.deepEqual(errors,[]);await ctx.close()}
   {const {ctx,page,errors}=await open(1280,900,false);
    await page.locator("#pc-map svg a").nth(21).waitFor();
+   const [w1,w2]=await page.locator("#key .hc").evaluateAll(a=>a.map(x=>x.getBoundingClientRect().toJSON()));assert.ok(Math.abs(w1.y-w2.y)<1&&w2.x>w1.x+w1.width,"1280: summary cards side by side");
+   assert.deepEqual(await page.locator("#pres-tickets img.ph, #key img.ph").evaluateAll(a=>[...new Set(a.map(i=>{const r=i.getBoundingClientRect();return r.width+"x"+r.height}))]),["72x90"],"photos 72×90 on wide screens");
+   await page.locator('#pm-views button[data-view="3"]').click();assert.equal(await page.locator('#pm-views button[aria-pressed="true"]').innerText(),"3號得票率");
    await page.locator('#pc-map a[data-code="15"]').click();
    assert.ok(await page.locator("#pc-15").evaluate(r=>r.classList.contains("pc-sel")),"clicking a county highlights its row");
    assert.equal(await page.locator("#pc-map a.pm-sel").getAttribute("data-code"),"15");
@@ -189,11 +286,36 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok(await page.locator("#pc-09").evaluate(r=>r.classList.contains("pc-sel")),"the county is also selected in the presidential table");
    assert.deepEqual(errors,[]);await ctx.close()}
 
+  // ---- Photos: all or nothing per group ----
+  {const {ctx,page,errors}=await open(390,844,true,PAGE,null,{block:["data/people-2024-photos.json"]});
+   await page.locator("#pres-tickets .ticket").nth(2).waitFor();
+   assert.equal(await page.locator("main img").count(),0,"no photos without the photo data");
+   assert.deepEqual(await page.locator("#comp-seats .pcard-cn").allInnerTexts(),["朱立倫","賴清德","柯文哲"],"chairs still named");
+   assert.ok(await page.locator("#ph-credits").isHidden(),"no credits without photos");
+   await noOverflow(page,"390 no photos");assert.deepEqual(errors,[]);await ctx.close()}
+  {const {ctx,page,errors}=await open(390,844,true,PAGE,{"data/people-2024-photos.json":j=>{j.photos=j.photos.filter(x=>x.person!=="趙少康")}});
+   await page.locator("#pres-tickets .ticket").nth(2).waitFor();
+   assert.equal(await page.locator("#pres-tickets img, #key img").count(),0,"one missing ticket photo removes all six and the hero's");
+   assert.equal(await page.locator("#comp-seats img.ph").count(),3,"chair photos are a separate group");
+   assert.deepEqual(await page.locator("#ph-list li b").allTextContents(),["朱立倫","賴清德","柯文哲"],"credits list only the photos shown");
+   assert.deepEqual(errors,[]);await ctx.close()}
+  {const {ctx,page,errors}=await open(390,844,true,PAGE,{"data/people-2024-photos.json":j=>{j.photos=j.photos.filter(x=>x.person!=="朱立倫")}});
+   await page.locator("#pres-tickets .ticket").nth(2).waitFor();
+   assert.equal(await page.locator("#pres-tickets img").count(),6);assert.equal(await page.locator("#comp-seats img").count(),0,"one missing chair photo removes all three");
+   assert.equal(await page.locator("#ph-list li").count(),6);assert.deepEqual(errors,[]);await ctx.close()}
+  // ---- An allocation that does not match the official seats is not explained ----
+  {const {ctx,page,errors}=await open(390,844,true,PAGE,d=>{const p=d.legislators.party_list.parties,dpp=p.find(x=>x.party==="民主進步黨"),tpp=p.find(x=>x.party==="台灣民眾黨");dpp.votes-=400000;tpp.votes+=400000});
+   await page.locator("#pres-tickets .ticket").nth(2).waitFor();
+   assert.ok(await page.locator("#pl-alloc").isHidden(),"explanation hidden when the computed seats differ");
+   assert.equal(await page.locator("#pl-rows tr").count(),16,"the official table is still shown");
+   assert.deepEqual(errors,[]);await ctx.close()}
+
   // ---- Figures that do not add up are not shown ----
   {const {ctx,page}=await open(390,844,true,PAGE,d=>{d.president.national.tickets[1].votes+=1});
    await page.locator("#status.warn").waitFor();
    assert.ok((await page.locator("#status").innerText()).includes("資料檢核未通過"));
    assert.equal(await page.locator("#pres-tickets .ticket").count(),0,"nothing rendered from data that fails the checks");
+   assert.equal(await page.locator("#key .hc").count(),0);assert.equal(await page.locator("main img").count(),0);assert.ok(await page.locator("#pl-alloc").isHidden());
    assert.ok(!(await page.locator("main").getAttribute("class")||"").includes("loading"),"reserved heights released on failure");
    await ctx.close()}
   console.log("history smoke ok");
