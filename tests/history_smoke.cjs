@@ -121,25 +121,56 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#comp-seats .pcard-src").innerText(),"黨主席資料取自維基百科「2024年中華民國立法委員選舉」條目（https://zh.wikipedia.org/wiki/2024年中華民國立法委員選舉），非中選會資料。");
    assert.ok((await page.locator("#comp-seats .pcard-src a").getAttribute("href")).startsWith("https://zh.wikipedia.org/wiki/2024%E5%B9%B4"));
    const seatFont=await page.locator("#comp-seats .seat-n b").evaluateAll(a=>[...new Set(a.map(b=>getComputedStyle(b).fontSize))]);assert.equal(seatFont.length,1,"seat counts equally prominent");
-   // Votes and seats by party: sums of the official district figures; 無推薦政黨 last; the rest behind a button
+   // Party cards: the seat breakdown on every card, the four cards of equal height in each row
+   assert.deepEqual((await page.locator("#comp-seats .pcard-br").allInnerTexts()).map(s=>s.replace(/\s+/g,"")),["區域36・原住民3・不分區13","區域36・原住民2・不分區13","區域0・原住民0・不分區8","區域1・原住民1・不分區0"]);
+   const ch=await page.locator("#comp-seats .pcard").evaluateAll(a=>a.map(x=>Math.round(x.getBoundingClientRect().height)));assert.equal(ch[0],ch[1]);assert.equal(ch[2],ch[3],"cards in a row share a height");
+   // Seat tiles: one per seat; districts grouped by county in the data's order; hidden from assistive technology
+   const tiles=page.locator("#seat-tiles .tiles");
+   assert.equal(await tiles.getAttribute("aria-hidden"),"true");
+   assert.equal(await tiles.locator(".tile").count(),113,"113 tiles");
+   const tileCols=await tiles.locator(".tile").evaluateAll(a=>{const m={};for(const x of a){const c=x.style.backgroundColor;m[c]=(m[c]||0)+1}return m});
+   assert.deepEqual(tileCols,{"rgb(47, 94, 168)":52,"rgb(46, 154, 90)":51,"rgb(35, 163, 166)":8,"rgb(123, 132, 139)":2},"tiles coloured 52/51/8/2");
+   const groups=await tiles.locator(".tg").evaluateAll(a=>a.map(g=>[g.querySelector(".tg-n").textContent,g.querySelectorAll(".tile").length]));
+   assert.equal(groups.length,25,"22 counties, two indigenous races, party list");
+   assert.deepEqual(groups.slice(0,3),[["臺北市",8],["新北市",12],["臺中市",8]]);assert.deepEqual(groups.slice(-3),[["平地原住民",3],["山地原住民",3],["全國不分區",34]]);
+   assert.equal(groups.slice(0,22).reduce((s,g)=>s+g[1],0),73);
+   const counties=await page.evaluate(()=>fetch("data/history-2024.json").then(r=>r.json()).then(d=>[...new Set(d.legislators.regional.map(r=>r.county_name))]));
+   assert.deepEqual(groups.slice(0,22).map(g=>g[0]),counties,"counties in the data's order");
+   assert.equal(await tiles.locator(".tile").first().getAttribute("title"),"臺北市第1選舉區：吳思瑤（民主進步黨）");
+   assert.deepEqual(await tiles.locator(".tg").nth(22).locator(".tile").evaluateAll(a=>a.map(x=>x.title)),["平地原住民（得票第 1）：鄭天財 Sra‧Kacaw（中國國民黨）","平地原住民（得票第 2）：陳瑩（民主進步黨）","平地原住民（得票第 3）：黃仁（中國國民黨）"],"in order of votes");
+   const plt=await tiles.locator(".tg").nth(24).locator(".tile").evaluateAll(a=>a.map(x=>x.title));
+   assert.equal(plt[0],"全國不分區（中國國民黨第1名）：韓國瑜");assert.ok(plt[13].startsWith("全國不分區（民主進步黨第1名）："),"party-list tiles by party in seat order, then rank");
+   assert.equal(await tiles.locator(".tile").evaluateAll(a=>a.filter(x=>x.tabIndex>=0||x.matches("a,button")).length),0,"tiles are not in the tab order");
+   assert.ok((await page.locator("#seat-tiles .tiles-note").innerText()).startsWith("示意圖：每格代表 1 席；區域立委依縣市分組，非實際地理位置或面積。"));
+   const fg=await tiles.locator(".tile").evaluateAll(a=>[...new Set(a.map(x=>x.style.backgroundColor+">"+x.style.color))]);
+   assert.equal(fg.length,4,"one text colour per party colour");
+   // Votes and seats by party: the parties with seats, 無推薦政黨, then one row for the rest; totals reconcile
    const pvRow=name=>page.locator("#pv-rows tr",{has:page.locator("th",{hasText:new RegExp("^"+name+"$")})});
    const cells=async loc=>(await loc.locator("td").allInnerTexts()).map(t=>t.replace(/\s+/g," ").trim());
-   assert.deepEqual(await cells(pvRow("中國國民黨")),["5,401,933 36 席","108,917 3 席","4,764,576 34.58% 13 席","52"]);
-   assert.deepEqual(await cells(pvRow("民主進步黨")),["6,035,971 36 席","59,305 2 席","4,982,062 36.16% 13 席","51"]);
-   assert.deepEqual(await cells(pvRow("台灣民眾黨")),["397,214 0 席","6,143 0 席","3,040,615 22.07% 8 席","8"]);
-   assert.deepEqual(await cells(pvRow("無推薦政黨")),["983,115 1 席","86,643 1 席","— 未提名","2"]);
-   assert.deepEqual(await cells(pvRow("親民黨")),["— 未提名","— 未提名","69,818 0.51% 0 席","0"],"no candidates: —");
+   assert.deepEqual(await cells(pvRow("中國國民黨")),["5,401,933 40.42% 36 席","108,917 41.37% 3 席","4,764,576 34.58% 13 席","52 46.02%"]);
+   assert.deepEqual(await cells(pvRow("民主進步黨")),["6,035,971 45.17% 36 席","59,305 22.53% 2 席","4,982,062 36.16% 13 席","51 45.13%"]);
+   assert.deepEqual(await cells(pvRow("台灣民眾黨")),["397,214 2.97% 0 席","6,143 2.33% 0 席","3,040,615 22.07% 8 席","8 7.08%"]);
+   assert.deepEqual(await cells(pvRow("無推薦政黨")),["983,115 7.36% 1 席","86,643 32.91% 1 席","— 未提名","2 1.77%"]);
+   const agg=page.locator("#pv-rows tr.pv-agg");
+   assert.equal((await agg.locator("th").innerText()).replace(/\s+/g,""),"其他31個政黨未獲席次");
+   assert.deepEqual(await cells(agg),["545,547 4.08% 0 席","2,269 0.86% 0 席","989,483 7.18% 0 席","0 0.00%"],"the other parties summed");
    assert.deepEqual(await cells(page.locator("#pv-foot tr")),["13,363,780 73 席","263,277 6 席","13,776,736 34 席","113"],"totals");
    const want=await page.evaluate(()=>fetch("data/history-2024.json").then(r=>r.json()).then(d=>{const L=d.legislators;return [L.regional.reduce((s,r)=>s+r.valid,0),L.lowland.valid+L.highland.valid,L.party_list.valid]}));
    assert.deepEqual(want,[13363780,263277,13776736],"totals equal the district valid votes");
+   const num=s=>+s.split(" ")[0].replace(/,/g,"");
    const visible=()=>page.locator("#pv-rows tr:visible th").allInnerTexts();
-   let names=await visible();assert.equal(names.length,17,"parties with seats or a party ballot, and 無推薦政黨");
-   assert.deepEqual(names.slice(0,3),["中國國民黨","民主進步黨","台灣民眾黨"]);assert.equal(names.at(-1),"無推薦政黨");
-   assert.equal(await page.locator("#pv-more").getAttribute("aria-expanded"),"false");assert.equal(await page.locator("#pv-more").innerText(),"顯示其他 18 個政黨");
+   let names=await visible();assert.deepEqual(names.map(s=>s.replace(/\s+/g,"")),["中國國民黨","民主進步黨","台灣民眾黨","無推薦政黨","其他31個政黨未獲席次"],"five rows at first");
+   for(const k of [0,1,2]){const col=await page.locator("#pv-rows tr:visible").evaluateAll((rs,k)=>rs.map(r=>r.querySelectorAll("td")[k].innerText.replace(/\s+/g," ").trim()),k);
+    assert.equal(col.filter(s=>!s.startsWith("—")).reduce((a,s)=>a+num(s),0),want[k],"column "+k+" adds up to the total")}
+   assert.equal(await page.locator("#pv-more").getAttribute("aria-expanded"),"false");assert.equal(await page.locator("#pv-more").innerText(),"逐一顯示其他 31 個政黨");
    await page.locator("#pv-more").click();names=await visible();
-   assert.equal(names.length,35,"every party after the button");assert.equal(names.at(-1),"無推薦政黨","無推薦政黨 stays last");
+   assert.equal(names.length,35,"every party after the button");assert.ok(await agg.isHidden(),"the summed row gives way to its parties");
+   assert.deepEqual(names.slice(0,4),["中國國民黨","民主進步黨","台灣民眾黨","無推薦政黨"]);assert.equal(names[4],"時代力量","then by party-list votes");
    assert.equal(await page.locator("#pv-more").getAttribute("aria-expanded"),"true");assert.ok(names.includes("社會民主黨"));
-   await page.locator("#pv-more").click();assert.equal((await visible()).length,17);
+   assert.deepEqual(await cells(pvRow("親民黨")),["— 未提名","— 未提名","69,818 0.51% 0 席","0 0.00%"],"no candidates: —");
+   for(const k of [0,1,2]){const col=await page.locator("#pv-rows tr:visible").evaluateAll((rs,k)=>rs.map(r=>r.querySelectorAll("td")[k].innerText.replace(/\s+/g," ").trim()),k);
+    assert.equal(col.filter(s=>!s.startsWith("—")).reduce((a,s)=>a+num(s),0),want[k],"expanded column "+k+" adds up")}
+   await page.locator("#pv-more").click();assert.equal((await visible()).length,5);
    // Regional districts: default county, then all 73
    assert.equal(await page.locator("#reg-county option").count(),23,"all counties plus every county");
    assert.equal(await page.locator("#reg-county").inputValue(),"01");
@@ -243,6 +274,10 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.deepEqual(errors,[]);await ctx.close()}
   {const {ctx,page,errors}=await open(1280,900,false);
    await page.locator("#pc-map svg a").nth(21).waitFor();
+   await page.locator('#seat-tiles .tile[title^="桃園市第3選舉區"]').click();
+   assert.equal(await page.locator("#reg-county").inputValue(),"06","a tile selects its county");
+   await page.waitForFunction(()=>document.activeElement&&document.activeElement.id==="d-06-3",null,{timeout:3000});
+   await page.waitForFunction(()=>{const r=document.getElementById("d-06-3").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight},null,{timeout:5000});assert.ok(page.url().includes("county=06"));
    const [w1,w2]=await page.locator("#key .hc").evaluateAll(a=>a.map(x=>x.getBoundingClientRect().toJSON()));assert.ok(Math.abs(w1.y-w2.y)<1&&w2.x>w1.x+w1.width,"1280: summary cards side by side");
    assert.deepEqual(await page.locator("#pres-tickets img.ph, #key img.ph").evaluateAll(a=>[...new Set(a.map(i=>{const r=i.getBoundingClientRect();return r.width+"x"+r.height}))]),["72x90"],"photos 72×90 on wide screens");
    await page.locator('#pm-views button[data-view="3"]').click();assert.equal(await page.locator('#pm-views button[aria-pressed="true"]').innerText(),"3號得票率");
