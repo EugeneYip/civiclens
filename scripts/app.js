@@ -43,7 +43,7 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
  load();setInterval(()=>{if(!document.hidden&&!refDone)load()},120000);})();
 // Home-page county map of mayor/magistrate races (data/results-map.json + data/taiwan-counties-map.json).
 (()=>{const host=document.getElementById('results-map');if(!host)return;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW'),NS='http://www.w3.org/2000/svg';
- const PC={'中國國民黨':'#2f5ea8','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b'},OTHER='#9c7f55',col=p=>PC[p]||OTHER,pname=p=>p==='無'?'無推薦政黨':p;
+ const PC={'中國國民黨':'#2f5ea8','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b'},OTHER='#9c7f55',col=p=>PC[p]||OTHER,pname=p=>p==='無'?'無推薦政黨':p;const SMALL=['10017','10018','10020'];
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
  const time=s=>new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  const okSrc=s=>{try{const u=new URL(s);return u.protocol==='https:'&&u.hostname==='vote.cec.gov.tw'}catch{return false}};
@@ -56,7 +56,8 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
   const by=new Map(rows.map(c=>[c.cec,c]));
   for(const [code,g] of Object.entries(geo.counties)){const c=by.get(code),a=sv('a',{href:c?'results.html?county='+c.code+'&office=chief':'results.html'}),p=sv('path',{d:g.d,class:'rm-county'});
    if(c&&c.leader){const f=col(c.leader.party);p.style.fill=f;if(c.status==='counting')p.style.fillOpacity='.5';if(['09007','09020','10016'].includes(code)){p.style.stroke=f;p.style.strokeWidth='1.6';p.style.strokeOpacity=c.status==='counting'?'.5':'1'}}
-   const tt=sv('title');tt.textContent=g.name+'：'+(c&&c.leader?c.leader.name+'（'+pname(c.leader.party)+'）'+word(c)+' '+c.leader.share.toFixed(2)+'%':'尚無票數')+(c&&c.stations?.total?'，已送投票所 '+c.stations.reported+'／'+c.stations.total:'');a.append(tt,p);svg.append(a)}
+   const tt=sv('title');tt.textContent=g.name+'：'+(c&&c.leader?c.leader.name+'（'+pname(c.leader.party)+'）'+word(c)+' '+c.leader.share.toFixed(2)+'%':'尚無票數')+(c&&c.stations?.total?'，已送投票所 '+c.stations.reported+'／'+c.stations.total:'');a.append(tt,p);if(SMALL.includes(code)){a.append(sv('path',{d:g.d,class:'rm-hit'}));a.dataset.small=code}svg.append(a)}
+  for(const a of svg.querySelectorAll('a[data-small]'))svg.append(a);  // tiny counties last, with a wider invisible tap area
   fig.append(svg);
   const counts=new Map();for(const c of rows)if(c.leader){const k=c.leader.party;counts.set(k,(counts.get(k)||0)+1)}
   const lg=el('ul','rm-legend');for(const [k,n] of [...counts].sort((a,b)=>b[1]-a[1])){const li=el('li');const sw=el('span','rm-sw');sw.style.background=col(k);li.append(sw,document.createTextNode(pname(k)+' '+n));lg.append(li)}
