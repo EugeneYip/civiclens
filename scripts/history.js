@@ -7,13 +7,30 @@
  const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat("zh-TW"),NS="http://www.w3.org/2000/svg";
  // Party colours: the same as the home page and the results page.
  const PC={"中國國民黨":"#2f5ea8","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},col=p=>PC[p]||"#9c7f55",TIE="#d9dee0";
- const pname=p=>p==="無"?"無黨籍及未經政黨推薦":p;
+ // 「無」 is the database's 「無黨籍及未經政黨推薦」; the site writes 「無推薦政黨」 as on the home and results pages.
+ const pname=p=>p==="無"?"無推薦政黨":p;
  const num=x=>fmt.format(x),pct=x=>x.toFixed(2)+"%";
  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function sv(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
  const sr=t=>el("span","sr",t);
  function sw(p){const s=el("span","sw");s.style.background=col(p);s.setAttribute("aria-hidden","true");return s}
- function party(p){const s=el("span","pty");s.append(sw(p),document.createTextNode(pname(p)));return s}
+ // Swatch and party name stay on one line; names of six or more characters may break once, at the word boundary
+ // nearest the middle (台灣團結｜聯盟), never inside a word or between the swatch and the name.
+ const SEG=typeof Intl!=="undefined"&&typeof Intl.Segmenter==="function"?new Intl.Segmenter("zh-Hant",{granularity:"word"}):null;
+ function halves(n){const a=[...n];if(a.length<6||!SEG)return [n];let at=0,best=Infinity,i=0;
+  for(const {segment} of SEG.segment(n)){i+=[...segment].length;const d=Math.abs(i-a.length/2);if(i>=2&&i<=a.length-2&&d<=best){best=d;at=i}}
+  return at?[a.slice(0,at).join(""),a.slice(at).join("")]:[n]}
+ function pn(p,swatch=true){const s=el("span","pn"),[a,b]=halves(pname(p)),first=el("span","nw");if(swatch)first.append(sw(p));first.append(a);s.append(first);
+  if(b)s.append(el("wbr"),el("span","nw",b));return s}
+ function party(p){const s=el("span","pty");s.append(pn(p));return s}
+ // Candidate names: names with a separator (米甘幹．理佛克, 鄭天財 Sra‧Kacaw) break only after the separator or at
+ // a space, never inside a word; other names keep the table's normal wrapping.
+ function cname(n,cls="cn"){const s=el("span",cls);if(!/[．‧・·]/.test(n)){s.textContent=n;return s}
+  let prev=false;for(const t of n.match(/[^．‧・·\s]+[．‧・·]*|[．‧・·]+|\s+/g)){if(/^\s+$/.test(t)){s.append(t);prev=false;continue}if(prev)s.append(el("wbr"));s.append(el("span","nw",t));prev=true}
+  return s}
+ // Share bars sit under the right-aligned figure; below 1% (under a pixel in these columns) they are left out
+ // rather than drawn as a stray dot.
+ function bar(td,x){if(x>=1)td.style.setProperty("--w",x+"%")}
 
  // ---- Checks: render nothing unless the stored figures add up (the importer checks the same). ----
  const count=x=>Number.isSafeInteger(x)&&x>=0,share=x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100;
@@ -54,33 +71,35 @@
   else{w.removeAttribute("tabindex");w.removeAttribute("role");w.removeAttribute("aria-label")}}}
  function wrap(table,label){const w=el("div","result-table-wrap");w.dataset.label=label+"，可橫向捲動";w.append(table);return w}
  function thead(table,cols){const h=el("thead"),tr=el("tr");for(const c of cols){const th=el("th",null,c);th.scope="col";tr.append(th)}h.append(tr);table.append(h)}
- // Swatch and party name; names of up to five characters stay on one line, as on the results page.
- function subParty(p,box){const n=pname(p);if([...n].length<=5){const s=el("span","nw");s.append(sw(p),n);box.append(s)}else box.append(sw(p),n);return box}
- // Candidates of one race, in ballot-number order: 號次, 候選人（推薦政黨）, 得票數, 得票率, 結果.
+ // Candidates of one race, in ballot-number order: 號次, 候選人（推薦政黨）, 得票, 得票率, 結果. 「（時任立委）」 follows
+ // the database's incumbent flag, worded as a historical record like the results page's 「（時任市長）」.
  function candTable(list,caption){
-  const t=el("table","result-table cand-table");t.append(el("caption","sr",caption));thead(t,["號次","候選人","得票數","得票率","結果"]);
+  const t=el("table","result-table cand-table");t.append(el("caption","sr",caption));thead(t,["號次","候選人","得票","得票率","結果"]);
   const body=el("tbody");
-  for(const c of list){const tr=el("tr",c.elected?"elected":null),nm=el("th",null,c.name),sub=el("span","party-sub"),sh=el("td","share",pct(c.percent)),rc=el("td");nm.scope="row";
-   if(c.incumbent)nm.append(" ",el("span","tag","現任"));nm.append(subParty(c.party,sub));
-   sh.style.setProperty("--w",c.percent+"%");rc.append(el("span","res",c.elected?"當選":"未當選"));
+  for(const c of list){const tr=el("tr",c.elected?"elected":null),nm=el("th"),sub=el("span","party-sub"),sh=el("td","share",pct(c.percent)),rc=el("td");nm.scope="row";
+   nm.append(cname(c.name));if(c.incumbent)nm.append(el("span","nw inc","（時任立委）"));sub.append(pn(c.party));nm.append(sub);
+   bar(sh,c.percent);rc.append(el("span","res",c.elected?"當選":"未當選"));
    tr.append(el("td",null,String(c.number)),nm,el("td",null,num(c.votes)),sh,rc);body.append(tr)}
   t.append(body);return wrap(t,caption)}
 
  // ---- President and Vice President ----
- function nameDd(name,inc){const dd=el("dd","tk-name",name);if(inc)dd.append(" ",el("span","tag","現任"));return dd}
- function president(P){
+  function president(P){
   const ol=$("pres-tickets");ol.replaceChildren();
   for(const t of P.national.tickets){
-   const li=el("li","ticket"),top=el("div","tk-top"),names=el("dl","tk-names"),pp=el("p","tk-party"),votes=el("p","tk-votes"),v=el("span","tk-v"),bar=el("div","tk-bar"),fill=el("span");
+   const li=el("li","ticket"),top=el("div","tk-top"),names=el("dl","tk-names"),pp=el("p","tk-party"),votes=el("p","tk-votes"),v=el("span","tk-v"),gauge=el("div","tk-bar"),fill=el("span");
    top.append(el("span","tk-no",t.number+"號"));if(t.elected)top.append(el("span","tag tag-el","當選"));
-   names.append(el("dt",null,"總統"),nameDd(t.president,false),el("dt",null,"副總統"),nameDd(t.vice,false));
-   pp.append(party(t.party));v.append(el("b",null,num(t.votes))," 票");votes.append(v,el("span","tk-pct",pct(t.percent)));
-   bar.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);bar.append(fill);
-   li.append(top,names,pp,votes,bar);ol.append(li)}
+   names.append(el("dt",null,"總統"),el("dd","tk-name",t.president),el("dt",null,"副總統"),el("dd","tk-name",t.vice));
+   pp.append(party(t.party));v.append(el("b",null,num(t.votes)),"\u00a0票");votes.append(v,el("span","tk-pct",pct(t.percent)));
+   gauge.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);gauge.append(fill);
+   li.append(top,names,pp,votes,gauge);ol.append(li)}
   stats($("pres-stats"),P.national);
  }
  // The ticket with the most votes in a county, or null on a tie (none in this election).
  function leader(c){const m=Math.max(...c.tickets.map(t=>t.votes)),top=c.tickets.filter(t=>t.votes===m);return top.length===1?top[0]:null}
+ const ticketName=t=>t.number+"號 "+t.president+"・"+t.vice;
+ // 115年 results of the same county on the results page (縣市長 or 縣市議員).
+ function link2026(a,c,office){a.href="results.html?county="+encodeURIComponent(c.code)+"&office="+office;a.textContent="115年"+c.name+(office==="chief"?"長":"議員")+"選舉結果 →"}
+ let PRES=null;
  function countyTable(P){
   const head=$("pc-head"),body=$("pc-rows");head.replaceChildren(head.firstElementChild);body.replaceChildren();
   for(const t of P.national.tickets){const th=el("th");th.scope="col";th.append(sw(t.party),el("span","nw",t.number+"號")," ",el("span","nw",t.president));head.append(th)}
@@ -89,13 +108,25 @@
    for(const t of c.tickets){const td=el("td",t===top?"top":null);td.append(el("span","pc-p",pct(t.percent)),sr("，"),el("span","pc-v",num(t.votes)),sr(" 票"+(t===top?"，得票最多":"")));tr.append(td)}
    tr.append(el("td","pc-t",pct(c.turnout)));body.append(tr)}
  }
- function select(code){
+ const motion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+ // Highlights a county's row and map shape and shows its summary with a link to the 115年 results. `scroll`:
+ // "row" (a map click) brings the row into view; "deep" (a link such as ?county=09#president) scrolls to the
+ // summary when the summary and the row fit the window together, otherwise centres the row. Focus is left alone:
+ // after the #president fragment, Tab starts in this section and the summary's link is its first stop.
+ function select(code,scroll){
+  const c=PRES&&PRES.counties.find(x=>x.code===code),row=$("pc-"+code);if(!c||!row)return;
   for(const r of document.querySelectorAll("#pc-rows tr.pc-sel"))r.classList.remove("pc-sel");
   for(const a of document.querySelectorAll("#pc-map a.pm-sel"))a.classList.remove("pm-sel");
-  const row=$("pc-"+code),a=document.querySelector('#pc-map a[data-code="'+code+'"]');if(!row)return;
+  const a=document.querySelector('#pc-map a[data-code="'+code+'"]');
   // The selected county moves to the top for its outline; the tiny counties and their tap areas stay above it.
   row.classList.add("pc-sel");if(a){const svg=a.parentNode;a.classList.add("pm-sel");svg.append(a);for(const s of svg.querySelectorAll("a[data-small]"))if(s!==a)svg.append(s)}
-  row.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  const box=$("pc-summary"),t=leader(c),nt=t&&PRES.national.tickets.find(x=>x.number===t.number),line=el("p","pcs-line"),go=el("p","back-2026"),l=el("a");
+  line.append(el("b",null,c.name));
+  if(nt)line.append("得票最多：",el("span","nw",ticketName(nt)),"（",pn(nt.party,false),"），",el("span","nw",pct(t.percent)),"（",el("span","nw",num(t.votes)+"\u00a0票"),"）；");else line.append("各組得票相同；");
+  line.append(el("span","nw","投票率 "+pct(c.turnout)),"。");link2026(l,c,"chief");go.append(l);box.replaceChildren(line,go);box.hidden=false;
+  if(scroll==="row")row.scrollIntoView({block:"nearest",behavior:motion()});
+  else if(scroll==="deep"){const m=8,top=box.getBoundingClientRect().top+scrollY-m,r=row.getBoundingClientRect(),bottom=r.bottom+scrollY+m;
+   scrollTo({top:Math.max(0,bottom-top<=innerHeight?top:r.top+scrollY-(innerHeight-r.height)/2),behavior:motion()})}
  }
  function countyMap(P,geo){
   const fig=$("pc-map"),cap=fig.querySelector("figcaption"),by=new Map(P.counties.map(c=>[c.name,c]));
@@ -111,12 +142,12 @@
   for(const [code,g] of shapes){const c=by.get(g.name),t=leader(c),nt=t&&P.national.tickets.find(x=>x.number===t.number),fill=nt?col(nt.party):TIE;
    const a=sv("a",{href:"#pc-"+c.code,tabindex:"-1","data-code":c.code}),p=sv("path",{d:g.d,class:"pm-county"}),tt=sv("title");
    p.style.fill=fill;if(ISLES.has(code)){p.style.stroke=fill;p.style.strokeWidth="1.6"}
-   tt.textContent=g.name+"："+(nt?"得票最多為 "+nt.number+"號 "+nt.president+"・"+nt.vice+"（"+pname(nt.party)+"）"+pct(t.percent):"得票相同");
+   tt.textContent=g.name+"："+(nt?"得票最多為 "+ticketName(nt)+"（"+pname(nt.party)+"）"+pct(t.percent):"得票相同");
    a.append(tt,p);if(SMALL.has(code)){a.append(sv("path",{d:g.d,class:"pm-hit"}));a.dataset.small=""}
-   a.addEventListener("click",e=>{e.preventDefault();select(c.code)});svg.append(a);
+   a.addEventListener("click",e=>{e.preventDefault();select(c.code,"row")});svg.append(a);
   }
   const lg=el("ul","pm-legend");
-  for(const t of P.national.tickets){const li=el("li");li.append(sw(t.party),el("span",null,t.number+"號 "+t.president+"・"+t.vice+"（"+pname(t.party)+"）"));lg.append(li)}
+  for(const t of P.national.tickets){const li=el("li");li.append(sw(t.party),el("span",null,ticketName(t)+"（"+pname(t.party)+"）"));lg.append(li)}
   if(P.counties.some(c=>!leader(c))){const li=el("li"),s=el("span","sw");s.style.background=TIE;li.append(s,el("span",null,"得票相同"));lg.append(li)}
   fig.replaceChildren(svg,lg,cap);
  }
@@ -127,30 +158,37 @@
   box.replaceChildren(el("p","seat-title","113 席當選人推薦政黨"),el("p","seat-sub","區域 73 席・原住民 6 席・不分區 34 席"),bar,list);
   const body=$("comp-rows"),foot=$("comp-foot");body.replaceChildren();foot.replaceChildren();
   for(const r of L.composition){const seg=el("span"),li=el("li"),nm=el("span","seat-p",pname(r.party));seg.style.width=(r.total/113*100).toFixed(3)+"%";seg.style.background=col(r.party);bar.append(seg);
-   const dot=sw(r.party);dot.className="seat-sw";li.append(dot,nm,el("span","seat-n",num(r.total)+" 席"));list.append(li);
+   const dot=sw(r.party);dot.className="seat-sw";li.append(dot,nm,el("span","seat-n",num(r.total)+"\u00a0席"));list.append(li);
    const tr=el("tr"),th=el("th");th.scope="row";th.append(party(r.party));tr.append(th,el("td",null,num(r.regional)),el("td",null,num(r.indigenous)),el("td",null,num(r.party_list)),el("td","sum",num(r.total)));body.append(tr)}
   const tr=el("tr"),th=el("th",null,"合計");th.scope="row";const s=k=>num(L.composition.reduce((a,r)=>a+r[k],0));
   tr.append(th,el("td",null,s("regional")),el("td",null,s("indigenous")),el("td",null,s("party_list")),el("td","sum",s("total")));foot.append(tr);
  }
  function tally(rows){const m=new Map();for(const r of rows)for(const c of r.candidates)if(c.elected)m.set(c.party,(m.get(c.party)||0)+1);return m}
- function district(r,only){
-  const card=el("div","dist"),h=el("h5",null,"第"+r.number+"選舉區"),w=r.candidates.find(c=>c.elected),line=el("p","dw"),d=el("details"),sum=el("summary",null,"全部 "+r.candidates.length+" 位候選人與投票概況"),st=el("dl","stats small");
+ // District cards: h4 under 區域立法委員 when one county is shown, h5 under each county's h4 when all are shown.
+ function district(r,only,level){
+  const card=el("div","dist"),h=el(level,"dist-h","第"+r.number+"選舉區"),w=r.candidates.find(c=>c.elected),line=el("p","dw"),d=el("details"),sum=el("summary",null,"全部 "+r.candidates.length+" 位候選人與投票概況"),st=el("dl","stats small");
   card.id="d-"+r.county+"-"+r.number;if(only)h.append(sr("，"),el("span","dist-one","全"+r.county_name.slice(-1)+"為一選舉區"));
-  line.append(el("span","tag tag-el","當選"),el("b","dw-name",w.name),party(w.party),el("span","dw-n",num(w.votes)+" 票・"+pct(w.percent)));
+  line.append(el("span","tag tag-el","當選"),cname(w.name,"dw-name"),party(w.party),el("span","dw-n",num(w.votes)+"\u00a0票・"+pct(w.percent)));
   stats(st,r);d.append(sum,candTable(r.candidates,r.county_name+"第"+r.number+"選舉區各候選人得票"),st);
   card.append(h,line,d);return card}
+ // Party, seats, kept on one line: 「中國國民黨 5 席」.
+ function seatItems(box,pairs,unit){pairs.forEach(([p,n],i)=>{if(i)box.append("、");box.append(el("span","nw",pname(p)+" "+num(n)+unit))})}
  function regional(L){
-  const sel=$("reg-county"),list=$("reg-list"),out=$("reg-summary"),groups=new Map(),order=L.composition.map(r=>r.party);
+  const sel=$("reg-county"),list=$("reg-list"),out=$("reg-summary"),back=$("reg-2026"),groups=new Map(),order=L.composition.map(r=>r.party);
   for(const r of L.regional){if(!groups.has(r.county))groups.set(r.county,{name:r.county_name,rows:[]});groups.get(r.county).rows.push(r)}
   for(const g of groups.values())g.rows.sort((a,b)=>a.number-b.number);
   const all=el("option",null,"全部縣市（"+L.regional.length+" 個選舉區）");all.value="all";sel.replaceChildren(all);
   for(const [code,g] of groups){const o=el("option",null,g.name+"（"+g.rows.length+" 個選舉區）");o.value=code;sel.append(o)}
   const want=new URLSearchParams(location.search).get("county");sel.value=want==="all"||groups.has(want)?want:groups.keys().next().value;
-  const show=()=>{const keys=sel.value==="all"?[...groups.keys()]:[sel.value];list.replaceChildren();
-   for(const k of keys){const g=groups.get(k),box=el("section","reg-group"),h=el("h4",null,g.name+"（"+g.rows.length+" 席）"),grid=el("div","dists");h.id="reg-"+k;box.setAttribute("aria-labelledby",h.id);
-    for(const r of g.rows)grid.append(district(r,g.rows.length===1));box.append(h,grid);list.append(box)}
-   const rows=keys.flatMap(k=>groups.get(k).rows),m=tally(rows),parts=[...m].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([p,n])=>pname(p)+" "+n+" 席");
-   out.textContent=(sel.value==="all"?"全部":groups.get(sel.value).name)+" "+rows.length+" 個選舉區當選人推薦政黨："+parts.join("、")+"。";fit()};
+  // The select names the county and its number of districts; the summary adds only the seats by party, and
+  // county headings appear only when every county is listed.
+  const show=()=>{const all=sel.value==="all",keys=all?[...groups.keys()]:[sel.value];list.replaceChildren();
+   for(const k of keys){const g=groups.get(k),grid=el("div","dists");
+    for(const r of g.rows)grid.append(district(r,g.rows.length===1,all?"h5":"h4"));
+    if(all){const box=el("section","reg-group"),h=el("h4",null,g.name+"（"+g.rows.length+" 席）");h.id="reg-"+k;box.setAttribute("aria-labelledby",h.id);box.append(h,grid);list.append(box)}else list.append(grid)}
+   const rows=keys.flatMap(k=>groups.get(k).rows),pairs=[...tally(rows)].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+   out.replaceChildren("當選人推薦政黨：");seatItems(out,pairs,"\u00a0席");out.append("。");
+   const c=all?null:{code:sel.value,name:groups.get(sel.value).name};back.hidden=!c;if(c)link2026(back.firstElementChild,c,"council");fit()};
   sel.addEventListener("change",()=>{show();try{const u=new URL(location.href);u.searchParams.set("county",sel.value);history.replaceState(null,"",u)}catch{}});
   sel.disabled=false;show();
  }
@@ -161,28 +199,44 @@
  function partyList(L){
   const pl=L.party_list,body=$("pl-rows");body.replaceChildren();
   for(const p of pl.parties){const tr=el("tr",p.seats?"elected":null),nm=el("th"),sh=el("td","share",pct(p.percent)),size=pl.list_size&&count(pl.list_size[p.party])?pl.list_size[p.party]:null;nm.scope="row";
-   nm.append(sw(p.party),document.createTextNode(p.party));if(size!==null)nm.append(el("span","party-sub","登記名單 "+num(size)+"\u00a0人"));sh.style.setProperty("--w",p.percent+"%");
+   nm.append(pn(p.party));if(size!==null)nm.append(el("span","party-sub","登記名單 "+num(size)+"\u00a0人"));bar(sh,p.percent);
    tr.append(el("td",null,String(p.number)),nm,el("td",null,num(p.votes)),sh,el("td","seats",num(p.seats)));body.append(tr)}
   stats($("pl-stats"),pl);
   const box=$("pl-elected");box.replaceChildren();
   for(const p of pl.parties.filter(x=>x.seats>0)){const sec=el("section","pl-group"),h=el("h5"),ol=el("ol","pl-names");h.id="pl-"+p.number;sec.setAttribute("aria-labelledby",h.id);
-   h.append(sw(p.party),el("span",null,p.party),el("span","pl-n",num(p.seats)+" 席"));
-   for(const e of pl.elected.filter(x=>x.party===p.party).sort((a,b)=>a.rank-b.rank)){const li=el("li");li.append(el("span","rk","第"+e.rank+"名"),el("span","pl-name",e.name));if(e.women_quota)li.append(el("span","tag","婦女保障名額"));ol.append(li)}
+   h.append(pn(p.party),el("span","pl-n",num(p.seats)+"\u00a0席"));
+   for(const e of pl.elected.filter(x=>x.party===p.party).sort((a,b)=>a.rank-b.rank)){const li=el("li");li.append(el("span","rk","第"+e.rank+"名"),cname(e.name,"pl-name"));if(e.women_quota)li.append(el("span","tag","婦女保障名額"));ol.append(li)}
    sec.append(h,ol);box.append(sec)}
  }
  function sources(d){const f=d.source.files,list=$("src-list");list.replaceChildren();
   $("src-count").textContent="本頁使用 "+f.length+" 個檔案。";$("src-sum").textContent="原始資料檔網址（"+f.length+" 個）";
   for(const x of f){const li=el("li"),a=el("a",null,x.url);a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);list.append(li)}}
 
- function fail(msg){const s=$("status");s.hidden=false;s.className="warn";s.textContent=msg}
+ // Key results near the top, from the same data: the elected ticket and the seats by party.
+ function keyResult(d){const t=d.president.national.tickets.find(x=>x.elected),comp=d.legislators.composition,total=comp.reduce((s,r)=>s+r.total,0);
+  const p=el("p","key-line"),a=el("span","kp"),b=el("span","kp");
+  a.append(el("b",null,"總統副總統"),"：",el("span","nw",t.president+"、"+t.vice+"當選"),el("span","nw","（得票率 "+pct(t.percent)+"）"));
+  b.append(el("b",null,"立法委員 "+num(total)+"\u00a0席"),"：");seatItems(b,comp.map(r=>[r.party,r.total]),"");
+  p.append(a,sr("；"),b);$("key").append(p)}
+
+ // Sections keep reserved heights (main.loading) until the data arrive, so the page does not jump; a county in
+ // the address also reserves room for its presidential summary (main.pre-county, set by the page's inline script
+ // before the first paint).
+ function fail(msg){const s=$("status");s.hidden=false;s.className="warn";s.textContent=msg;$("main").classList.remove("loading")}
+ // A scroll or key press before the data arrive means the reader has moved on: the page then does not jump to
+ // the #fragment or county by itself.
+ let moved=false;const mark=()=>{moved=true};for(const ev of ["wheel","touchstart","keydown"])addEventListener(ev,mark,{once:true,passive:true});
  const get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(new Error(u)));
  Promise.all([get("data/history-2024.json"),get("data/taiwan-counties-map.json").catch(()=>null)]).then(([d,geo])=>{
   if(!valid(d)){fail("資料檢核未通過，暫不顯示；請查閱中選會選舉資料庫。");return}
-  president(d.president);countyTable(d.president);countyMap(d.president,geo);
+  PRES=d.president;keyResult(d);president(d.president);countyTable(d.president);countyMap(d.president,geo);
   composition(d.legislators);regional(d.legislators);indigenous(d.legislators);partyList(d.legislators);sources(d);
-  const s=$("status");s.textContent="";s.hidden=true;fit();
-  // The page grew after the first scroll to a #fragment; return to it.
-  if(location.hash.length>1){const t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView()}
+  const s=$("status");s.textContent="";s.hidden=true;$("main").classList.remove("loading");fit();
+  // ?county=09 (from the results page) selects that county in the presidential table and map; with #president
+  // the page scrolls to it. Otherwise the page grew after the first scroll to a #fragment: return to it.
+  const code=new URLSearchParams(location.search).get("county"),known=PRES.counties.some(c=>c.code===code),deep=known&&location.hash==="#president";
+  if(known)select(code,deep&&!moved?"deep":null);
+  if(!deep&&!moved&&location.hash.length>1){let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t)t.scrollIntoView()}
  }).catch(()=>fail("資料讀取失敗，請重新整理，或直接查閱中選會選舉資料庫。"));
  let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(fit,150)});
  document.addEventListener("toggle",fit,true);
