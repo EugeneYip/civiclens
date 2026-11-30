@@ -8,7 +8,9 @@
   if(typeof Intl==="undefined"||typeof Intl.Segmenter!=="function"||!window.MutationObserver)return;
   const seg=new Intl.Segmenter("zh-Hant",{granularity:"word"});
   const HAN=/[㐀-鿿豈-﫿]/, OPEN=/[「『（〔【《〈(“‘]/, CLOSE=/[，。、；：」』）〕】》〉！？…,.;:!?)”’]/;
-  const SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","OPTION","OPTGROUP","SELECT","INPUT","CODE","PRE","svg","TITLE","NOSCRIPT"]);
+  // Links, buttons, summaries, labels and header cells are also skipped: their text becomes an accessible
+  // name, and the extra text nodes made names read as 「本 選區 官方 …」.
+  const SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","OPTION","OPTGROUP","SELECT","INPUT","CODE","PRE","svg","TITLE","NOSCRIPT","A","BUTTON","SUMMARY","LABEL","TH"]);
   const done=new WeakSet();
   const LAT=/[A-Za-z]/;
   const breakable=(a,b)=>!CLOSE.test(b)&&!OPEN.test(a)&&(HAN.test(a)||CLOSE.test(a)||(LAT.test(a)&&HAN.test(b)))&&(HAN.test(b)||OPEN.test(b)||(LAT.test(b)&&HAN.test(a)));

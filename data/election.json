@@ -251,6 +251,15 @@
   ],
   "sources": [
     {
+      "id": "CEC-06",
+      "agency": "中央選舉委員會",
+      "type": "計票資訊",
+      "title": "115年選舉計票資訊查詢網站",
+      "description": "本站開票票數、當選標示與公投第22案結果之來源；資料時間為 11/29 00:21（公投 00:20），之後未再同步。",
+      "url": "https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html",
+      "reviewed_on": "2026-11-29"
+    },
+    {
       "id": "CEC-01",
       "agency": "中央選舉委員會",
       "type": "官方專區",
