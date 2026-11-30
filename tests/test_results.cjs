@@ -1,4 +1,4 @@
-const assert=require("node:assert/strict"),{validateRace,opening,officialSource,partySeats,partyName,priorSeats,partyRows,plurality,reservedNote}=require("../scripts/results.js");
+const assert=require("node:assert/strict"),{validateRace,opening,officialSource,partySeats,partyName,priorSeats,partyRows,plurality,reservedNote,reasonParts}=require("../scripts/results.js");
 const g={candidates:[{id:"a",name:"甲",number:1},{id:"b",name:"乙",number:2}]},now=opening+3600000;
 const p={status:"preliminary",source:"https://web.cec.gov.tw/central/article/123",published_at:new Date(opening+60000).toISOString(),valid_votes:10,candidates:[{id:"a",name:"甲",number:1,votes:5}]};
 assert.ok(validateRace(p,g,1,now));assert.equal(validateRace(p,g,1,opening-1),null);
@@ -30,6 +30,9 @@ console.log("PASS: prior-term seats come only from the official historical datas
 console.log("PASS: party table rows keep 0 for parties without prior seats");
 assert.equal(plurality(["甲黨","甲黨","乙黨"]),"甲黨");assert.equal(plurality(["甲黨","乙黨"]),"__tie");assert.equal(plurality([]),null);assert.equal(plurality(null),null);
 console.log("PASS: council map plurality rule (single leader, tie, none marked)");
+assert.equal(reasonParts("●").join(""),"（婦女保障）");assert.equal(reasonParts("-").join(""),"（婦女保障名額排擠）");assert.equal(reasonParts("＜").join(""),"（未達最低當選票數）");assert.equal(reasonParts("◎"),null);assert.equal(reasonParts(undefined),null);
+assert.ok(["●","-","＜"].every(m=>reasonParts(m).every(x=>x.replace(/[（）]/g,"").length<=2)),"word-sized pieces keep the result column narrow enough for 320px phones");
+console.log("PASS: CEC mark reasons keep their wording and wrap only between words");
 {// Home seat blocks (data/results-map.json) must equal what the results page computes from the validated snapshot.
  const fs=require("node:fs"),path=require("node:path"),D=f=>JSON.parse(fs.readFileSync(path.join(__dirname,"../data",f),"utf8"));
  const snap=D("results-snapshot.json"),pm=D("party-summary.json").candidates,map=D("results-map.json").council,dist=D("council-districts.json");
