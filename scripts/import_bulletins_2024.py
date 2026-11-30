@@ -24,7 +24,9 @@ LICENCE = {"name": "政府資料開放授權條款－第1版", "url": "https://d
 VERSION = "0.1.110"
 
 # Per-record rules, filled in during review. Keys are record ids (R-<county>-<district>-<number>, LL-n, HL-n, PL-n, P-n).
-DROP = {}      # id -> [(substring of an item to drop, reason)]   e.g. service-office address, phone, social handle
+DROP = {      # id -> [(substring of an item to drop, reason)]   e.g. service-office address, phone, social handle
+    "R-03-03-1": [("0953-190901", "署名行印有手機號碼")],
+}
 INTRO = {}     # id -> [section indexes that are self-introduction or closing appeal, shown apart from 政見]
 RECORD = {}    # id -> [section indexes that are self-described past achievements (政績), shown apart from 政見]
 ILLEGIBLE = {} # id -> reason; allows □ in that record (the page notes that the print is unreadable there)
