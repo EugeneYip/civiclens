@@ -123,26 +123,31 @@ if(typeof document!=="undefined")(()=>{
    const m=cmCache[cec]||(cmCache[cec]=await fetch("data/council-maps/"+cec+".json").then(r=>r.ok?r.json():Promise.reject()));
    if(county.value!==c.code||office.value!=="council")return;drawCouncil(box,m,c,Number(district.value))}catch{box.hidden=true}}
  function districtWinners(c,n){const g=data.groups.find(x=>x.county===c.code&&x.office==="council"&&x.number===n);if(!g)return null;const seats=data.districts.counties.find(x=>x.code===c.code)?.districts.find(d=>d.number===n)?.seats;const r=validateRace(data.snapshot.races[g.id],g,seats,Date.now());if(!r||r.status!=="final")return null;return r.candidates.filter(v=>v.elected).map(v=>data.parties?.candidates?.[v.id]?.[0]??"待核")}
- function drawCouncil(box,m,c,sel){box.replaceChildren();const pick=n=>{district.value=String(n);render()};
+ function drawCouncil(box,m,c,sel){
+  // Redrawing replaces the links: keep keyboard focus on the selected district. On one-column layouts the
+  // map sits below the table, so a tap brings the district selector and its results back into view.
+  const refocus=box.contains(document.activeElement);box.replaceChildren();
+  const pick=(n,e)=>{district.value=String(n);render();if(e?.detail>0&&matchMedia("(max-width:899px)").matches)$("result-district-label").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
   const svg=sv("svg",{viewBox:m.viewBox,role:"group","aria-label":c.name+"議員選區地圖"});if(m.base)svg.append(sv("path",{d:m.base,class:"cm-base"}));
   let anyFinal=false;const used=new Map();
   for(const [n,x] of Object.entries(m.districts)){const num=Number(n),win=districtWinners(c,num),a=sv("a",{href:"?county="+c.code+"&office=council&district="+n,class:"cm-d"+(num===sel?" cm-sel":"")});
    const p=sv("path",{d:x.d}),top=plurality(win);if(win)anyFinal=true;if(top==="__tie"){p.style.fill="#d9dee0";p.classList.add("cm-tie");used.set("__tie",1)}else if(top!==null){p.style.fill=partyCol(top);used.set(top,1)}
    if(num===sel)a.setAttribute("aria-current","true");
-   const scope=data.districts.counties.find(y=>y.code===c.code)?.districts.find(d=>d.number===num);const t=sv("title");t.textContent="第"+n+"選舉區"+(scope?"｜"+scope.scope+"｜應選 "+scope.seats+" 席":"")+(top===null?"":"｜"+(top==="__tie"?"當選人最多之政黨同數":"當選最多："+partyName(top)));a.append(t,p);a.addEventListener("click",e=>{e.preventDefault();pick(num)});svg.append(a)}
+   const scope=data.districts.counties.find(y=>y.code===c.code)?.districts.find(d=>d.number===num);const t=sv("title");t.textContent="第"+n+"選舉區"+(scope?"｜"+scope.scope+"｜應選 "+scope.seats+" 席":"")+(top===null?"":"｜"+(top==="__tie"?"當選人最多之政黨同數":"當選最多："+partyName(top)));a.append(t,p);a.addEventListener("click",e=>{e.preventDefault();pick(num,e)});svg.append(a)}
   svg.append(sv("path",{d:m.towns,class:"cm-towns"}),sv("path",{d:m.borders,class:"cm-borders"}));
   if(m.districts[String(sel)])svg.append(sv("path",{d:m.districts[String(sel)].d,class:"cm-sel-outline"}));
   for(const [n,x] of Object.entries(m.districts)){const t=sv("text",{x:x.label[0],y:x.label[1]+4,class:"cm-label"+(Number(n)===sel?" cm-label-sel":""),"aria-hidden":"true"});t.textContent=n;svg.append(t)}
   const fig=el("figure");fig.className="cm-fig";fig.append(svg);
   if(used.size){const lg=el("ul");lg.className="cm-legend";for(const k of [...used.keys()].sort((a,b)=>a==="__tie"?1:b==="__tie"?-1:0)){const li=el("li"),sw=el("span");sw.className="cm-sw"+(k==="__tie"?" cm-sw-tie":"");if(k!=="__tie")sw.style.background=partyCol(k);li.append(sw,document.createTextNode(k==="__tie"?"當選人最多之政黨同數":partyName(k)));lg.append(li)}const sl=el("li"),so=el("span");so.className="cm-sw cm-sw-sel";sl.append(so,document.createTextNode("所選選區"));lg.append(sl);fig.append(lg)}
-  if(m.indigenous.length){const lab=el("p","原住民選區（不依地理劃分）");lab.className="cm-chips-label";fig.append(lab);const row=el("div");row.className="cm-chips";for(const d of m.indigenous){const b=el("button","第"+d.number+"選舉區・"+(d.scope.includes("山地")?"山地":"平地"));b.type="button";b.title=d.scope+"（應選 "+d.seats+" 席）";b.className="cm-chip"+(d.number===sel?" cm-chip-sel":"");b.setAttribute("aria-pressed",String(d.number===sel));b.addEventListener("click",()=>pick(d.number));row.append(b)}fig.append(row)}
-  const cap=el("figcaption",(anyFinal?"各選區依中選會標示之當選人中人數最多之政黨上色（多黨同數以淺灰表示）；":"中選會尚未標示議員當選，選區暫不依政黨上色；")+"點選選區可切換。選區組成依中選會公告，底圖為內政部國土測繪中心界線（經 taiwan-atlas 轉製）"+(m.omitted.length?"；"+m.omitted.join("、")+"未繪出":"")+"。");fig.append(cap);box.append(fig);box.hidden=false}
+  if(m.indigenous.length){const lab=el("p","原住民選區（不依地理劃分）");lab.className="cm-chips-label";fig.append(lab);const row=el("div");row.className="cm-chips";for(const d of m.indigenous){const b=el("button","第"+d.number+"選舉區・"+(d.scope.includes("山地")?"山地":"平地"));b.type="button";b.title=d.scope+"（應選 "+d.seats+" 席）";b.className="cm-chip"+(d.number===sel?" cm-chip-sel":"");b.setAttribute("aria-pressed",String(d.number===sel));b.addEventListener("click",e=>pick(d.number,e));row.append(b)}fig.append(row)}
+  const cap=el("figcaption",(anyFinal?"各選區依中選會標示之當選人中人數最多之政黨上色（多黨同數以淺灰表示）；":"中選會尚未標示議員當選，選區暫不依政黨上色；")+"點選選區可切換。選區組成依中選會公告，底圖為內政部國土測繪中心界線（經 taiwan-atlas 轉製）"+(m.omitted.length?"；"+m.omitted.join("、")+"未繪出":"")+"。");fig.append(cap);box.append(fig);box.hidden=false;
+  if(refocus)(box.querySelector("a.cm-d[aria-current=true]")||box.querySelector(".cm-chip-sel"))?.focus({preventScroll:true})}
  function render(){
   const c=data.election.counties.find(x=>x.code===county.value),role=office.value,number=Number(district.value);
   const group=data.groups.find(g=>g.county===c.code&&g.office===role&&(role==="chief"||g.number===number));
   const seats=role==="chief"?1:data.districts.counties.find(x=>x.code===c.code).districts.find(d=>d.number===number)?.seats;
   const where=role==="chief"?c.name+"長":c.name+"議員第"+number+"選舉區";
-  headline.textContent=c.name+(role==="chief"?"｜縣市長":"｜議員第"+number+"選舉區");
+  headline.textContent=c.name+(role==="chief"?"｜縣市長":"｜議員第"+number+"選舉區");$("result-body").classList.toggle("council",role==="council");
   $("result-caption").textContent=where+"候選人得票";
   summary.textContent="";
   rows.replaceChildren();src.hidden=true;src.removeAttribute("href");
