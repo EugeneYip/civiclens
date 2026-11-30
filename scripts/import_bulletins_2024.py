@@ -1,0 +1,266 @@
+"""Build data/bulletins-2024/ from the CEC 2024 election bulletins (選舉公報).
+
+Sources (official CEC open data, 政府資料開放授權條款):
+  - https://data.cec.gov.tw/113年選舉公報/113選舉公報.zip : the 77 bulletin PDFs (president, 73 regional, two indigenous,
+    party list). Their 政見 are transcribed word for word by the batch workflow in docs/playbook/transcription-prompt.md;
+    the transcriptions (T00–T16 JSON, not committed) are merged here under the rules below.
+  - https://data.cec.gov.tw/第16任總統副總統選舉選舉公報/bulletin.csv : the CEC's structured 學歷 and 經歷 of the six
+    presidential and vice-presidential candidates.
+
+Usage: python3 -I scripts/import_bulletins_2024.py --archive ZIP --csv CSV --review DIR [--urls JSON] [--check]
+Birth dates, birthplaces, gender and photos are not taken. Every record is matched to data/history-2024.json by
+election, district, 號次 and full name; party-list nominee counts must equal the registered list sizes and the elected
+names must sit at their ranks. The merge stops on ID-like strings, phone numbers, e-mail addresses, web addresses or
+unreadable-character marks that no rule below accounts for.
+"""
+import argparse, csv, hashlib, io, json, re, sys, urllib.parse, zipfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+OUT = REPO / "data/bulletins-2024"
+ARCHIVE_URL = "https://data.cec.gov.tw/" + urllib.parse.quote("113年選舉公報/113選舉公報.zip")
+CSV_URL = "https://data.cec.gov.tw/" + urllib.parse.quote("第16任總統副總統選舉選舉公報/bulletin.csv")
+LICENCE = {"name": "政府資料開放授權條款－第1版", "url": "https://data.gov.tw/license"}
+VERSION = "0.1.110"
+
+# Per-record rules, filled in during review. Keys are record ids (R-<county>-<district>-<number>, LL-n, HL-n, PL-n, P-n).
+DROP = {}      # id -> [(substring of an item to drop, reason)]   e.g. service-office address, phone, social handle
+INTRO = {}     # id -> [section indexes that are self-introduction or closing appeal, shown apart from 政見]
+RECORD = {}    # id -> [section indexes that are self-described past achievements (政績), shown apart from 政見]
+ILLEGIBLE = {} # id -> reason; allows □ in that record (the page notes that the print is unreadable there)
+LOWRES = set() # ids whose bulletin image is low resolution (the page adds a reminder to check the original)
+
+BAD = [
+    (re.compile(r"[A-Z][12]\d{8}"), "ID-like string"),
+    (re.compile(r"(?<!\d)0\d{1,2}[-－)）\s]?\d{3,4}[-－\s]?\d{3,4}(?!\d)|(?<!\d)09\d{2}[-－\s]?\d{3}[-－\s]?\d{3}(?!\d)"), "phone number"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "e-mail"),
+    (re.compile(r"https?://|www\.", re.I), "web address"),
+]
+
+
+def fail(msg):
+    sys.exit("import_bulletins_2024: " + msg)
+
+
+def decode(info):
+    n = info.filename
+    if info.flag_bits & 0x800 == 0:
+        for enc in ("big5", "utf-8"):
+            try:
+                return n.encode("cp437").decode(enc)
+            except UnicodeError:
+                pass
+    return n
+
+
+def clean_policy(rid, rec):
+    """Return headline, policy sections, intro sections and record sections after the rules."""
+    drops = DROP.get(rid, [])
+    used = set()
+    def keep(text):
+        for sub, _ in drops:
+            if sub in text:
+                used.add(sub)
+                return False
+        return True
+    pol, intro, recs = [], [], []
+    for i, s in enumerate(rec.get("sections") or []):
+        items = [{"text": x["text"]} for x in s.get("items") or [] if keep(x["text"])]
+        if not items:
+            continue
+        sec = {"heading": s.get("heading"), "group": s.get("group"), "items": items}
+        if i in INTRO.get(rid, []):
+            intro.append(sec)
+        elif i in RECORD.get(rid, []) or s.get("kind") == "record":
+            recs.append(sec)
+        else:
+            pol.append(sec)
+    missing = [sub for sub, _ in drops if sub not in used]
+    if missing:
+        fail(f"{rid}: drop rule matched nothing: {missing}")
+    head = rec.get("headline")
+    return head, pol, intro, recs
+
+
+def guard(rid, obj):
+    text = json.dumps(obj, ensure_ascii=False)
+    for rx, what in BAD:
+        m = rx.search(text)
+        if m:
+            fail(f"{rid}: {what} {m.group(0)!r}; add a DROP rule after checking the bulletin")
+    if "□" in text and rid not in ILLEGIBLE:
+        fail(f"{rid}: unreadable-character mark without an ILLEGIBLE rule")
+
+
+def lines(xs):
+    return [x.strip() for x in (xs or []) if x and x.strip()]
+
+
+def person(rid, rec, flags):
+    head, pol, intro, recs = clean_policy(rid, rec)
+    out = {"number": rec["number"], "name": rec["name"], "page": rec["page"],
+           "education": lines(rec.get("education")), "experience": lines(rec.get("experience")),
+           "headline": head, "policy": pol, "intro": intro, "record": recs,
+           "image_policy": bool(rec.get("image_policy"))}
+    if rid in LOWRES:
+        out["low_resolution"] = True
+    if rid in ILLEGIBLE:
+        out["illegible"] = ILLEGIBLE[rid]
+    guard(rid, out)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--archive", required=True); ap.add_argument("--csv", required=True)
+    ap.add_argument("--review", required=True); ap.add_argument("--urls")
+    ap.add_argument("--check", action="store_true", help="compare with the committed files instead of writing")
+    a = ap.parse_args()
+    H = json.loads((REPO / "data/history-2024.json").read_text())
+    L = H["legislators"]
+
+    raw = Path(a.archive).read_bytes()
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    direct = json.loads(Path(a.urls).read_text()) if a.urls else {}
+    files = {}
+    for info in z.infolist():
+        n = decode(info)
+        if n.endswith(".pdf"):
+            b = z.read(info)
+            files[n] = {"sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b), "url": direct.get(n)}
+    if len(files) != 77:
+        fail(f"expected 77 PDFs in the archive, found {len(files)}")
+    csv_bytes = Path(a.csv).read_bytes()
+    source = {"archive": {"url": ARCHIVE_URL, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)},
+              "licence": LICENCE, "publisher": "中央選舉委員會",
+              "notice": "公報內容由候選人或政黨填列，中選會依法刊登；本站逐字轉錄，未查證其內容。學歷、經歷為候選人自填，不代表本站核實。"}
+
+    review = {}
+    for f in sorted(Path(a.review).glob("T*.json")):
+        for k, v in json.loads(f.read_text())["records"].items():
+            if k in review:
+                fail(f"{k} appears in two batches")
+            review[k] = v
+    used = set()
+
+    def take(rid, name, number, prefix):
+        rec = review.get(rid)
+        if not rec:
+            fail(f"{rid} {name}: no transcription")
+        if rec.get("name") != name or rec.get("number") != number:
+            fail(f"{rid}: transcription says {rec.get('number')} {rec.get('name')}, data says {number} {name}")
+        if not rec["pdf"].startswith(prefix) or ("113/" + rec["pdf"]) not in files:
+            fail(f"{rid}: unexpected PDF {rec['pdf']}")
+        used.add(rid)
+        return rec
+
+    outputs = {}
+    # president: 學歷/經歷 from the CEC CSV, 政見 from the bulletin transcription
+    rows = list(csv.DictReader(io.StringIO(csv_bytes.decode("utf-8-sig"))))
+    tickets = []
+    for t in H["president"]["national"]["tickets"]:
+        def row(role, name):
+            r = [x for x in rows if x["號次"] == str(t["number"]) and x["候選人別"] == role]
+            if len(r) != 1 or r[0]["姓名"] != name:
+                fail(f"president CSV row {t['number']} {role} {name} not found")
+            return r[0]
+        p, v = row("總統候選人", t["president"]), row("副總統候選人", t["vice"])
+        rid = f"P-{t['number']}"
+        rec = take(rid, f"{t['president']}／{t['vice']}", t["number"], "01第16任總統副總統選舉/")
+        head, pol, intro, recs = clean_policy(rid, rec)
+        item = {"number": t["number"], "registration": p["登記方式"],
+                "president": {"name": p["姓名"], "education": [p["學歷"]], "experience": [p["經歷"]]},
+                "vice": {"name": v["姓名"], "education": [v["學歷"]], "experience": [v["經歷"]]},
+                "headline": head, "policy": pol, "intro": intro, "record": recs,
+                "image_policy": bool(rec.get("image_policy")), "page": rec["page"]}
+        guard(rid, item)
+        tickets.append(item)
+    pfile = "113/01第16任總統副總統選舉/第16任總統副總統選舉選舉公報.pdf"
+    outputs["president.json"] = {"version": VERSION, "source": {**source, "file": {"path": pfile, **files[pfile]},
+        "csv": {"url": CSV_URL, "sha256": hashlib.sha256(csv_bytes).hexdigest(), "fields": ["號次", "候選人別", "姓名", "學歷", "經歷", "登記方式"]}},
+        "tickets": tickets}
+
+    # regional, by county
+    by = {}
+    for d in L["regional"]:
+        by.setdefault((d["county"], d["county_name"]), []).append(d)
+    for (code, cname), ds in by.items():
+        dists = []
+        for d in ds:
+            cands, pdfs = [], set()
+            for c in d["candidates"]:
+                rid = f"R-{code}-{d['number']:02d}-{c['number']}"
+                rec = take(rid, c["name"], c["number"], "02第11屆區域立法委員選舉/")
+                pdfs.add("113/" + rec["pdf"])
+                cands.append(person(rid, rec, None))
+            if len(pdfs) != 1:
+                fail(f"{cname} {d['number']}: candidates in several PDFs {pdfs}")
+            f = pdfs.pop()
+            dists.append({"number": d["number"], "file": {"path": f, **files[f]}, "candidates": cands})
+        outputs[f"regional-{code}.json"] = {"version": VERSION, "source": source, "county": code, "county_name": cname, "districts": dists}
+
+    ind = {}
+    for key, pre, folder in (("lowland", "LL", "03第11屆平地原住民立法委員選舉/"), ("highland", "HL", "04第11屆山地原住民立法委員選舉/")):
+        cands, pdfs = [], set()
+        for c in L[key]["candidates"]:
+            rid = f"{pre}-{c['number']}"
+            rec = take(rid, c["name"], c["number"], folder)
+            pdfs.add("113/" + rec["pdf"])
+            cands.append(person(rid, rec, None))
+        f = pdfs.pop()
+        ind[key] = {"file": {"path": f, **files[f]}, "candidates": cands}
+    outputs["indigenous.json"] = {"version": VERSION, "source": source, **ind}
+
+    pl = L["party_list"]
+    elected = {}
+    for e in pl["elected"]:
+        elected.setdefault(e["party"], {})[e["rank"]] = e["name"]
+    parties = []
+    pfile = None
+    for p in pl["parties"]:
+        rid = f"PL-{p['number']}"
+        rec = review.get(rid)
+        if not rec or rec.get("party") != p["party"] or rec.get("number") != p["number"]:
+            fail(f"{rid} {p['party']}: missing or mismatched transcription")
+        used.add(rid)
+        pfile = "113/" + rec["pdf"]
+        noms = rec.get("nominees") or []
+        if len(noms) != pl["list_size"][p["party"]] or [n["rank"] for n in noms] != list(range(1, len(noms) + 1)):
+            fail(f"{rid}: {len(noms)} nominees, list size {pl['list_size'][p['party']]}")
+        for rank, name in elected.get(p["party"], {}).items():
+            if noms[rank - 1]["name"] != name:
+                fail(f"{rid}: rank {rank} is {noms[rank - 1]['name']}, elected list says {name}")
+        head, pol, intro, recs = clean_policy(rid, rec)
+        item = {"number": p["number"], "party": p["party"], "pages": rec["pages"], "headline": head, "policy": pol,
+                "intro": intro, "record": recs, "image_policy": bool(rec.get("image_policy")),
+                "nominees": [{"rank": n["rank"], "name": n["name"], "education": lines(n.get("education")),
+                              "experience": lines(n.get("experience"))} for n in noms]}
+        guard(rid, item)
+        parties.append(item)
+    outputs["party-list.json"] = {"version": VERSION, "source": {**source, "file": {"path": pfile, **files[pfile]}}, "parties": parties}
+
+    extra = set(review) - used
+    if extra:
+        fail(f"transcriptions not matched to any candidate: {sorted(extra)}")
+    unused = [k for k in list(DROP) + list(INTRO) + list(RECORD) + list(ILLEGIBLE) + list(LOWRES) if k not in used]
+    if unused:
+        fail(f"rules for unknown ids: {unused}")
+
+    bad = 0
+    for name, obj in outputs.items():
+        text = json.dumps(obj, ensure_ascii=False, indent=1) + "\n"
+        path = OUT / name
+        if a.check:
+            if not path.exists() or path.read_text() != text:
+                print("differs:", name); bad += 1
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+    n = sum(len(d["candidates"]) for o in outputs.values() for d in o.get("districts", []))
+    print(f"president {len(tickets)} tickets; regional {n}; indigenous {sum(len(v['candidates']) for v in ind.values())}; party list {len(parties)} parties, {sum(len(p['nominees']) for p in parties)} nominees")
+    if bad:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
