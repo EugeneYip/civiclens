@@ -209,6 +209,7 @@ const assert = require("node:assert/strict");
   assert.equal(await page.locator('#person-02-council-4-12 img[src*="/candidate-photos/"]').count(),0);
   {const h=JSON.parse(require("fs").readFileSync(require("path").join(__dirname,"../data/county/02.json"),"utf8")).official.records["02-council-4-11"].photo;await page.locator("#person-02-council-4-11").scrollIntoViewIfNeeded();for(let i=0;i<20&&!requests.some(u=>u.includes(h));i++)await page.waitForTimeout(150);assert.ok(requests.some(u=>u.endsWith("/candidate-photos/"+h+".webp")),"neighbouring candidate's official photo requested")}
   await page.goto("http://127.0.0.1:8765/gazettes.html?county=14&office=council&doc=14-council-1",{waitUntil:"networkidle"});
+  assert.equal(await page.locator("h1").textContent(),"公報閱讀器","gazette page heading matches its header");
   await page.locator("#original").waitFor({timeout:10000});
   assert.equal(decodeURIComponent(await page.locator("#original").getAttribute("href")),"https://bulletin.cec.gov.tw/01選舉公報/06縣市議員/115年/14臺東縣/02-臺東市(1、7、14選區).pdf");
   assert.match(await page.locator("#district-scope").textContent(),/臺東市之平地原住民/);
@@ -310,6 +311,11 @@ const assert = require("node:assert/strict");
    await bp.goto("http://127.0.0.1:8765/?county=01&office=council&district=1",{waitUntil:"networkidle"});await bp.locator(".person-row").nth(3).waitFor();await bp.locator(".person-row").nth(3).evaluate(e=>e.scrollIntoView({block:"start"}));await bp.waitForTimeout(300);
    const y0=await bp.evaluate(()=>scrollY);await bp.locator("#council-sum a").evaluate(a=>a.click());await bp.waitForURL(/results\.html/);await bp.goBack({waitUntil:"networkidle"});
    for(let i=0;i<30&&Math.abs((await bp.evaluate(()=>scrollY))-y0)>40;i++)await bp.waitForTimeout(100);const y1=await bp.evaluate(()=>scrollY);assert.ok(Math.abs(y1-y0)<=40,"back button returns to the same candidate row: "+y0+" vs "+y1);await bctx.close()}
+  {const dp=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),pp=await dp.newPage();await pp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=chief",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
+   assert.ok(await pp.locator("#result-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth<=w.clientWidth}),"results table fits a 320px phone without sideways scroll");
+   await pp.setViewportSize({width:1280,height:800});await pp.goto("http://127.0.0.1:8765/results.html?county=11&office=council&district=1",{waitUntil:"networkidle"});await pp.locator("#council-map svg").waitFor();
+   assert.ok(await pp.locator(".result-side").evaluate(e=>e.classList.contains("stick")),"map column sticks when it fits the screen");await dp.close()}
   const rp=await ctx.newPage();await rp.clock.install({time:new Date("2026-11-28T20:00:00+08:00")});
   await rp.route("**/*",route=>{const u=route.request().url();if(u.includes("/data/results-snapshot.json"))return route.fulfill({contentType:"application/json",body:JSON.stringify({version:"0.1.22",races:{"22-chief":{status:"final",source:"https://info.cec.gov.tw/vote2026/test",published_at:"2026-11-28T19:00:00+08:00",valid_votes:3000,candidates:[{id:"22-chief-1",name:"王忠銘",number:1,votes:1000,elected:false},{id:"22-chief-2",name:"曹爾元",number:2,votes:2000,elected:true}]}}})});return u.startsWith("http://127.0.0.1:8765/")?route.continue():route.abort()});
   rp.on("pageerror",e=>errors.push(String(e)));
