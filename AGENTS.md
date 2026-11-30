@@ -74,6 +74,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main �
    - `data/results-map.json` 由 `scripts/build_results_map.py` 產生。
    - `data/council-maps/`、`data/taiwan-counties-map.json` 由地圖建置腳本產生。
 2. 版本號：`VERSION`、`CHANGELOG.md` 新增一節、`README.md` 第 5 行。
+   - 建議用 `scripts/ops/bump_version.sh X.Y.Z` 一次更新 `VERSION`、`README.md` 並重建 `index.html`（版本號會寫入首頁；漏建會使 CI 的 `git diff --exit-code -- index.html` 失敗，V0.1.108 曾發生）。
    - `explorer.js?v=` 由 build 自動帶入。
    - `results.html`、`districts.html`、`gazettes.html` 內的 `reader.css?v=`、`results.js?v=` 需手動遞增，以避免瀏覽器快取。
 3. 新增或調整功能時同步增修 `tests/`：Python 單元測試與 `tests/browser_smoke.cjs`。瀏覽器測試會擋下所有外部連線。
