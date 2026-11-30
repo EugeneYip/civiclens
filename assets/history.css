@@ -1,0 +1,145 @@
+/* 113年（2024）總統副總統及立法委員選舉紀錄 (history-2024.html). Builds on reader.css: header, cards,
+   tables, seat bars and footer come from there; this file adds the page's own pieces. */
+[id]{scroll-margin-top:8px}
+.lede{font-size:14px;color:var(--muted);margin:0 0 10px}
+.toc ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
+#status{font-size:13px;color:var(--muted);margin:8px 0}
+#status.warn{color:#8a3b12;font-weight:650}
+.result-card h3{font-size:17px;margin:20px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.result-card h2+p+h3,.result-card h2+h3{border-top:0;padding-top:0;margin-top:12px}
+.result-card h4{font-size:15px;margin:14px 0 4px}
+.result-card h5{font-size:15px;margin:0;line-height:1.5}
+.result-card p.note{font-size:12.5px}
+.result-card p a{display:inline;min-height:0}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none;margin-right:5px;vertical-align:-1px}
+.pty{display:inline-flex;align-items:center}
+.nw{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:650;line-height:20px;padding:0 6px;border:1px solid #aab8b8;border-radius:4px;color:var(--ink);white-space:nowrap;vertical-align:1px}
+.tag-el{background:#20343e;border-color:#20343e;color:#fff;font-size:13px;line-height:22px;padding:0 8px}
+
+/* President: one card per ticket in ballot-number order. */
+.tickets{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.ticket{border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.tk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+.tk-no{font-size:14px;font-weight:750;color:var(--muted)}
+.tk-names{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline}
+.tk-names dt{font-size:12px;color:var(--muted)}
+.tk-names dd{margin:0;font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.tk-names dd .tag{font-size:11.5px;line-height:18px;margin-left:2px}
+.result-card .tk-party{margin:0;font-size:14px;color:var(--ink)}
+.result-card .tk-votes{margin:2px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.tk-v{font-size:14px}
+.tk-v b{font-size:18px}
+.tk-pct{font-size:20px;font-weight:750}
+.tk-bar{height:8px;border-radius:4px;background:#eef2f0;overflow:hidden}
+.tk-bar span{display:block;height:100%}
+@media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Figures: 有效票, 無效票, 投票數, 選舉人數, 投票率 */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}
+.stats div{background:#f3f5f4;border-radius:7px;padding:5px 9px;min-width:0}
+.stats dt{font-size:12px;color:var(--muted)}
+.stats dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats.small{gap:4px}
+.stats.small div{padding:3px 8px}
+.stats.small dd{font-size:13.5px}
+
+/* County map and table */
+.pc-grid{display:grid;gap:12px}
+.pc-map{margin:0}
+.pc-map svg{display:block;width:100%;max-width:360px;max-height:60vh;margin:0 auto}
+.pm-county{fill-rule:evenodd;stroke:#fff;stroke-width:1.1;stroke-linejoin:round;transition:opacity .15s}
+.pm-sel .pm-county{stroke:#1b262b!important;stroke-width:2!important}
+.pm-inset{fill:none;stroke:#b9c4c1;stroke-width:.7}
+.pm-inset-label{font-size:8px;fill:#53636b}
+.pm-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linejoin:round;pointer-events:stroke}
+.pm-legend{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:13px}
+.pm-legend li{display:flex;align-items:baseline;gap:0;line-height:1.45}
+.pm-legend .sw{transform:translateY(1px)}
+.pc-map figcaption{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.result-card .pc-side>.note{margin-top:0}
+.pc-table{font-size:14px}
+.pc-table thead th{vertical-align:bottom;line-height:1.35;font-size:12.5px}
+.pc-table thead th .sw{width:9px;height:9px;margin-right:3px}
+.pc-table tbody th{min-width:0;white-space:nowrap;font-size:14px}
+.pc-table td,.pc-table th:not(:first-child){text-align:right}
+.pc-table tbody>tr>*{padding-top:6px;padding-bottom:6px}
+.pc-p,.pc-v{display:block;white-space:nowrap}
+.pc-v{font-size:11.5px;color:var(--muted)}
+.pc-table td.top .pc-p{font-weight:800}
+.pc-table tr.pc-sel>*{background-color:#e9f0ee}
+.pc-t{color:var(--muted)}
+@media(min-width:880px){.pc-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:20px;align-items:start}}
+/* Wide and tall windows: the map stays in view beside the 22-row table. */
+@media(min-width:880px) and (min-height:760px){.pc-map{position:sticky;top:12px}}
+
+/* Legislative Yuan */
+.comp-grid{display:grid;gap:0 24px;align-items:start}
+.comp-grid>*{min-width:0}
+@media(min-width:880px){.comp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.comp-grid .seat-block{margin-top:0}}
+.comp-table{max-width:560px}
+.comp-table th:not(:first-child),.comp-table td{text-align:right}
+.comp-table tbody th{font-weight:650}
+.comp-table tbody th .pty{align-items:flex-start}
+.comp-table tbody th .sw{margin-top:5px}
+.comp-table tfoot th,.comp-table tfoot td{font-weight:700;font-size:15px;color:var(--ink);border-bottom:0;border-top:2px solid var(--ink)}
+.comp-table td.sum{font-weight:700}
+.reg-filters{grid-template-columns:minmax(0,340px)}
+.result-card .reg-summary{margin:8px 0 0;color:var(--ink);font-size:13.5px}
+.reg-group{margin-top:6px}
+.reg-group h4{margin:16px 0 0}
+.dists{display:grid;column-gap:28px}
+.dist{border-bottom:1px solid var(--line);padding:10px 0;min-width:0}
+.dist-one{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
+.result-card .dw{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;color:var(--ink);font-size:14px}
+.dw-name{font-size:16px}
+.dw-n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dist details{border:0;padding:0;margin:4px 0 0;background:none}
+.dist summary{font-size:13.5px;color:#274b59;min-height:40px;line-height:1.4}
+.party-sub .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
+.cand-table tbody th .tag{font-size:11px;font-weight:600;line-height:17px;padding:0 4px;margin-left:1px}
+.cand-table{margin-top:2px}
+.ind-grid{display:grid;gap:0 28px}
+.ind-grid>section{min-width:0}
+.pl-table{max-width:680px}
+.pl-table th:nth-child(4),.pl-table td:nth-child(4),.pl-table th:nth-child(5),.pl-table td:nth-child(5){text-align:right}
+@media(min-width:360px){.pl-table .party-sub{white-space:nowrap}}
+.pl-table tbody th>.sw{margin-right:4px}
+.pl-table tbody th{font-weight:650}
+.pl-groups{display:grid;gap:10px;margin-top:6px}
+.pl-group{border:1px solid var(--line);border-radius:9px;padding:8px 12px 4px;min-width:0}
+.pl-group h5{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.pl-n{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-names{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7.4em),1fr));gap:0 12px}
+.pl-names li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;padding:5px 0;border-bottom:1px solid var(--line);min-width:0}
+.pl-names li:last-child{border-bottom:0}
+.rk{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em}
+.pl-name{font-weight:650;overflow-wrap:anywhere}
+@media(min-width:760px){.pl-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.dists,.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Sources */
+.src-list{margin:6px 0 0;padding-left:2.2em;font-size:12.5px}
+.src-list li{overflow-wrap:anywhere;word-break:break-all}
+.result-card .src-list a{display:inline;min-height:0;line-height:2.2}
+
+.result-table-wrap:focus-visible{outline:3px solid #a05b16;outline-offset:2px}
+@media(hover:hover){
+ .toc a:hover{background:#e7eeec}
+ .result-table tbody tr:hover>*{background-color:#f1f5f4}
+ .pc-map a:hover .pm-county{opacity:.78}
+ .pc-map a{cursor:pointer}
+}
+@media(prefers-reduced-motion:reduce){.pm-county{transition:none}}
+/* Phones: narrower share columns leave room for candidate and party names. */
+@media(max-width:430px){.result-table td.share{min-width:58px}}
+/* 320px phones: tables keep their columns without sideways scrolling. */
+@media(max-width:359px){
+ .toc a{padding:0 10px;font-size:13px}
+ .ticket{padding:9px 10px}
+ .pc-table{font-size:13px}
+ .pc-table thead th{font-size:12px}
+ .pc-v{font-size:11px}
+ .pl-group{padding:8px 10px 4px}
+}

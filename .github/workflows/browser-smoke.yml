@@ -5,7 +5,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false playwright-core@1.52.0
@@ -16,3 +16,4 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/civiclens-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node tests/browser_smoke.cjs
+          node tests/history_smoke.cjs
