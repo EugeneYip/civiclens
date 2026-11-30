@@ -29,6 +29,11 @@ INTRO = {}     # id -> [section indexes that are self-introduction or closing ap
 RECORD = {}    # id -> [section indexes that are self-described past achievements (政績), shown apart from 政見]
 ILLEGIBLE = {} # id -> reason; allows □ in that record (the page notes that the print is unreadable there)
 LOWRES = set() # ids whose bulletin image is low resolution (the page adds a reminder to check the original)
+# id -> [substring]: items or 學經歷 entries that name an identifiable person and allege illegal conduct. Following the
+# site's privacy rule (docs/ELECTION_PLAYBOOK.md 一、4) they are not published in full; the entry is replaced by WITHHELD and
+# the page points to the original bulletin. Criticism of policies, government bodies or companies is kept verbatim.
+WITHHOLD = {}
+WITHHELD = "〔本項指涉可辨識之第三人違法，依本站原則不刊登全文，請見公報原文〕"
 # id -> [(printed text, replacement, reason)]: words the site leaves out of otherwise verbatim text; the page says so.
 REDACT = {
     "PL-10": [("蔡學良", "〔姓名略〕", "私人姓名")],
@@ -82,6 +87,31 @@ def redact(rid, rec):
     return out, sorted({reason for _, _, reason in rules})
 
 
+def withhold(rid, rec):
+    """Replace every string that contains a WITHHOLD substring by WITHHELD; each rule must match."""
+    subs = WITHHOLD.get(rid, [])
+    if not subs:
+        return rec, 0
+    hits = {s: 0 for s in subs}
+    def walk(x):
+        if isinstance(x, str):
+            for s in subs:
+                if s in x:
+                    hits[s] += 1
+                    return WITHHELD
+            return x
+        if isinstance(x, list):
+            return [walk(v) for v in x]
+        if isinstance(x, dict):
+            return {k: (walk(v) if k not in ("note", "pdf", "name", "party") else v) for k, v in x.items()}
+        return x
+    out = walk(rec)
+    miss = [s for s, n in hits.items() if not n]
+    if miss:
+        fail(f"{rid}: withhold rule matched nothing: {miss}")
+    return out, sum(hits.values())
+
+
 def clean_policy(rid, rec):
     """Return headline, policy sections, intro sections and record sections after the rules."""
     drops = DROP.get(rid, [])
@@ -127,6 +157,7 @@ def lines(xs):
 
 def person(rid, rec, flags):
     rec, omitted = redact(rid, rec)
+    rec, withheld = withhold(rid, rec)
     head, pol, intro, recs = clean_policy(rid, rec)
     out = {"number": rec["number"], "name": rec["name"], "page": rec["page"],
            "education": lines(rec.get("education")), "experience": lines(rec.get("experience")),
@@ -134,6 +165,8 @@ def person(rid, rec, flags):
            "image_policy": bool(rec.get("image_policy"))}
     if omitted:
         out["omitted"] = omitted
+    if withheld:
+        out["withheld"] = withheld
     if rid in LOWRES:
         out["low_resolution"] = True
     if rid in ILLEGIBLE:
@@ -200,12 +233,15 @@ def main():
         rid = f"P-{t['number']}"
         rec = take(rid, f"{t['president']}／{t['vice']}", t["number"], "01第16任總統副總統選舉/")
         rec, omitted = redact(rid, rec)
+        rec, withheld = withhold(rid, rec)
         head, pol, intro, recs = clean_policy(rid, rec)
         item = {"number": t["number"], "registration": p["登記方式"],
                 "president": {"name": p["姓名"], "education": [p["學歷"]], "experience": [p["經歷"]]},
                 "vice": {"name": v["姓名"], "education": [v["學歷"]], "experience": [v["經歷"]]},
                 "headline": head, "policy": pol, "intro": intro, "record": recs,
                 "image_policy": bool(rec.get("image_policy")), "page": rec["page"]}
+        if withheld:
+            item["withheld"] = withheld
         guard(rid, item)
         tickets.append(item)
     pfile = "113/01第16任總統副總統選舉/第16任總統副總統選舉選舉公報.pdf"
@@ -264,6 +300,7 @@ def main():
             if noms[rank - 1]["name"] != name:
                 fail(f"{rid}: rank {rank} is {noms[rank - 1]['name']}, elected list says {name}")
         rec, omitted = redact(rid, rec)
+        rec, withheld = withhold(rid, rec)
         noms = rec.get("nominees") or []
         head, pol, intro, recs = clean_policy(rid, rec)
         item = {"number": p["number"], "party": p["party"], "pages": rec["pages"], "headline": head, "policy": pol,
@@ -272,6 +309,8 @@ def main():
                               "experience": lines(n.get("experience"))} for n in noms]}
         if omitted:
             item["omitted"] = omitted
+        if withheld:
+            item["withheld"] = withheld
         guard(rid, item)
         parties.append(item)
     outputs["party-list.json"] = {"version": VERSION, "source": {**source, "file": {"path": pfile, **files[pfile]}}, "parties": parties}
@@ -279,7 +318,7 @@ def main():
     extra = set(review) - used
     if extra:
         fail(f"transcriptions not matched to any candidate: {sorted(extra)}")
-    unused = [k for k in list(DROP) + list(INTRO) + list(RECORD) + list(ILLEGIBLE) + list(LOWRES) + list(REDACT) if k not in used]
+    unused = [k for k in list(DROP) + list(INTRO) + list(RECORD) + list(ILLEGIBLE) + list(LOWRES) + list(REDACT) + list(WITHHOLD) if k not in used]
     if unused:
         fail(f"rules for unknown ids: {unused}")
 
