@@ -26,7 +26,9 @@ VERSION = "0.1.110"
 # Per-record rules, filled in during review. Keys are record ids (R-<county>-<district>-<number>, LL-n, HL-n, PL-n, P-n).
 DROP = {      # id -> [(substring of an item to drop, reason)]   e.g. service-office address, phone, social handle
     "R-03-03-1": [("0953-190901", "署名行印有手機號碼")],
+    "R-09-01-2": [("u7060443", "遊戲網站帳號")],
 }
+ADDRESS_OK = {"R-02-08-1": "Podcast 節目名稱《仁愛路四段507號》，非私人地址"}
 INTRO = {}     # id -> [section indexes that are self-introduction or closing appeal, shown apart from 政見]
 RECORD = {}    # id -> [section indexes that are self-described past achievements (政績), shown apart from 政見]
 ILLEGIBLE = {} # id -> reason; allows □ in that record (the page notes that the print is unreadable there)
@@ -34,12 +36,20 @@ LOWRES = set() # ids whose bulletin image is low resolution (the page adds a rem
 # id -> [substring]: items or 學經歷 entries that name an identifiable person and allege illegal conduct. Following the
 # site's privacy rule (docs/ELECTION_PLAYBOOK.md 一、4) they are not published in full; the entry is replaced by WITHHELD and
 # the page points to the original bulletin. Criticism of policies, government bodies or companies is kept verbatim.
-WITHHOLD = {}
+# "*" applies to every record (shared party texts); it must match somewhere.
+WITHHOLD = {
+    "*": ["行政院秘書長涉貪如林○世"],                     # 制度救世島 shared text: names partly masked officials as corrupt
+    "R-01-05-2": ["遭士院彭幸鳴"],                         # names a judge and a prosecutor as criminal
+    "R-01-01-4": ["告發賴清德等人", "告發民進黨陳吉仲、林聰賢"],  # criminal complaints against named officials
+    "R-01-01-3": ["林秉樞揍高嘉瑜"],                       # names people in an assault case and an affair
+    "PL-10": ["蔡英文論文門"],                             # names a person in alleged 弊案
+}
 WITHHELD = "〔本項指涉可辨識之第三人違法，依本站原則不刊登全文，請見公報原文〕"
 # id -> [(printed text, replacement, reason)]: words the site leaves out of otherwise verbatim text; the page says so.
 REDACT = {
+    "*": [("www.lawlove.org/support", "〔網址略〕", "網址")],   # 制度救世島 shared text
     "PL-10": [("蔡學良", "〔姓名略〕", "私人姓名")],
-    "PL-7": [("www.lawlove.org/support", "〔網址略〕", "網址")],
+    "R-09-01-2": [("盧冠妤", "〔姓名略〕", "私人姓名")],
 }
 
 BAD = [
@@ -48,6 +58,10 @@ BAD = [
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "e-mail"),
     (re.compile(r"https?://|www\.", re.I), "web address"),
 ]
+ADDRESS = re.compile(r"[路街段巷弄村里鄰]\d+(?:之\d+)?號")
+
+
+GLOBAL_HITS = {}
 
 
 def fail(msg):
@@ -67,7 +81,8 @@ def decode(info):
 
 def redact(rid, rec):
     """Apply REDACT to every string of a transcription record; each rule must match at least once."""
-    rules = REDACT.get(rid, [])
+    own = REDACT.get(rid, [])
+    rules = own + REDACT.get("*", [])
     if not rules:
         return rec, []
     hits = {old: 0 for old, _, _ in rules}
@@ -83,15 +98,18 @@ def redact(rid, rec):
             return {k: (walk(v) if k not in ("note", "pdf", "name", "party") else v) for k, v in x.items()}
         return x
     out = walk(rec)
-    miss = [o for o, n in hits.items() if not n]
+    for o, n in hits.items():
+        GLOBAL_HITS[o] = GLOBAL_HITS.get(o, 0) + n
+    miss = [o for o, _, _ in own if not hits[o]]
     if miss:
         fail(f"{rid}: redaction matched nothing: {miss}")
-    return out, sorted({reason for _, _, reason in rules})
+    return out, sorted({reason for o, _, reason in rules if hits[o]})
 
 
 def withhold(rid, rec):
     """Replace every string that contains a WITHHOLD substring by WITHHELD; each rule must match."""
-    subs = WITHHOLD.get(rid, [])
+    own = WITHHOLD.get(rid, [])
+    subs = own + WITHHOLD.get("*", [])
     if not subs:
         return rec, 0
     hits = {s: 0 for s in subs}
@@ -108,7 +126,9 @@ def withhold(rid, rec):
             return {k: (walk(v) if k not in ("note", "pdf", "name", "party") else v) for k, v in x.items()}
         return x
     out = walk(rec)
-    miss = [s for s, n in hits.items() if not n]
+    for s, n in hits.items():
+        GLOBAL_HITS[s] = GLOBAL_HITS.get(s, 0) + n
+    miss = [s for s in own if not hits[s]]
     if miss:
         fail(f"{rid}: withhold rule matched nothing: {miss}")
     return out, sum(hits.values())
@@ -149,6 +169,9 @@ def guard(rid, obj):
         m = rx.search(text)
         if m:
             fail(f"{rid}: {what} {m.group(0)!r}; add a DROP rule after checking the bulletin")
+    m = ADDRESS.search(text)
+    if m and rid not in ADDRESS_OK:
+        fail(f"{rid}: street-address pattern {m.group(0)!r}; check the bulletin, then DROP it or list the id in ADDRESS_OK")
     if "□" in text and rid not in ILLEGIBLE:
         fail(f"{rid}: unreadable-character mark without an ILLEGIBLE rule")
 
@@ -182,6 +205,7 @@ def main():
     ap.add_argument("--archive", required=True); ap.add_argument("--csv", required=True)
     ap.add_argument("--review", required=True); ap.add_argument("--urls")
     ap.add_argument("--check", action="store_true", help="compare with the committed files instead of writing")
+    ap.add_argument("--partial", action="store_true", help="development only: skip counties not yet transcribed (never commit the result)")
     a = ap.parse_args()
     H = json.loads((REPO / "data/history-2024.json").read_text())
     L = H["legislators"]
@@ -255,7 +279,11 @@ def main():
     by = {}
     for d in L["regional"]:
         by.setdefault((d["county"], d["county_name"]), []).append(d)
+    skipped = []
     for (code, cname), ds in by.items():
+        if a.partial and any(f"R-{code}-{d['number']:02d}-{c['number']}" not in review for d in ds for c in d["candidates"]):
+            skipped.append(cname)
+            continue
         dists = []
         for d in ds:
             cands, pdfs = [], set()
@@ -317,11 +345,16 @@ def main():
         parties.append(item)
     outputs["party-list.json"] = {"version": VERSION, "source": {**source, "file": {"path": pfile, **files[pfile]}}, "parties": parties}
 
+    if skipped:
+        print("partial: skipped", "、".join(skipped))
     extra = set(review) - used
-    if extra:
+    if extra and not a.partial:
         fail(f"transcriptions not matched to any candidate: {sorted(extra)}")
-    unused = [k for k in list(DROP) + list(INTRO) + list(RECORD) + list(ILLEGIBLE) + list(LOWRES) + list(REDACT) + list(WITHHOLD) if k not in used]
-    if unused:
+    for s in [o for o, _, _ in REDACT.get("*", [])] + WITHHOLD.get("*", []):
+        if not GLOBAL_HITS.get(s):
+            fail(f"global rule matched nothing: {s}")
+    unused = [k for k in list(DROP) + list(INTRO) + list(RECORD) + list(ILLEGIBLE) + list(LOWRES) + list(REDACT) + list(WITHHOLD) + list(ADDRESS_OK) if k not in used and k != "*"]
+    if unused and not a.partial:
         fail(f"rules for unknown ids: {unused}")
 
     bad = 0

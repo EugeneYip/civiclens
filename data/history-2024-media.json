@@ -1,0 +1,81 @@
+{
+ "version": "0.1.110",
+ "checked_on": "2026-11-30",
+ "presentations": [
+  {
+   "election": "president",
+   "title": "第16任總統副總統選舉第1場總統候選人電視政見發表會",
+   "date": "2023-12-20",
+   "time": "19:00",
+   "broadcaster": "民視",
+   "video": "https://www.youtube.com/watch?v=uOiLtW4Zwtk"
+  },
+  {
+   "election": "president",
+   "title": "第16任總統副總統選舉副總統候選人電視政見發表會",
+   "date": "2023-12-22",
+   "time": "19:00",
+   "broadcaster": "公視",
+   "video": "https://www.youtube.com/watch?v=IcOiZMqGj-0"
+  },
+  {
+   "election": "president",
+   "title": "第16任總統副總統選舉第2場總統候選人電視政見發表會",
+   "date": "2023-12-26",
+   "time": "14:00",
+   "broadcaster": "中視",
+   "video": "https://www.youtube.com/watch?v=F6mB5ySx-ug"
+  },
+  {
+   "election": "president",
+   "title": "第16任總統副總統選舉第3場總統候選人電視政見發表會",
+   "date": "2023-12-28",
+   "time": "19:00",
+   "broadcaster": "台視",
+   "video": "https://www.youtube.com/watch?v=A0poAU72QDE"
+  },
+  {
+   "election": "highland",
+   "title": "第11屆山地原住民立法委員選舉候選人電視政見發表會",
+   "date": "2024-01-05",
+   "time": "09:00",
+   "broadcaster": "原住民族電視台",
+   "video": "https://www.youtube.com/watch?v=CFSvcqHov-k"
+  },
+  {
+   "election": "lowland",
+   "title": "第11屆平地原住民立法委員選舉候選人電視政見發表會",
+   "date": "2024-01-05",
+   "time": "14:00",
+   "broadcaster": "原住民族電視台",
+   "video": "https://www.youtube.com/watch?v=XT3wEdHUhKQ"
+  },
+  {
+   "election": "party_list",
+   "title": "第11屆全國不分區及僑居國外國民立法委員選舉政黨電視政見發表會",
+   "date": "2024-01-08",
+   "time": "18:00",
+   "broadcaster": "華視",
+   "video": "https://www.youtube.com/watch?v=I1jDui3su8k"
+  }
+ ],
+ "presentation_sources": {
+  "schedule": "https://2024.cec.gov.tw/article/content/?target=%2Farticle%2FA0165",
+  "press_release": "https://2024.cec.gov.tw/article/content/?target=%2Farticle%2FA0173",
+  "media_index": "https://2024.cec.gov.tw/media/",
+  "channel": "中央選舉委員會 YouTube 頻道（https://www.youtube.com/@cec288）",
+  "notice": "日程依中選會 113 年選舉專區公告；影片為中選會官方頻道上傳之錄影，影片標題依頻道所載。區域立委政見發表會由各直轄市、縣市選舉委員會辦理，本站尚未收錄。"
+ },
+ "audio_gazettes": {
+  "status": "尚未取得",
+  "notice": "中選會 113 年選舉專區所列有聲選舉公報連結（eebulletin.cec.gov.tw/113/）已無法開啟（2026-11-30 檢查為 404），本站尚未取得其他官方來源。"
+ },
+ "referendum": {
+  "held": false,
+  "statement": "113年1月13日未舉行全國性公民投票。",
+  "basis": "依當時之公民投票法第23條（民國108年6月21日修正公布）：「公民投票日定於八月第四個星期六，自中華民國一百十年起，每二年舉行一次。」中選會公民投票資料庫所列全國性公民投票，113年前後分別為110年12月18日（第17至20案）、111年11月26日（憲法修正案複決）及114年8月23日（第21案）。",
+  "law": "https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=D0020050&lnndate=20190621&lser=001",
+  "cec_list": "https://db.cec.gov.tw/static/referendums/list/N.json",
+  "note": "公民投票法第23條已於114年12月3日修正，改為公民投票案成立後三個月起至六個月內舉行，期間有全國性選舉時與選舉同日舉行；本頁依113年選舉當時之條文。"
+ }
+}
