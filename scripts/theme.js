@@ -1,0 +1,39 @@
+// Display mode (淺色／深色) for every page. Load it in <head> before the stylesheets apply, so the chosen mode is set
+// before the first paint and the page does not flash light first.
+//  - The setting is 自動 (follow the device), 淺色 or 深色, kept in localStorage under "civiclens-theme"; private
+//    browsing or blocked storage simply falls back to 自動.
+//  - <html data-theme="light|dark"> carries the resolved mode, and data-theme-setting the choice; the stylesheets
+//    switch their colour variables on :root[data-theme="dark"].
+//  - Any element with data-theme-toggle becomes a one-tap 淺色／深色 switch (for headers); any element with
+//    data-theme-choice gets the three-way 自動／淺色／深色 group (for footers). Changes fire "civiclens-theme" on window.
+(()=>{
+  const KEY="civiclens-theme",root=document.documentElement,media=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+  const COLOR={light:"#f6f7f5",dark:"#121719"},LABEL={auto:"自動",light:"淺色",dark:"深色"};
+  // The icon shows the mode a tap switches to: a moon in light mode, a sun in dark mode.
+  const MOON='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const SUN='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const read=()=>{try{const v=localStorage.getItem(KEY);return v==="light"||v==="dark"?v:"auto"}catch{return "auto"}};
+  const write=v=>{try{v==="auto"?localStorage.removeItem(KEY):localStorage.setItem(KEY,v)}catch{}};
+  const resolve=s=>s==="auto"?(media&&media.matches?"dark":"light"):s;
+  function meta(mode){let m=document.querySelector('meta[name="theme-color"]');if(!m&&document.head){m=document.createElement("meta");m.name="theme-color";document.head.append(m)}if(m)m.content=COLOR[mode]}
+  function apply(setting){const mode=resolve(setting);root.dataset.theme=mode;root.dataset.themeSetting=setting;meta(mode);render();window.dispatchEvent(new CustomEvent("civiclens-theme",{detail:{setting,mode}}))}
+  function render(){
+    if(!document.body)return;
+    const setting=root.dataset.themeSetting||"auto",mode=root.dataset.theme||"light";
+    for(const b of document.querySelectorAll("[data-theme-toggle]")){
+      if(!b.dataset.ready){b.dataset.ready="1";b.type="button";b.addEventListener("click",()=>{const next=(root.dataset.theme==="dark")?"light":"dark";write(next);apply(next)})}
+      const to=mode==="dark"?"light":"dark";b.setAttribute("aria-label","改為"+LABEL[to]+"顯示（目前"+LABEL[mode]+(setting==="auto"?"，依裝置設定":"")+"）");
+      b.title="改為"+LABEL[to]+"顯示";b.dataset.mode=mode;b.innerHTML=to==="dark"?MOON:SUN;
+    }
+    for(const box of document.querySelectorAll("[data-theme-choice]")){
+      if(!box.dataset.ready){box.dataset.ready="1";box.setAttribute("role","group");box.setAttribute("aria-label","顯示模式");
+        const lab=document.createElement("span");lab.className="theme-label";lab.textContent="顯示";lab.setAttribute("aria-hidden","true");box.append(lab);
+        for(const v of ["auto","light","dark"]){const b=document.createElement("button");b.type="button";b.dataset.value=v;b.textContent=LABEL[v];b.addEventListener("click",()=>{write(v);apply(v)});box.append(b)}}
+      for(const b of box.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.value===setting));
+    }
+  }
+  apply(read());
+  if(media){const on=()=>{if((root.dataset.themeSetting||"auto")==="auto")apply("auto")};media.addEventListener?media.addEventListener("change",on):media.addListener(on)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render();
+  window.civiclensTheme={get:()=>({setting:root.dataset.themeSetting,mode:root.dataset.theme}),set:v=>{if(LABEL[v]){write(v);apply(v)}}};
+})();
