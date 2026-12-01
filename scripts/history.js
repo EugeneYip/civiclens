@@ -100,15 +100,15 @@
 
  // ---- President and Vice President ----
  function president(P){
-  const ol=$("pres-tickets");ol.replaceChildren();
+  const ol=$("pres-tickets"),cards=[];ol.replaceChildren();
   for(const t of P.national.tickets){
    const li=el("li","ticket"),top=el("div","tk-top"),names=el("div","tk-names"+(PHOTOS.ticket?" has-ph":"")),pp=el("p","tk-party"),votes=el("p","tk-votes"),v=el("span","tk-v"),gauge=el("div","tk-bar"),fill=el("span");
    top.append(el("span","tk-no",t.number+"號"));if(t.elected)top.append(el("span","tag tag-el","當選"));
    for(const [role,who] of [["總統",t.president],["副總統",t.vice]]){const d=el("p","tk-person");if(PHOTOS.ticket)d.append(photo(who,true));d.append(el("span","tk-role",role),el("span","tk-name",who));names.append(d)}
    pp.append(party(t.party));v.append(el("b",null,num(t.votes))," 票");votes.append(v,el("span","tk-pct",pct(t.percent)));
    gauge.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);gauge.append(fill);
-   li.style.setProperty("--pc",col(t.party));li.append(top,names,pp,votes,gauge);ol.append(li)}
-  stats($("pres-stats"),P.national);
+   li.style.setProperty("--pc",col(t.party));li.append(top,names,pp,votes,gauge);ol.append(li);cards.push(li)}
+  presidentBulletins(P,cards);stats($("pres-stats"),P.national);
  }
  // The ticket with the most votes in a county, or null on a tie (none in this election).
  function leader(c){const m=Math.max(...c.tickets.map(t=>t.votes)),top=c.tickets.filter(t=>t.votes===m);return top.length===1?top[0]:null}
@@ -307,6 +307,8 @@
   const who=el("span","dw-who"),fig=el("span","dw-n");who.append(cname(w.name,"dw-name"),sr("，"),party(w.party));fig.append(el("span","dw-v",num(w.votes)+" 票"),sr("，"),el("span","dw-p",pct(w.percent)));
   line.append(el("span","tag tag-el","當選"),who,fig);
   stats(st,r);d.append(sum,candTable(r.candidates,r.county_name+"第"+r.number+"選舉區各候選人得票"),st);
+  // The county's bulletin file loads when the expansion first opens (once per county; see load()).
+  const bul=el("div","bul");d.append(bul);d.addEventListener("toggle",()=>{if(d.open&&!bul.dataset.done){bul.dataset.done="1";regionalBulletins(bul,r,+level.slice(1)+1)}});
   card.append(h,line,d);return card}
  // Party, seats, kept on one line: 「中國國民黨 5 席」.
  function seatItems(box,pairs,unit){pairs.forEach(([p,n],i)=>{if(i)box.append("、");box.append(el("span","nw",pname(p)+" "+num(n)+unit))})}
@@ -335,6 +337,7 @@
  function indigenous(L){
   for(const [key,id,label] of [["lowland","low-body","平地原住民"],["highland","high-body","山地原住民"]]){const r=L[key],box=$(id),st=el("dl","stats small");stats(st,r);
    box.replaceChildren(candTable(r.candidates,label+"立法委員各候選人得票"),st);for(const t of r.remarks||[])box.append(el("p","db-remark","中選會選舉資料庫備註："+t.replace(/^\*\s*/,"")))}
+  indigenousBulletins(L);
  }
  function partyList(L){
   const pl=L.party_list,body=$("pl-rows");body.replaceChildren();
@@ -347,6 +350,7 @@
    h.append(pn(p.party),el("span","pl-n",num(p.seats)+" 席"));
    for(const e of pl.elected.filter(x=>x.party===p.party).sort((a,b)=>a.rank-b.rank)){const li=el("li");li.append(el("span","rk","第"+e.rank+"名"),cname(e.name,"pl-name"));if(e.women_quota)li.append(el("span","tag","婦女保障名額"));ol.append(li)}
    sec.append(h,ol);box.append(sec)}
+  partyBulletins(pl);
  }
  // How the 34 party-list seats follow from the votes (公職人員選舉罷免法第67條): parties at 5% or more of the valid
  // party votes share the seats by their votes among those parties; ratios and products to four decimals (fifth
@@ -377,6 +381,163 @@
   const p3=el("p");if(hasGender)p3.append("各政黨當選人中之婦女人數："+rows.map(x=>pname(x.p.party)+" "+num(women(x.p))+" 人（共 "+num(x.p.seats)+" 人）").join("、")+"。");
   out.replaceChildren(p1,wrap(t,"不分區席次分配計算表"),p2);if(hasGender)out.append(p3);box.hidden=false;
  }
+ // ---- Election bulletins (選舉公報; data/bulletins-2024/, built by scripts/import_bulletins_2024.py) ----
+ // The candidates' and parties' own entries in the CEC bulletins, transcribed word for word from the CEC open-data
+ // archive (the CEC's direct bulletin addresses no longer open). This site checks none of it, and every panel says so.
+ // Panels are closed <details>; their data load only when one is opened (a district's expansion for the regional
+ // races) and are kept per file. Items that allege illegal acts by identifiable people are stored as WITHHELD.
+ const WITHHELD="〔本項指涉可辨識之第三人違法，依本站原則不刊登全文，請見公報原文〕";
+ // Names compare by their Han characters only, since romanised indigenous names are spelt and spaced differently.
+ const han=s=>(String(s).match(/[\u3400-\u9fff\uf900-\ufaff]/g)||[]).join("");
+ const same=(a,b)=>{const x=han(a),y=han(b);return x||y?x===y:String(a).trim()===String(b).trim()};
+ const strs=a=>Array.isArray(a)&&a.every(x=>typeof x==="string"&&x.length>0);
+ const secs=a=>Array.isArray(a)&&a.every(s=>!!s&&(s.heading==null||typeof s.heading==="string")&&(s.group==null||typeof s.group==="string")&&Array.isArray(s.items)&&s.items.every(i=>!!i&&typeof i.text==="string"));
+ const okPolicy=r=>!!r&&(r.headline==null||typeof r.headline==="string")&&secs(r.policy)&&secs(r.intro)&&secs(r.record)&&(r.omitted==null||strs(r.omitted));
+ const okPerson=p=>!!p&&typeof p.name==="string"&&strs(p.education)&&strs(p.experience);
+ const okCand=c=>okPolicy(c)&&okPerson(c)&&count(c.number)&&count(c.page)&&c.page>0;
+ const okFile=f=>!!f&&typeof f.path==="string"&&/^113\/\S/.test(f.path);
+ const okHttps=(u,host)=>{try{const x=new URL(u);return x.protocol==="https:"&&(!host||x.hostname===host)&&!x.username&&!x.password&&!x.port}catch{return false}};
+ const okSource=s=>!!s&&!!s.archive&&okHttps(s.archive.url,"data.cec.gov.tw")&&count(s.archive.bytes)&&s.archive.bytes>0;
+ // 2024-02-01 → 2024年2月1日
+ const ymd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?(+m[1])+"年"+(+m[2])+"月"+(+m[3])+"日":null};
+ // One request per file. A missing file (404: not yet transcribed) resolves to null and stays cached; other
+ // failures are dropped from the cache, so opening the panel again retries.
+ const FILES=new Map();
+ function load(u){if(!FILES.has(u)){const p=fetch(u).then(r=>r.status===404?null:r.ok?r.json():Promise.reject(new Error(u)));FILES.set(u,p);p.catch(()=>FILES.delete(u))}return FILES.get(u)}
+ // Members of the 11th Legislative Yuan (立法院 open data), including those who joined later from the party lists.
+ // Without the file the panels leave out the term lines and keep everything else.
+ function members(){return load("data/legislators-term11.json").then(j=>j&&Array.isArray(j.members)?j.members.filter(m=>!!m&&text(m.name)&&text(m.party)&&ymd(m.onboard)&&typeof m.left==="boolean"&&(!m.left||ymd(m.leave_date))&&(m.page==null||okHttps(m.page,"www.ly.gov.tw"))):null).catch(()=>null)}
+ const memberOf=(ms,name,party)=>ms&&ms.find(m=>same(m.name,name)&&(!party||m.party===party))||null;
+ // Headings continue the level of the place the panel sits in; past h6 they become bold paragraphs.
+ const hx=(level,cls,t)=>el(level<=6?"h"+level:"p",cls,t);
+ function bsec(level,title){const s=el("section","bp-sec");s.append(hx(level,"bp-t",title));return s}
+ function blist(texts){const ul=el("ul","bp-list");for(const t of texts)ul.append(el("li",t===WITHHELD?"bp-wh":null,t));return ul}
+ const prose=items=>items.map(i=>i.text).reduce((a,t)=>a+(a&&!/[。！？；：」』）!?…]$/.test(a)?"　":"")+t,"");
+ // Sections in the bulletin's order: a heading repeated by the next section (another group under it) is shown once.
+ function sections(s,list,level){let last=null;
+  for(const x of list){if(x.heading&&x.heading!==last)s.append(hx(level,"bp-h",x.heading));last=x.heading;if(x.group)s.append(el("p","bp-g",x.group));if(x.items.length)s.append(blist(x.items.map(i=>i.text)))}}
+ function policyPart(r,level,who){const s=bsec(level,"政見");
+  if(r.headline)s.append(el("p","bp-head",r.headline));
+  for(const x of r.intro){if(x.heading)s.append(el("p","bp-g",x.heading));const t=prose(x.items);if(t)s.append(el("p",t===WITHHELD?"bp-wh":"bp-intro",t))}
+  sections(s,r.policy,level+1);
+  if(!r.headline&&!r.intro.length&&!r.policy.length)s.append(el("p","bp-empty",r.record.length?"公報政見欄僅列"+who+"自述之過往成果，見「政績與政見履行」。":"公報此欄空白"));
+  const notes=[];if(r.image_policy===true)notes.push("政見原為圖片，本站依原圖逐字轉錄");if(r.low_resolution===true)notes.push("公報原圖解析度低，個別字可能有誤，請以公報原文為準");
+  if(notes.length)s.append(el("p","bp-note",notes.join("；")+"。"));
+  return s}
+ // 學歷 or 經歷 of one or more people (the president's panel covers the ticket).
+ function listPart(level,title,people,key){const s=bsec(level,title);
+  for(const p of people){if(p.label)s.append(el("p","bp-g",p.label));s.append(p[key].length?blist(p[key]):el("p","bp-empty","公報此欄空白"))}
+  return s}
+ // A member's term: 「第11屆立法委員：2024年2月1日就職」, a later start 「遞補，…就職」, and the end if they left.
+ function term(m,sub){const p=el("p","bp-ly");p.append(el("span","nw",(sub?"遞補，":"第11屆立法委員：")+ymd(m.onboard)+"就職"));
+  if(m.left)p.append("；",el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")));p.append("。");return p}
+ function lyLink(m){if(!m.page)return null;const a=el("a","bp-out","立法院委員資訊 ↗");a.href=m.page;a.target="_blank";a.rel="noopener noreferrer";return a}
+ function recordPart(r,level,ms,who){const s=bsec(level,"政績與政見履行");
+  if(r.record.length){s.append(el("p","bp-lab","公報自述政績（"+who+"自述，本站未查證）"));sections(s,r.record,99)}
+  for(const m of ms){s.append(term(m,false));const a=lyLink(m);if(a){const p=el("p","bp-link");p.append(a);s.append(p)}}
+  s.append(el("p","bp-empty","本站尚未收錄經查核的政見履行紀錄"));return s}
+ function omittedNote(r){return r.omitted&&r.omitted.length?el("p","bp-note","本筆依本站隱私原則略去："+r.omitted.join("、")+"。"):null}
+ function sourcePart(src,file,pages,extra){const box=el("div","bp-src"),p=el("p"),a=el("a",null,"113選舉公報.zip");a.href=src.archive.url;
+  p.append("公報原件：中選會開放資料〈",a,"〉（約 "+Math.round(src.archive.bytes/1e6)+" MB）內 ",el("span","bp-path",file.path.replace(/^113\//,"")),"，第 "+pages.join("、")+" 頁。");
+  box.append(p);if(extra)box.append(extra);
+  box.append(el("p",null,"中選會原公報檔案網址已無法開啟（404），以上開放資料壓縮檔為官方來源。本站逐字轉錄，未查證內容；學歷、經歷為候選人自填。"));return box}
+ // A closed panel; its body says it is loading until the data arrive.
+ function shell(cls){const d=el("details","bp"+(cls?" "+cls:"")),s=el("summary","bp-s"),b=el("div","bp-body");d.append(s,b);return {d,s,b}}
+ const wait=b=>b.replaceChildren(el("p","bp-wait","讀取公報資料…"));
+ const what=(t,who)=>{const w=el("span","bp-what",t);return who?[sr(who+"："),w]:[w]};
+ function candSummary(s,c){const l=el("span","bp-sl");l.append(el("span","bp-no",c.number+"號"),sr(" "),cname(c.name,"bp-name"));if(c.elected)l.append(sr("，"),el("span","tag","當選"));s.append(l,sr("，"),...what("政見、學歷、經歷"))}
+ // One candidate's panel body: 政見, 學歷, 經歷, 政績與政見履行, then the source.
+ function candBody(b,rec,o){const people=o.people||[rec];
+  b.replaceChildren();if(o.lead)b.append(o.lead);
+  b.append(policyPart(rec,o.level,"候選人"),listPart(o.level,"學歷",people,"education"),listPart(o.level,"經歷",people,"experience"),recordPart(rec,o.level,o.terms||[],"候選人"));
+  const om=omittedNote(rec);if(om)b.append(om);b.append(sourcePart(o.src,o.file,[rec.page],o.extra))}
+ // Panels that share one file: the first one opened loads it for all of them; fill(panel, data) renders each.
+ function lazy(panels,get,fill){let state=0;
+  const go=()=>{if(state)return;state=1;for(const p of panels)wait(p.b);
+   get().then(data=>{state=2;for(const p of panels)fill(p,data)}).catch(e=>{console.warn(e);state=0;for(const p of panels)p.b.replaceChildren(el("p","bp-empty","公報資料讀取失敗，請收合後再展開重試。"))})};
+  for(const p of panels){wait(p.b);p.d.addEventListener("toggle",()=>{if(p.d.open)go()})}}
+ const missing=(b,t)=>b.replaceChildren(el("p","bp-empty",t||"本筆公報資料尚未收錄"));
+ // President: one panel under each ticket for both candidates; 學歷 and 經歷 come from the CEC's bulletin CSV.
+ function presidentBulletins(P,cards){
+  const panels=P.national.tickets.map((t,i)=>{const p=shell("bp-ticket");p.s.append(...what("政見、學歷、經歷",t.number+"號 "+t.president+"・"+t.vice));cards[i].append(p.d);return {...p,t}});
+  lazy(panels,()=>load("data/bulletins-2024/president.json"),(p,j)=>{
+   if(j===null)return missing(p.b,"公報資料尚未收錄");
+   const t=p.t,rec=j&&okSource(j.source)&&okFile(j.source.file)&&Array.isArray(j.tickets)&&j.tickets.find(x=>!!x&&x.number===t.number&&okPolicy(x)&&okPerson(x.president)&&okPerson(x.vice)&&same(x.president.name,t.president)&&same(x.vice.name,t.vice)&&count(x.page));
+   if(!rec)return missing(p.b);
+   let extra=null;const csv=j.source.csv;if(csv&&okHttps(csv.url,"data.cec.gov.tw")){extra=el("p");const a=el("a",null,"bulletin.csv");a.href=csv.url;extra.append("學歷、經歷：中選會開放資料〈",a,"〉（第16任總統副總統選舉選舉公報）。")}
+   const lead=typeof rec.registration==="string"&&rec.registration?el("p","bp-reg","登記方式："+rec.registration):null;
+   candBody(p.b,rec,{level:4,src:j.source,file:j.source.file,extra,lead,people:[{label:"總統候選人 "+rec.president.name,...rec.president},{label:"副總統候選人 "+rec.vice.name,...rec.vice}]})})}
+ // Regional: inside a district's expansion, one panel per candidate, once the county's file has loaded.
+ function regionalBulletins(box,r,level){const head=()=>el("p","bul-t","候選人公報資料");
+  box.replaceChildren(head(),el("p","bp-wait","讀取公報資料…"));
+  Promise.all([load("data/bulletins-2024/regional-"+r.county+".json"),members()]).then(([j,ms])=>{
+   if(j===null)return box.replaceChildren(head(),el("p","bp-empty","本縣市公報資料尚未收錄"));
+   const dist=j&&j.county===r.county&&okSource(j.source)&&Array.isArray(j.districts)&&j.districts.find(x=>!!x&&x.number===r.number);
+   if(!dist||!okFile(dist.file)||!Array.isArray(dist.candidates))return box.replaceChildren(head(),el("p","bp-empty","本選舉區公報資料尚未收錄"));
+   const ul=el("ul","bp-items");
+   for(const c of r.candidates){const li=el("li"),rec=dist.candidates.find(x=>okCand(x)&&x.number===c.number&&same(x.name,c.name));
+    if(!rec){li.append(el("p","bp-empty",c.number+"號 "+c.name+"：本筆公報資料尚未收錄"));ul.append(li);continue}
+    const p=shell();candSummary(p.s,c);const m=c.elected?memberOf(ms,c.name):null;
+    candBody(p.b,rec,{level,src:j.source,file:dist.file,terms:m?[m]:[]});li.append(p.d);ul.append(li)}
+   box.replaceChildren(head(),ul);fit()}).catch(e=>{console.warn(e);box.dataset.done="";box.replaceChildren(head(),el("p","bp-empty","公報資料讀取失敗，請收合後再展開重試。"))})}
+ // Indigenous: a list under each table, one panel per candidate (both races share one file).
+ function indigenousBulletins(L){const panels=[];
+  for(const [key,id] of [["lowland","low-bul"],["highland","high-bul"]]){const ul=$(id);ul.replaceChildren();
+   for(const c of L[key].candidates){const li=el("li"),p=shell();candSummary(p.s,c);li.append(p.d);ul.append(li);panels.push({...p,c,key})}}
+  lazy(panels,()=>Promise.all([load("data/bulletins-2024/indigenous.json"),members()]),(p,[j,ms])=>{
+   if(j===null)return missing(p.b,"公報資料尚未收錄");
+   const g=j&&okSource(j.source)&&j[p.key],rec=g&&okFile(g.file)&&Array.isArray(g.candidates)&&g.candidates.find(x=>okCand(x)&&x.number===p.c.number&&same(x.name,p.c.name));
+   if(!rec)return missing(p.b);
+   const m=p.c.elected?memberOf(ms,p.c.name):null;candBody(p.b,rec,{level:6,src:j.source,file:g.file,terms:m?[m]:[]})})}
+ // Party list: one panel per party with its 政見, then its registered list in rank order. 「當選」 follows the CEC
+ // database; members who joined later (遞補) and members who left follow the 立法院 records, matched by name within
+ // the same party.
+ function partyBulletins(pl){const ul=$("pl-bul");ul.replaceChildren();
+  const panels=pl.parties.map(x=>{const li=el("li"),p=shell("bp-party"),l=el("span","bp-sl"),size=pl.list_size&&count(pl.list_size[x.party])?pl.list_size[x.party]:null;
+   l.append(el("span","bp-no",x.number+"號"),sr(" "),pn(x.party));p.s.append(l,sr("："),...what("政見與登記名單"+(size!==null?"（"+num(size)+"\u00a0人）":"")));li.append(p.d);ul.append(li);return {...p,x}});
+  lazy(panels,()=>Promise.all([load("data/bulletins-2024/party-list.json"),members()]),(p,[j,ms])=>{
+   if(j===null)return missing(p.b,"公報資料尚未收錄");
+   const x=p.x,rec=j&&okSource(j.source)&&okFile(j.source.file)&&Array.isArray(j.parties)&&j.parties.find(r=>okPolicy(r)&&r.number===x.number&&r.party===x.party&&Array.isArray(r.pages)&&r.pages.length>0&&r.pages.every(n=>count(n)&&n>0)&&Array.isArray(r.nominees)&&r.nominees.every(n=>okPerson(n)&&count(n.rank)));
+   if(!rec)return missing(p.b);
+   p.b.replaceChildren(policyPart(rec,5,"政黨"));
+   if(rec.record.length){const s=bsec(5,"政績");s.append(el("p","bp-lab","公報自述政績（政黨自述，本站未查證）"));sections(s,rec.record,99);p.b.append(s)}
+   const noms=[...rec.nominees].sort((a,b)=>a.rank-b.rank),s=bsec(5,"登記名單（"+num(noms.length)+" 人）"),ol=el("ol","bp-noms");
+   for(const n of noms){const li=el("li","bp-nom"),h=el("p","bp-nh"),dl=el("dl","bp-dl"),won=pl.elected.find(e=>e.party===x.party&&e.rank===n.rank&&same(e.name,n.name)),m=memberOf(ms,n.name,x.party);
+    h.append(el("span","rk","第"+n.rank+"名"),cname(n.name,"pl-name"));if(won){h.append(el("span","tag","當選"));if(won.women_quota)h.append(el("span","tag","婦女保障名額"))}li.append(h);
+    for(const [k,label] of [["education","學歷"],["experience","經歷"]]){const dd=el("dd");dd.append(n[k].length?(n[k].length>1?blist(n[k]):el("span",n[k][0]===WITHHELD?"bp-wh":null,n[k][0])):el("span","bp-empty","公報此欄空白"));dl.append(el("dt",null,label),dd)}
+    li.append(dl);
+    if(m&&(won?m.left:m.elected_2024!==true)){const t=el("p","bp-ly");if(won)t.append(el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")),"。");else{t.append(el("span","nw","遞補，"+ymd(m.onboard)+"就職"));if(m.left)t.append("；",el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")));t.append("。")}li.append(t)}
+    if(m&&(won||m.elected_2024!==true)){const a=lyLink(m);if(a){const q=el("p","bp-link");q.append(a);li.append(q)}}
+    ol.append(li)}
+   s.append(ol);p.b.append(s);const om=omittedNote(rec);if(om)p.b.append(om);
+   p.b.append(sourcePart(j.source,j.source.file,rec.pages))})}
+
+ // ---- 影音與公投 (data/history-2024-media.json): the CEC's televised presentations, audio bulletins, referendum ----
+ const WD="日一二三四五六",ELECTION={president:"總統副總統",lowland:"平地原住民立委",highland:"山地原住民立委",party_list:"不分區政黨"};
+ const okYouTube=u=>{try{const x=new URL(u);return x.protocol==="https:"&&x.hostname==="www.youtube.com"&&x.pathname==="/watch"&&/^[\w-]{11}$/.test(x.searchParams.get("v")||"")}catch{return false}};
+ function okMedia(m){return !!m&&Array.isArray(m.presentations)&&m.presentations.length>0&&m.presentations.every(p=>!!p&&ELECTION[p.election]&&text(p.title)&&text(p.broadcaster)&&ymd(p.date)&&/^\d\d:\d\d$/.test(p.time)&&okYouTube(p.video))
+  &&!!m.presentation_sources&&okHttps(m.presentation_sources.schedule)&&okHttps(m.presentation_sources.press_release)&&!!m.audio_gazettes&&typeof m.audio_gazettes.notice==="string"
+  &&!!m.referendum&&typeof m.referendum.statement==="string"&&typeof m.referendum.basis==="string"&&okHttps(m.referendum.law,"law.moj.gov.tw")&&okHttps(m.referendum.cec_list,"db.cec.gov.tw")}
+ function out(href,label){const a=el("a",null,label);a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
+ function media(m){const tv=$("tv-body"),au=$("audio-body"),rf=$("ref-body");
+  if(!okMedia(m)){for(const b of [tv,au,rf])b.replaceChildren(el("p","note","影音與公投資料讀取失敗，請重新整理。"));return}
+  const S=m.presentation_sources,ol=el("ol","tv-list");
+  for(const p of m.presentations){const li=el("li","tv"),when=el("p","tv-when"),t=el("time"),[y,mo,d]=p.date.split("-").map(Number),go=el("p","tv-go"),a=out(p.video,"觀看錄影（中選會 YouTube）↗");
+   t.dateTime=p.date+"T"+p.time+"+08:00";t.textContent=ymd(p.date)+"（"+WD[new Date(Date.UTC(y,mo-1,d)).getUTCDay()]+"）"+p.time;
+   when.append(t,"・",el("span","nw",p.broadcaster));a.append(sr("："+p.title));go.append(a);
+   li.append(when,el("p","tv-title",p.title),el("p","tv-el",ELECTION[p.election]),go);ol.append(li)}
+  const src=el("p","note");src.append("日程依中選會公告：",out(S.schedule,"電視政見發表會日程 ↗"),"、",out(S.press_release,"新聞稿 ↗"));
+  if(okHttps(S.media_index,"2024.cec.gov.tw"))src.append("；",out(S.media_index,"113年選舉專區影音 ↗"));src.append("。");
+  const ch=typeof S.channel==="string"&&/^(.+?)（(https:\/\/www\.youtube\.com\/[^）\s]+)）$/.exec(S.channel);
+  if(ch&&okHttps(ch[2],"www.youtube.com"))src.append("影片來源：",out(ch[2],ch[1]+" ↗"),"。");
+  tv.replaceChildren(el("p",null,"中選會辦理之全國性電視政見發表會共 "+num(m.presentations.length)+" 場，依日期排列；連結開啟中選會官方 YouTube 頻道之錄影（本站不內嵌影片）。"),ol,src);
+  if(typeof S.notice==="string"&&S.notice)tv.append(el("p","note",S.notice));
+  const st=el("p","au-st");st.append(el("b",null,"有聲選舉公報："),typeof m.audio_gazettes.status==="string"&&m.audio_gazettes.status?m.audio_gazettes.status:"尚未取得","。");
+  au.replaceChildren(st,el("p","note",m.audio_gazettes.notice));
+  const R=m.referendum,links=el("p","ref-links");links.append(out(R.law,"公民投票法（108年6月21日修正公布之條文）↗"),el("br"),out(R.cec_list,"中選會公民投票資料庫：全國性公民投票清單 ↗"));
+  rf.replaceChildren(el("p","ref-st",R.statement),el("p",null,R.basis),links);if(typeof R.note==="string"&&R.note)rf.append(el("p","note",R.note));
+ }
+
  // Photo credits, in the order the photos appear on the page.
  function photoCredits(j){const box=$("ph-credits"),list=$("ph-list");list.replaceChildren();
   if(!PHOTOS.used.length){box.hidden=true;return}
@@ -421,18 +582,18 @@
  // the #fragment or county by itself.
  let moved=false;const mark=()=>{moved=true};for(const ev of ["wheel","touchstart","keydown"])addEventListener(ev,mark,{once:true,passive:true});
  const get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(new Error(u)));
- Promise.all([get("data/history-2024.json"),get("data/taiwan-counties-map.json").catch(()=>null),get("data/people-2024-photos.json").catch(()=>null)]).then(([d,geo,people])=>{
-  if(!valid(d)){$("pl-alloc").hidden=true;fail("資料檢核未通過，暫不顯示；請查閱中選會選舉資料庫。");return}
+ Promise.all([get("data/history-2024.json"),get("data/taiwan-counties-map.json").catch(()=>null),get("data/people-2024-photos.json").catch(()=>null),get("data/history-2024-media.json").catch(()=>null)]).then(([d,geo,people,av])=>{
+  if(!valid(d)){$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media"])$(id).hidden=true;fail("資料檢核未通過，暫不顯示；請查閱中選會選舉資料庫。");return}
   photos(people,d);
   PRES=d.president;hero(d);president(d.president);countyTable(d.president);countyMap(d.president,geo);
-  composition(d.legislators);partyVotes(d.legislators);regional(d.legislators);indigenous(d.legislators);partyList(d.legislators);allocation(d.legislators);sources(d);photoCredits(people);
+  composition(d.legislators);partyVotes(d.legislators);regional(d.legislators);indigenous(d.legislators);partyList(d.legislators);allocation(d.legislators);media(av);sources(d);photoCredits(people);
   const s=$("status");s.textContent="";s.hidden=true;$("main").classList.remove("loading");fit();
   // ?county=09 (from the results page) selects that county in the presidential table and map; with #president
   // the page scrolls to it. Otherwise the page grew after the first scroll to a #fragment: return to it.
   const code=new URLSearchParams(location.search).get("county"),known=PRES.counties.some(c=>c.code===code),deep=known&&location.hash==="#president";
   if(known)select(code,deep&&!moved?"deep":null);
   if(!deep&&!moved&&location.hash.length>1){let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t)t.scrollIntoView()}
- }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;fail("資料讀取失敗，請重新整理，或直接查閱中選會選舉資料庫。")});
+ }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media"])$(id).hidden=true;fail("資料讀取失敗，請重新整理，或直接查閱中選會選舉資料庫。")});
  let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(fit,150)});
  document.addEventListener("toggle",fit,true);
 })();
