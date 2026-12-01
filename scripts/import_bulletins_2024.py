@@ -32,7 +32,7 @@ ADDRESS_OK = {"R-02-08-1": "Podcast 節目名稱《仁愛路四段507號》，�
 INTRO = {}     # id -> [section indexes that are self-introduction or closing appeal, shown apart from 政見]
 RECORD = {}    # id -> [section indexes that are self-described past achievements (政績), shown apart from 政見]
 ILLEGIBLE = {} # id -> reason; allows □ in that record (the page notes that the print is unreadable there)
-LOWRES = set() # ids whose bulletin image is low resolution (the page adds a reminder to check the original)
+LOWRES = {"R-16-01-2", "R-16-01-4", "R-16-01-5", "R-16-01-6"}  # 宜蘭縣: 政見 images at about 72 ppi; the page adds a reminder
 # id -> [substring]: items or 學經歷 entries that name an identifiable person and allege illegal conduct. Following the
 # site's privacy rule (docs/ELECTION_PLAYBOOK.md 一、4) they are not published in full; the entry is replaced by WITHHELD and
 # the page points to the original bulletin. Criticism of policies, government bodies or companies is kept verbatim.
@@ -43,6 +43,10 @@ WITHHOLD = {
     "R-01-01-4": ["告發賴清德等人", "告發民進黨陳吉仲、林聰賢"],  # criminal complaints against named officials
     "R-01-01-3": ["林秉樞揍高嘉瑜"],                       # names people in an assault case and an affair
     "PL-10": ["蔡英文論文門"],                             # names a person in alleged 弊案
+    "R-16-01-3": ["行政院秘書長涉貪如林O世"],               # same 制度救世島 text with O masks
+    "R-04-04-1": ["剷除司法惡官，案例1"],                   # names private people, judges and others as criminal
+    "R-05-07-2": ["死刑陳耀祥"],                           # names an official as a robber and calls for his death
+    "R-16-01-2": ["陳俊宇楊桃集貨場"],                     # names a person as defrauding public funds
 }
 WITHHELD = "〔本項指涉可辨識之第三人違法，依本站原則不刊登全文，請見公報原文〕"
 # id -> [(printed text, replacement, reason)]: words the site leaves out of otherwise verbatim text; the page says so.
