@@ -1,12 +1,28 @@
 /* 113年（2024）總統副總統及立法委員選舉紀錄 (history-2024.html). Builds on reader.css: header, cards,
    tables, seat bars and footer come from there; this file adds the page's own pieces. */
+/* Display modes (scripts/theme.js sets html[data-theme]): reader.css gives the base colours (--ink, --card, --accent,
+   …); these are the page's own shades. The light values are the page's colours before dark mode; party colours stay
+   the same in both modes. --h-map-base and --h-map-top are the ends of the map's share scale and --h-tie the fill of
+   a tied county: history.js reads them (six-digit hex) and paints the map again when the mode changes. */
+:root{--h-track:#e6ebe9;--h-share:#e3e9e7;--h-tint:#f3f5f4;--h-box:#f8faf9;--h-agg:#f6f8f7;--h-note:#f6f7f5;--h-on:#f0f4f2;--h-sel:#e4ece9;
+ --h-hover:#e7eeec;--h-hover-line:#c5d0cc;--h-row-hover:#f1f5f4;--h-btn-hover:#dfe7e4;--h-sum-hover:#eef3f1;--h-rule:#aab8b8;--h-inset:#b9c4c1;
+ --h-chev:#5d6b72;--h-marker:#7b8a90;--h-none:#6b787e;--h-sub:#3d5a63;--h-warn:#8a3b12;--h-strong:#1b262b;
+ --h-map-base:#ffffff;--h-map-top:#000000;--h-tie:#d9dee0}
+:root[data-theme="dark"]{--h-track:#323d41;--h-share:#2c363a;--h-tint:#232c2f;--h-box:#1f282b;--h-agg:#20292c;--h-note:#20292c;--h-on:#24343a;--h-sel:#2b3f47;
+ --h-hover:#2a3539;--h-hover-line:#4a595f;--h-row-hover:#222b2e;--h-btn-hover:#2e3a3e;--h-sum-hover:#232d30;--h-rule:#5f6f75;--h-inset:#4d5b60;
+ --h-chev:#a9b6bb;--h-marker:#8d9a9f;--h-none:#97a4a9;--h-sub:#a9c5ce;--h-warn:#f2a77c;--h-strong:#eef3f4;
+ --h-map-base:#1b2225;--h-map-top:#ffffff;--h-tie:#56636a}
 [id]{scroll-margin-top:8px}
+/* Header: the database link and the 淺色／深色 switch together at the end; footer: 回首頁 and 自動／淺色／深色. */
+.hd-end{display:flex;align-items:center;gap:10px;min-width:0}
+.foot-end{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:2px 0}
+@media(max-width:360px){.hd-end{gap:6px}}
 .lede{font-size:14px;color:var(--muted);margin:0 0 12px}
 .toc{margin:0 0 4px}
 .toc ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
+.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
 #status{font-size:13px;color:var(--muted);margin:8px 0}
-#status.warn{color:#8a3b12;font-weight:650}
+#status.warn{color:var(--h-warn);font-weight:650}
 /* Section rhythm: h2 opens a card (as on the results page); h3 parts are separated by a rule. */
 .result-card{padding:16px}
 .result-card h2{font-size:20px;margin:0 0 6px}
@@ -24,18 +40,18 @@
 .result-card .back-2026 a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
 /* 「（時任立委）」 after a candidate's name: kept whole, so a narrow column breaks before it. */
 .inc{font-size:12.5px}
-.tag{display:inline-block;font-size:12px;font-weight:650;line-height:20px;padding:0 6px;border:1px solid #aab8b8;border-radius:4px;color:var(--ink);white-space:nowrap;vertical-align:1px}
-.tag-el{background:#20343e;border-color:#20343e;color:#fff;font-size:13px;line-height:22px;padding:0 8px}
+.tag{display:inline-block;font-size:12px;font-weight:650;line-height:20px;padding:0 6px;border:1px solid var(--h-rule);border-radius:4px;color:var(--ink);white-space:nowrap;vertical-align:1px}
+.tag-el{background:var(--tag-bg);border-color:var(--tag-bg);color:var(--tag-ink);font-size:13px;line-height:22px;padding:0 8px}
 /* Photos (Wikimedia Commons; credits in the sources section): one size for everyone in a group. */
-.ph{display:block;flex:none;width:56px;height:70px;object-fit:cover;object-position:50% 22%;border-radius:8px;background:#e6ebe9}
+.ph{display:block;flex:none;width:56px;height:70px;object-fit:cover;object-position:50% 22%;border-radius:8px;background:var(--h-track)}
 .ph-sm{width:48px;height:60px;border-radius:7px}
 @media(min-width:720px){.ph{width:72px;height:90px}.ph-sm{width:52px;height:65px}}
 
 /* Key results: two cards of the same build, side by side from 640px. The bars repeat the figures. */
 .hero{display:grid;gap:10px;margin:0 0 12px}
-.hero #status{margin:0;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.hero #status{margin:0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 @media(min-width:640px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.hero #status{grid-column:1/-1}}
-.hc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.hc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
 .hc-t{margin:0;font-size:13px;font-weight:750;color:var(--muted);letter-spacing:.03em}
 .hc-main{display:flex;align-items:center;gap:12px;min-width:0}
 .hc-ph{display:flex;gap:6px;flex:none}
@@ -47,10 +63,10 @@
 .hc-fig{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .hc-pct{font-size:30px;font-weight:800;line-height:1.1}
 .hc-votes{font-size:15px;font-weight:650}
-.hc-bar{position:relative;display:flex;height:10px;border-radius:5px;background:#e6ebe9;overflow:hidden}
+.hc-bar{position:relative;display:flex;height:10px;border-radius:5px;background:var(--h-track);overflow:hidden}
 .hc-bar>span{display:block;flex:none;height:100%}
-.hc-stack>span+span{box-shadow:inset 1px 0 0 #fff}
-.hc-bar>.hc-half{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#20343e;box-shadow:0 0 0 1px #fff}
+.hc-stack>span+span{box-shadow:inset 1px 0 0 var(--card)}
+.hc-bar>.hc-half{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--card)}
 .hc-foot{margin:auto 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .hc-seats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
 .hc-seats li{display:flex;flex-direction:column;min-width:0;padding:2px 0 4px;border-bottom:1px solid var(--line)}
@@ -74,7 +90,7 @@
 .tk-v{font-size:14px;white-space:nowrap}
 .tk-v b{font-size:18px}
 .tk-pct{font-size:26px;font-weight:800;line-height:1.1}
-.tk-bar{height:10px;border-radius:5px;background:#e6ebe9;overflow:hidden}
+.tk-bar{height:10px;border-radius:5px;background:var(--h-track);overflow:hidden}
 .tk-bar span{display:block;height:100%}
 @media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
  .tk-names.has-ph{grid-template-columns:repeat(2,minmax(0,max-content));column-gap:16px}
@@ -82,7 +98,7 @@
 
 /* Figures: 有效票, 無效票, 投票數, 選舉人數, 投票率 */
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}
-.stats div{background:#f3f5f4;border-radius:7px;padding:5px 9px;min-width:0}
+.stats div{background:var(--h-tint);border-radius:7px;padding:5px 9px;min-width:0}
 .stats dt{font-size:12px;color:var(--muted)}
 .stats dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stats.small{gap:4px}
@@ -95,15 +111,15 @@
 .pc-grid{display:grid;gap:12px}
 .pc-grid>.pc-map{order:-1}
 .pc-map{margin:0}
-.pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:#eef2f0;border-radius:10px}
+.pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:10px}
 .pm-views button{min-height:40px;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:13px;line-height:1.25;word-break:keep-all}
-.pm-views button[aria-pressed=true]{background:#20343e;color:#fff}
+.pm-views button[aria-pressed=true]{background:var(--tag-bg);color:var(--tag-ink)}
 .pm-views button:disabled{opacity:1;color:var(--muted)}
 .pc-map svg{display:block;width:100%;max-width:360px;max-height:60vh;margin:0 auto}
-.pm-county{fill-rule:evenodd;stroke:#fff;stroke-width:1.1;stroke-linejoin:round;transition:opacity .15s}
-.pm-sel .pm-county{stroke:#1b262b!important;stroke-width:2!important}
-.pm-inset{fill:none;stroke:#b9c4c1;stroke-width:.7}
-.pm-inset-label{font-size:8px;fill:#53636b}
+.pm-county{fill-rule:evenodd;stroke:var(--card);stroke-width:1.1;stroke-linejoin:round;transition:opacity .15s}
+.pm-sel .pm-county{stroke:var(--h-strong)!important;stroke-width:2!important}
+.pm-inset{fill:none;stroke:var(--h-inset);stroke-width:.7}
+.pm-inset-label{font-size:8px;fill:var(--muted)}
 .pm-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linejoin:round;pointer-events:stroke}
 .pm-legend{margin:10px 0 0;min-height:85px}
 .pc-map .pm-lg-t{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}
@@ -125,14 +141,14 @@
 .pc-p,.pc-v,.pc-m{display:block;white-space:nowrap}
 .pc-p{line-height:1.35}
 .pc-v{font-size:11.5px;line-height:1.3;color:var(--muted)}
-.pc-m{font-size:11px;line-height:1.3;font-weight:650;color:#3d5a63}
+.pc-m{font-size:11px;line-height:1.3;font-weight:650;color:var(--h-sub)}
 .pc-table td.top .pc-p{font-weight:800}
 /* The ticket shown on the map is marked in the table. */
-.pc-table .pc-on{background-color:#f0f4f2}
-.pc-table thead th.pc-on{color:var(--ink);box-shadow:inset 0 -3px 0 #20343e}
-.pc-table tr.pc-sel>*{background-color:#e4ece9}
-.pc-table tr.pc-sel>th{font-weight:750;box-shadow:inset 3px 0 0 #20343e}
-.pc-summary{border:1px solid var(--line);border-left:3px solid #20343e;border-radius:6px;padding:6px 10px 0;margin:0 0 -4px;background:#f8faf9;min-width:0}
+.pc-table .pc-on{background-color:var(--h-on)}
+.pc-table thead th.pc-on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.pc-table tr.pc-sel>*{background-color:var(--h-sel)}
+.pc-table tr.pc-sel>th{font-weight:750;box-shadow:inset 3px 0 0 var(--ink)}
+.pc-summary{border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:6px;padding:6px 10px 0;margin:0 0 -4px;background:var(--h-box);min-width:0}
 .result-card .pcs-line{margin:0;font-size:14px;color:var(--ink);line-height:1.6}
 .pc-summary .back-2026{margin:0}
 .pc-t{color:var(--muted)}
@@ -150,9 +166,9 @@
 .comp-vis{display:grid;gap:8px 24px;align-items:center}
 @media(min-width:740px){.comp-vis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .hemi{display:block;width:100%;max-width:400px;height:auto;margin:6px auto 2px;overflow:visible}
-.hemi-half{stroke:#20343e;stroke-width:1;stroke-dasharray:2.4 1.6}
-.hemi-half-t{font-size:8px;font-weight:700;fill:#20343e;text-anchor:middle}
-.hemi-n{font-size:21px;font-weight:800;fill:#20343e;text-anchor:middle}
+.hemi-half{stroke:var(--ink);stroke-width:1;stroke-dasharray:2.4 1.6}
+.hemi-half-t{font-size:8px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.hemi-n{font-size:21px;font-weight:800;fill:var(--ink);text-anchor:middle}
 .hemi-u{font-size:10px;font-weight:700}
 .pcards{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pcard{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
@@ -189,7 +205,7 @@
 .pv-table{font-size:14px}
 .pv-h{display:block}
 .pv-hs{display:none}
-.pv-table tr.pv-agg>*{background-color:#f6f8f7}
+.pv-table tr.pv-agg>*{background-color:var(--h-agg)}
 .pv-agg-n{font-weight:650;color:var(--muted)}
 .pv-table th:not(:first-child),.pv-table td{text-align:right;vertical-align:top}
 .pv-table tbody th{font-weight:650;font-size:14px;vertical-align:top;min-width:0}
@@ -198,7 +214,7 @@
 .pv-s{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 7px;font-size:12px;line-height:1.45;color:var(--muted)}
 .pv-n{font-weight:700;color:var(--ink)}
 .pv-table .pv-zero{font-weight:400;color:var(--muted)}
-.pv-none{color:#6b787e}
+.pv-none{color:var(--h-none)}
 .pv-table td.sum{font-weight:800;font-size:15px}
 .pv-table td.sum .pv-s{font-weight:400}
 .pv-table tfoot .pv-s{color:var(--ink)}
@@ -211,8 +227,8 @@
  .pv-table thead th{white-space:nowrap}.pv-h{text-align:center;padding-bottom:3px;margin-bottom:3px;border-bottom:1px solid var(--line);color:var(--ink)}
  .pv-hs{margin-left:0;font-size:11.5px;font-weight:400}}
 .result-card .pv-tools{margin:8px 0 4px}
-.pv-more{width:auto;min-height:44px;padding:6px 14px;font-size:14px;background:#fff}
-.pv-more::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-right:2px solid #5d6b72;border-bottom:2px solid #5d6b72;transform:translateY(-3px) rotate(45deg)}
+.pv-more{width:auto;min-height:44px;padding:6px 14px;font-size:14px;background:var(--card)}
+.pv-more::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-right:2px solid var(--h-chev);border-bottom:2px solid var(--h-chev);transform:translateY(-3px) rotate(45deg)}
 .pv-more[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
 
 /* Regional districts: one card per district, two columns from 740px */
@@ -223,8 +239,8 @@
 .reg-group h4{margin:18px 0 0}
 .dists{display:grid;gap:8px 12px;margin-top:8px}
 .bp-path{overflow-wrap:break-word}
-.dist{border:1px solid var(--line);border-radius:10px;padding:9px 12px 2px;min-width:0;background:#fff}
-.dist:focus{outline:3px solid #a05b16;outline-offset:2px}
+.dist{border:1px solid var(--line);border-radius:10px;padding:9px 12px 2px;min-width:0;background:var(--card)}
+.dist:focus{outline:3px solid var(--focus);outline-offset:2px}
 .result-card .dist-h{font-size:15px;margin:0;line-height:1.5}
 .dist-one{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
 .result-card .dw{margin:6px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 10px;color:var(--ink);font-size:14px;line-height:1.35}
@@ -236,7 +252,7 @@
 .dw-v{font-size:14px;font-weight:650}
 .dw-p{font-size:12.5px;color:var(--muted)}
 .dist>details{border:0;padding:0;margin:4px -12px 0;background:none}
-.dist>details>summary{font-size:13.5px;color:#274b59;min-height:40px;line-height:1.4;padding:0 12px}
+.dist>details>summary{font-size:13.5px;color:var(--accent);min-height:40px;line-height:1.4;padding:0 12px}
 .dist>details>.stats{margin-left:12px;margin-right:12px}
 .party-sub .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
 .cand-table{margin-top:2px}
@@ -274,7 +290,7 @@
 @media(min-width:740px){.dists,.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dists>.dist:has(>details[open]){grid-column:1/-1}}
 /* Share bars: a light track the width of the cell's content with the share drawn from the left, under the
    right-aligned figure (history.js leaves out shares below 1%, which would be under a pixel). */
-.result-table td.share{background:linear-gradient(#274b59,#274b59) left 0 bottom -8px/var(--w,0) 4px no-repeat content-box border-box,linear-gradient(#e3e9e7,#e3e9e7) left 0 bottom -8px/100% 4px no-repeat content-box border-box}
+.result-table td.share{background:linear-gradient(var(--accent),var(--accent)) left 0 bottom -8px/var(--w,0) 4px no-repeat content-box border-box,linear-gradient(var(--h-share),var(--h-share)) left 0 bottom -8px/100% 4px no-repeat content-box border-box}
 
 /* Sources */
 .src-list{margin:6px 0 0;padding-left:2.2em;font-size:12.5px}
@@ -284,17 +300,17 @@
 .result-card .ph-list a{line-height:1.6}
 #ph-notice{color:var(--ink)}
 
-.result-table-wrap:focus-visible{outline:3px solid #a05b16;outline-offset:2px}
+.result-table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .pm-views button:focus-visible{outline-offset:1px}
 @media(hover:hover){
- .toc a:hover{background:#e7eeec;border-color:#c5d0cc}
- .result-table tbody tr:hover>*{background-color:#f1f5f4}
+ .toc a:hover{background:var(--h-hover);border-color:var(--h-hover-line)}
+ .result-table tbody tr:hover>*{background-color:var(--h-row-hover)}
  .pc-map a:hover .pm-county{opacity:.78}
  .pc-map a{cursor:pointer}
- .pm-views button:not([aria-pressed=true]):not(:disabled):hover{background:#dfe7e4}
- .pv-more:hover{background:#e7eeec}
- .dist:hover{border-color:#c5d0cc}
- .tile-go:hover{outline:2px solid #1b262b;outline-offset:1px}
+ .pm-views button:not([aria-pressed=true]):not(:disabled):hover{background:var(--h-btn-hover)}
+ .pv-more:hover{background:var(--h-hover)}
+ .dist:hover{border-color:var(--h-hover-line)}
+ .tile-go:hover{outline:2px solid var(--h-strong);outline-offset:1px}
 }
 @media(prefers-reduced-motion:reduce){.pm-county{transition:none}}
 /* Phones, and the half-width district and indigenous columns: narrower share columns leave room for candidate
@@ -394,13 +410,13 @@
    candidates' own, so it wraps anywhere a word does not fit. */
 .bp-items{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .bp-items>li{min-width:0}
-.result-card .bp{margin:0;padding:0;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:8px;min-width:0}
-.bp-s{min-height:44px;padding:4px 12px;line-height:1.4;color:#274b59;gap:8px}
+.result-card .bp{margin:0;padding:0;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
+.bp-s{min-height:44px;padding:4px 12px;line-height:1.4;color:var(--accent);gap:8px}
 .bp-sl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;min-width:0;flex:1 1 auto;color:var(--ink)}
 .bp-no{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bp-name{font-weight:700;overflow-wrap:anywhere}
 .bp-sl .tag{font-weight:650}
-.bp-what{flex:none;font-size:13px;font-weight:650;color:#274b59;white-space:nowrap}
+.bp-what{flex:none;font-size:13px;font-weight:650;color:var(--accent);white-space:nowrap}
 .pres-bul{display:grid;gap:8px;margin:6px 0 18px}
 .bp-party .bp-what{max-width:50%;white-space:normal;text-align:right}
 .bp[open]>.bp-s{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
@@ -410,20 +426,20 @@
 .result-card .bp-sec:first-child>.bp-t,.result-card .bp-reg+.bp-sec>.bp-t{margin-top:8px}
 .result-card .bp-h{font-size:14px;font-weight:700;line-height:1.45;margin:10px 0 2px;padding:0;border:0;color:var(--ink)}
 .result-card .bp-body .bp-head{font-size:15px;font-weight:750;line-height:1.5;margin:4px 0 6px}
-.result-card .bp-body .bp-g{font-size:13px;font-weight:700;color:#3d5a63;margin:8px 0 0}
-.result-card .bp-body .bp-lab{font-size:13px;font-weight:700;color:#3d5a63;margin:6px 0 0}
+.result-card .bp-body .bp-g{font-size:13px;font-weight:700;color:var(--h-sub);margin:8px 0 0}
+.result-card .bp-body .bp-lab{font-size:13px;font-weight:700;color:var(--h-sub);margin:6px 0 0}
 .result-card .bp-body .bp-reg{font-size:13px;color:var(--muted);margin:8px 0 0}
 .bp-list{margin:2px 0 6px;padding-left:1.25em}
 /* Readable line length on wide screens (the party panels span the section). */
 .bp-sec>.bp-list,.bp-sec>p,.bp-src>p{max-width:46em}
 .bp-list li{margin:2px 0}
-.bp-list li::marker{color:#7b8a90}
+.bp-list li::marker{color:var(--h-marker)}
 /* Withheld items (privacy rule) and empty fields: muted notes, not bulletin text. */
-.bp-wh,.result-card .bp-body p.bp-wh{color:var(--muted);font-size:13px;background:#f3f5f4;border-radius:4px;padding:1px 6px}
+.bp-wh,.result-card .bp-body p.bp-wh{color:var(--muted);font-size:13px;background:var(--h-tint);border-radius:4px;padding:1px 6px}
 .bp-list li.bp-wh{list-style:none;margin-left:-1.25em}
 .result-card .bp-body .bp-empty,.bp-empty,.bp-wait{color:var(--muted);font-size:13px}
 .result-card .bp-body .bp-note{font-size:12.5px;color:var(--muted);line-height:1.55}
-.result-card .bp-body .bp-low{margin:8px 0 0;padding:4px 8px;background:#f6f7f5;border-left:3px solid #aab8b8;border-radius:4px;color:var(--ink)}
+.result-card .bp-body .bp-low{margin:8px 0 0;padding:4px 8px;background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px;color:var(--ink)}
 .result-card .bp-body .bp-ly{font-size:13.5px;margin:6px 0 0}
 .result-card .bp-body .bp-link{margin:0}
 .result-card .bp-body .bp-link a{display:inline-flex;align-items:center;min-height:36px;font-size:13.5px;font-weight:650}
@@ -459,7 +475,7 @@
 @media(min-width:1000px){.tv-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .result-card .au-st{margin:4px 0;color:var(--ink)}
 .result-card #tv-body .note,.result-card #audio-body .note{overflow-wrap:anywhere}
-.ref-box{margin:22px 0 4px;padding:10px 14px 8px;border:1px solid var(--line);border-left:3px solid #20343e;border-radius:6px;background:#f8faf9}
+.ref-box{margin:22px 0 4px;padding:10px 14px 8px;border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:6px;background:var(--h-box)}
 .result-card .ref-box h3{margin:0 0 4px;padding:0;border:0}
 .result-card .ref-box p{color:var(--ink);font-size:14px;line-height:1.65;margin:6px 0}
 .result-card .ref-box .ref-st{font-size:15.5px;font-weight:750}
@@ -468,8 +484,8 @@
 .result-card .lede-ref{margin-top:-6px}
 .result-card .lede-ref a,.lede-ref a{margin-left:4px}
 @media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
-@media(hover:hover){.bp>summary:hover{background:#eef3f1}}
-.db-remark{margin:8px 0 0;padding:8px 10px;font-size:13px;color:var(--muted);background:#f6f7f5;border-left:3px solid #aab8b8;border-radius:4px}
+@media(hover:hover){.bp>summary:hover{background:var(--h-sum-hover)}}
+.db-remark{margin:8px 0 0;padding:8px 10px;font-size:13px;color:var(--muted);background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px}
 /* 第11屆立法委員現況: the page's tables and notes; the section keeps a reserved height until its data load. */
 .result-card .t11-lead{font-size:15px;line-height:1.65;color:var(--ink);margin:6px 0 8px}
 .t11-seats{max-width:420px}
@@ -484,10 +500,10 @@
 .result-card .t11-by{margin:10px 0 4px;font-size:15px}
 .t11-by-list{margin:4px 0 8px;padding-left:1.25em}
 .result-card .t11-law{margin:6px 0 4px;font-size:14px}
-.result-card .t11-law>summary{min-height:40px;color:#274b59;font-weight:650}
+.result-card .t11-law>summary{min-height:40px;color:var(--accent);font-weight:650}
 .result-card .t11-law>p{margin:2px 0 8px;line-height:1.7;max-width:46em}
 .result-card .t11-src{margin-top:16px;padding-top:6px;border-top:1px solid var(--line)}
-.result-card .t11-src details>summary{min-height:40px;font-size:13.5px;color:#274b59;font-weight:650}
+.result-card .t11-src details>summary{min-height:40px;font-size:13.5px;color:var(--accent);font-weight:650}
 .t11-st{color:var(--muted);font-size:13px}
 /* Until its data load, the section keeps about its rendered height (measured at 320–1920px). */
 #term11.t11-wait{min-height:2380px}

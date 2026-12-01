@@ -1,0 +1,67 @@
+// Display mode (淺色／深色) on the reader pages: results.html, districts.html, gazettes.html.
+// Needs a local server on 127.0.0.1:8765; external requests are blocked intentionally.
+// Set AXE_PATH to axe.min.js to also run axe in dark mode; without it the axe part is skipped.
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const BASE = "http://127.0.0.1:8765/";
+const local = route => route.request().url().startsWith(BASE) ? route.continue() : route.abort();
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true,args:["--no-sandbox"]});
+ const errors=[];
+ const open=async(ctx,path)=>{const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));p.on("console",m=>{if(m.type()==="error"&&!m.text().includes("Failed to load resource"))errors.push(path+": "+m.text())});await p.route("**/*",local);await p.goto(BASE+path,{waitUntil:"networkidle"});return p};
+ const theme=p=>p.evaluate(()=>({mode:document.documentElement.dataset.theme,setting:document.documentElement.dataset.themeSetting}));
+ const bg=(p,sel)=>p.locator(sel).first().evaluate(e=>getComputedStyle(e).backgroundColor);
+ try{
+  // Light device, phone width: the header switch changes the mode and the choice survives a reload.
+  {const ctx=await browser.newContext({viewport:{width:320,height:700},colorScheme:"light",isMobile:true,hasTouch:true});
+   for(const path of ["results.html","districts.html","gazettes.html"]){
+    const p=await open(ctx,path);
+    assert.deepEqual(await theme(p),{mode:"light",setting:"auto"},path+" follows a light device");
+    const t=p.locator("header [data-theme-toggle]");assert.equal(await t.count(),1,path+" has one header switch");
+    assert.equal(await p.locator("footer [data-theme-choice] button").count(),3,path+" footer offers 自動／淺色／深色");
+    assert.ok(await p.evaluate(()=>{const h=document.querySelector("header"),k=[...h.children].map(e=>e.getBoundingClientRect());return document.documentElement.scrollWidth<=innerWidth&&k.every(r=>r.right<=innerWidth&&r.left>=0)&&k.every((r,i)=>!i||r.left>=k[i-1].right-0.5)}),path+" header fits 320px without overlap");
+    assert.equal(await bg(p,"header"),"rgb(255, 255, 255)",path+" light header stays white");
+    await t.click();
+    assert.deepEqual(await theme(p),{mode:"dark",setting:"dark"},path+" switch turns dark");
+    assert.equal(await p.evaluate(()=>localStorage.getItem("civiclens-theme")),"dark");
+    assert.equal(await bg(p,"body"),"rgb(18, 23, 25)",path+" dark page background");
+    await p.reload({waitUntil:"networkidle"});
+    assert.deepEqual(await theme(p),{mode:"dark",setting:"dark"},path+" dark mode persists across a reload");
+    assert.ok((await p.locator("header [data-theme-toggle]").getAttribute("aria-label")).startsWith("改為淺色顯示"),"switch names the mode it switches to");
+    const g=p.locator("footer [data-theme-choice]");assert.equal(await g.getAttribute("role"),"group");
+    assert.deepEqual(await g.locator("button").evaluateAll(bs=>bs.map(b=>b.textContent+":"+b.getAttribute("aria-pressed"))),["自動:false","淺色:false","深色:true"],path+" footer group marks the stored choice");
+    await g.locator("button",{hasText:"淺色"}).click();
+    assert.deepEqual(await theme(p),{mode:"light",setting:"light"});
+    assert.deepEqual(await g.locator("button").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-pressed"))),["false","true","false"]);
+    await g.locator("button",{hasText:"自動"}).click();
+    assert.deepEqual(await theme(p),{mode:"light",setting:"auto"},path+" 自動 returns to the device setting");
+    assert.equal(await p.evaluate(()=>localStorage.getItem("civiclens-theme")),null,"自動 clears the stored choice");
+    await p.close()}
+   await ctx.close()}
+  // Dark device: 自動 resolves to dark before any script on the page runs, and colours come from the tokens.
+  {const ctx=await browser.newContext({viewport:{width:390,height:844},colorScheme:"dark",isMobile:true,hasTouch:true});
+   const p=await open(ctx,"results.html?county=03&office=council&district=1");
+   assert.deepEqual(await theme(p),{mode:"dark",setting:"auto"},"colorScheme dark resolves to dark");
+   assert.equal(await p.locator('meta[name="theme-color"]').getAttribute("content"),"#121719");
+   await p.locator("#council-map svg").waitFor();await p.locator("#result-rows tr.elected").first().waitFor();
+   const card=await bg(p,".result-card");assert.equal(card,"rgb(27, 34, 37)","dark cards");
+   assert.equal(await p.locator("#council-map .cm-towns").evaluate(e=>getComputedStyle(e).stroke),card,"town lines take the card colour in dark mode");
+   assert.notEqual(await p.locator("#council-map .cm-sel-outline").evaluate(e=>getComputedStyle(e).stroke),"rgb(27, 38, 43)","selected outline is not the light-mode dark line");
+   assert.equal(await p.locator("#result-rows tr.elected .res").first().evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(214, 226, 229)","當選 tag uses the dark tag colours");
+   {const tie=p.locator("#council-map path.cm-tie");if(await tie.count()){assert.ok(await tie.evaluateAll(ps=>ps.every(x=>x.style.fill==="var(--cm-tie)")),"tied districts take the theme's grey");assert.equal(await tie.first().evaluate(e=>getComputedStyle(e).fill),"rgb(170, 180, 184)")}}
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"no sideways scroll in dark mode");
+   await p.close();await ctx.close()}
+  // axe in dark mode (optional: AXE_PATH).
+  if(process.env.AXE_PATH){const axe=fs.readFileSync(process.env.AXE_PATH,"utf8");
+   for(const [w,h] of [[390,844],[1280,900]]){const ctx=await browser.newContext({viewport:{width:w,height:h},colorScheme:"dark",isMobile:w<700,hasTouch:w<700});
+    for(const path of ["results.html?county=03&office=chief","results.html?county=01&office=council&district=1","gazettes.html"]){
+     const p=await open(ctx,path);if(path.startsWith("results"))await p.locator("#result-rows tr").first().waitFor();
+     await p.addScriptTag({content:axe});const r=await p.evaluate(async()=>(await window.axe.run(document,{resultTypes:["violations"]})).violations.map(v=>v.id+" "+v.nodes.map(n=>n.target.join(" ")).slice(0,3).join(", ")));
+     assert.deepEqual(r,[],"axe (dark, "+w+"px) "+path);await p.close()}
+    await ctx.close()}
+  }else console.log("AXE_PATH not set: axe checks skipped");
+  assert.deepEqual(errors,[],"no page or console errors");
+  console.log("reader theme smoke ok");
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -6,7 +6,12 @@
 (()=>{
  const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat("zh-TW"),NS="http://www.w3.org/2000/svg";
  // Party colours: the same as the home page and the results page.
- const PC={"中國國民黨":"#2f5ea8","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},col=p=>PC[p]||"#9c7f55",TIE="#d9dee0";
+ const PC={"中國國民黨":"#2f5ea8","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},col=p=>PC[p]||"#9c7f55";
+ // Map shades that follow the display mode (淺色／深色): history.css defines them per mode as six-digit hex; the
+ // light values stand in if a value cannot be read.
+ const LIGHT={"--h-map-base":"#ffffff","--h-map-top":"#000000","--h-tie":"#d9dee0"};
+ function tone(k){const v=getComputedStyle(document.documentElement).getPropertyValue(k).trim().toLowerCase();return /^#[0-9a-f]{6}$/.test(v)?v:LIGHT[k]}
+ const tie=()=>tone("--h-tie");
  // 「無」 is the database's 「無黨籍及未經政黨推薦」; the site writes 「無推薦政黨」 as on the home and results pages.
  const pname=p=>p==="無"?"無推薦政黨":p;
  const num=x=>fmt.format(x),pct=x=>x.toFixed(2)+"%";
@@ -150,10 +155,12 @@
    scrollTo({top:Math.max(0,bottom-top<=innerHeight?top:r.top+scrollY-(innerHeight-r.height)/2),behavior:motion()})}
  }
  // Map views: 「得票最多」 colours each county by the leading ticket's party; 「N號得票率」 shades it by that ticket's
- // share, in the party's colour, with the same breaks for every ticket (each class includes its lower bound).
+ // share, in the party's colour, with the same breaks for every ticket (each class includes its lower bound). The
+ // classes run from the page's card colour (--h-map-base) through the party colour and past it (--h-map-top):
+ // from white to black on the light page, and from the dark card colour to white on the dark page.
  const BREAKS=[20,30,40,50],CLASS_LABEL=["未滿 20%","20%–30%","30%–40%","40%–50%","50% 以上"];
  function mix(hex,t,base){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=p(hex),b=p(base);return "#"+a.map((v,i)=>Math.round(b[i]+(v-b[i])*t).toString(16).padStart(2,"0")).join("")}
- const scale=c=>[mix(c,.2,"#ffffff"),mix(c,.42,"#ffffff"),mix(c,.66,"#ffffff"),c,mix(c,.64,"#000000")];
+ const scale=c=>{const b=tone("--h-map-base"),t=tone("--h-map-top");return [mix(c,.2,b),mix(c,.42,b),mix(c,.66,b),c,mix(c,.64,t)]};
  const level=x=>BREAKS.filter(b=>x>=b).length;
  let MAP=null;
  function countyMap(P,geo){
@@ -185,7 +192,7 @@
   const steps=nt&&scale(col(nt.party)),i=nt&&P.national.tickets.indexOf(nt);
   for(const {c,p,tt,isle} of areas){let fill,label;
    if(nt){const t=c.tickets[i];fill=steps[level(t.percent)];label=c.name+"："+ticketName(nt)+" 得票率 "+pct(t.percent)}
-   else{const t=leader(c),lt=t&&P.national.tickets.find(x=>x.number===t.number);fill=lt?col(lt.party):TIE;label=c.name+"："+(lt?"得票最多為 "+ticketName(lt)+"（"+pname(lt.party)+"）"+pct(t.percent):"得票相同")}
+   else{const t=leader(c),lt=t&&P.national.tickets.find(x=>x.number===t.number);fill=lt?col(lt.party):tie();label=c.name+"："+(lt?"得票最多為 "+ticketName(lt)+"（"+pname(lt.party)+"）"+pct(t.percent):"得票相同")}
    p.style.fill=fill;if(isle){p.style.stroke=fill;p.style.strokeWidth="1.6"}tt.textContent=label}
   $("pc-map").dataset.view=nt?view:"lead";
   // The county table, the text version of the map, marks the column of the ticket shown.
@@ -195,7 +202,7 @@
    lg.replaceChildren(head,list,el("p","pm-lg-n","各級含下限、不含上限。"))}
   else{const list=el("ul","pm-key");
    for(const t of P.national.tickets){const li=el("li");li.append(sw(t.party),el("span",null,ticketName(t)+"（"+pname(t.party)+"）"));list.append(li)}
-   if(P.counties.some(c=>!leader(c))){const li=el("li"),s=el("span","sw");s.style.background=TIE;li.append(s,el("span",null,"得票相同"));list.append(li)}
+   if(P.counties.some(c=>!leader(c))){const li=el("li"),s=el("span","sw");s.style.background=tie();li.append(s,el("span",null,"得票相同"));list.append(li)}
    const head=el("p","pm-lg-t","各縣市得票最多之一組");lg.replaceChildren(head,list)}
  }
 
@@ -719,5 +726,7 @@
   if(!deep&&!moved&&location.hash.length>1){let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t)t.scrollIntoView()}
  }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media","term11"])$(id).hidden=true;fail("資料讀取失敗，請重新整理，或直接查閱中選會選舉資料庫。")});
  let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(fit,150)});
+ // A change of display mode (scripts/theme.js) paints the map and its legend again, in the same view.
+ addEventListener("civiclens-theme",()=>{if(MAP)paint($("pc-map").dataset.view||"lead")});
  document.addEventListener("toggle",fit,true);
 })();

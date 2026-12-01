@@ -159,7 +159,7 @@ if(typeof document!=="undefined")(()=>{
   const svg=sv("svg",{viewBox:m.viewBox,role:"group","aria-label":c.name+"議員選區地圖"});if(m.base)svg.append(sv("path",{d:m.base,class:"cm-base"}));
   let anyFinal=false;const used=new Map();
   for(const [n,x] of Object.entries(m.districts)){const num=Number(n),win=districtWinners(c,num),a=sv("a",{href:"?county="+c.code+"&office=council&district="+n,class:"cm-d"+(num===sel?" cm-sel":"")});
-   const p=sv("path",{d:x.d}),top=plurality(win);if(win)anyFinal=true;if(top==="__tie"){p.style.fill="#d9dee0";p.classList.add("cm-tie");used.set("__tie",1)}else if(top!==null){p.style.fill=partyCol(top);used.set(top,1)}
+   const p=sv("path",{d:x.d}),top=plurality(win);if(win)anyFinal=true;if(top==="__tie"){p.style.fill="var(--cm-tie)";p.classList.add("cm-tie");used.set("__tie",1)}else if(top!==null){p.style.fill=partyCol(top);used.set(top,1)}
    if(num===sel)a.setAttribute("aria-current","true");
    const scope=data.districts.counties.find(y=>y.code===c.code)?.districts.find(d=>d.number===num);const t=sv("title");t.textContent="第"+n+"選舉區"+(scope?"｜"+scope.scope+"｜應選 "+scope.seats+" 席":"")+(top===null?"":"｜"+(top==="__tie"?"當選人最多之政黨同數":"當選最多："+partyName(top)));a.append(t,p);a.addEventListener("click",e=>{e.preventDefault();pick(num,e)});svg.append(a)}
   svg.append(sv("path",{d:m.towns,class:"cm-towns"}),sv("path",{d:m.borders,class:"cm-borders"}));

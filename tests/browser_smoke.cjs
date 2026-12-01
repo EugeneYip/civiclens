@@ -321,7 +321,27 @@ const assert = require("node:assert/strict");
    {const [a,b]=await cards.evaluateAll(cs=>cs.map(c=>c.getBoundingClientRect().toJSON()));assert.ok(Math.abs(a.top-b.top)<1&&Math.abs(a.height-b.height)<1&&b.left>a.right,"cards side by side and equal on a desktop")}
    await hx.close();
    const nj=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false}),np=await nj.newPage();await np.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
-   await np.goto("http://127.0.0.1:8765/",{waitUntil:"load"});assert.ok((await np.locator("#overview").innerText()).includes("縣市議員"),"summaries are in the page source");assert.ok((await np.locator("#y2024").innerText()).includes("5,586,019 票"));await nj.close()}
+   await np.goto("http://127.0.0.1:8765/",{waitUntil:"load"});assert.ok((await np.locator("#overview").innerText()).includes("縣市議員"),"summaries are in the page source");assert.ok((await np.locator("#y2024").innerText()).includes("5,586,019 票"));assert.ok(await np.locator("[data-theme-toggle]").isHidden()&&await np.locator("[data-theme-choice]").isHidden(),"display-mode controls need JavaScript, so they stay hidden without it");await nj.close()}
+  {// Display mode: the header switch and the footer 自動／淺色／深色 group; the device preference applies when nothing is stored
+   const tx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),tp=await tx.newPage();tp.on("pageerror",e=>errors.push(String(e)));await tp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await tp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});const html=tp.locator("html"),tg=tp.locator("header [data-theme-toggle]"),grp=tp.locator("footer [data-theme-choice]");
+   assert.equal(await html.getAttribute("data-theme"),"light");assert.equal(await html.getAttribute("data-theme-setting"),"auto");assert.ok((await tg.getAttribute("aria-label")).startsWith("改為深色顯示"));
+   assert.ok(await tg.evaluate(b=>{const r=b.getBoundingClientRect(),n=document.querySelector("header nav").getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=innerWidth+.5&&r.bottom<=n.top+.5}),"header switch fits beside the brand at 320px");
+   await tg.click();assert.equal(await html.getAttribute("data-theme"),"dark","header switch turns dark mode on");assert.ok((await tg.getAttribute("aria-label")).startsWith("改為淺色顯示"));
+   assert.notEqual(await tp.evaluate(()=>getComputedStyle(document.body).backgroundColor),"rgb(246, 247, 245)","page colours follow the mode");
+   assert.ok(await tp.evaluate(()=>getComputedStyle(document.querySelector(".brand svg rect")).fill!==getComputedStyle(document.querySelector("header")).backgroundColor),"brand mark stays visible in dark mode");
+   await tp.reload({waitUntil:"networkidle"});assert.equal(await html.getAttribute("data-theme"),"dark","choice kept after a reload");assert.equal(await html.getAttribute("data-theme-setting"),"dark");
+   const pressed=()=>grp.locator("button").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-pressed")));
+   assert.equal(await grp.getAttribute("role"),"group");assert.deepEqual((await grp.locator("button").allTextContents()).map(t=>t.trim()),["自動","淺色","深色"]);assert.deepEqual(await pressed(),["false","false","true"]);
+   await grp.locator("button",{hasText:"淺色"}).click();assert.equal(await html.getAttribute("data-theme"),"light");assert.deepEqual(await pressed(),["false","true","false"]);
+   await grp.locator("button",{hasText:"自動"}).click();assert.equal(await html.getAttribute("data-theme-setting"),"auto");assert.deepEqual(await pressed(),["true","false","false"]);assert.equal(await tp.evaluate(()=>localStorage.getItem("civiclens-theme")),null,"自動 clears the stored choice");
+   assert.ok(await tp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"no sideways scroll with the display controls at 320px");await tx.close();
+   const dx=await browser.newContext({viewport:{width:390,height:844},colorScheme:"dark"}),dp=await dx.newPage();dp.on("pageerror",e=>errors.push(String(e)));await dp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await dp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});assert.equal(await dp.locator("html").getAttribute("data-theme"),"dark","a dark device with no stored choice opens in dark mode");assert.equal(await dp.locator("footer [data-theme-choice] button[aria-pressed=true]").textContent(),"自動");
+   // axe-core is not installed in CI; set AXE_JS to an axe.min.js path (or install axe-core) to run the dark-mode check
+   const axeJs=process.env.AXE_JS||(()=>{try{return require.resolve("axe-core/axe.min.js")}catch{return ""}})();
+   if(axeJs){await dp.locator("#directory").scrollIntoViewIfNeeded();await dp.locator(".person-row").first().waitFor();await dp.addScriptTag({path:axeJs});const v=await dp.evaluate(async()=>(await axe.run(document,{runOnly:["wcag2a","wcag2aa"]})).violations.map(x=>x.id+":"+x.nodes.length));assert.deepEqual(v,[],"axe in dark mode: "+v.join(", "))}else console.log("dark-mode axe check skipped (axe-core not found)");
+   await dx.close()}
   {const fp=await ctx.newPage();fp.on("pageerror",e=>errors.push(String(e)));await fp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await fp.goto("http://127.0.0.1:8765/?county=01&office=council&district=1",{waitUntil:"networkidle"});await fp.locator(".person-row").first().waitFor();
    await fp.locator(".person-toggle").nth(5).focus();await fp.keyboard.press("Enter");

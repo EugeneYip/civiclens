@@ -396,6 +396,58 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    await noOverflow(page,"1280 panel open");
    assert.deepEqual(errors,[]);await ctx.close()}
 
+  // ---- Display mode (scripts/theme.js): the header switch, the footer choice and the map's shades ----
+  const tint=(hex,t,base)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=p(hex),b=p(base);return "rgb("+a.map((v,i)=>Math.round(b[i]+(v-b[i])*t)).join(", ")+")"};
+  const mode=page=>page.evaluate(()=>[document.documentElement.dataset.theme,document.documentElement.dataset.themeSetting]);
+  const shade=(page,code)=>page.locator(`#pc-map a[data-code="${code}"] .pm-county`).evaluate(p=>getComputedStyle(p).fill);
+  const steps=page=>page.locator("#pm-legend .pm-step").evaluateAll(a=>a.map(s=>getComputedStyle(s).backgroundColor));
+  const DPP="#2e9a5a",DARK_CARD="#1b2225";
+  {const {ctx,page,errors,external}=await open(390,844,true);
+   await page.locator("#pc-map svg a").nth(21).waitFor();
+   assert.deepEqual(await mode(page),["light","auto"],"light by default on a device in light mode");
+   const tog=page.locator("header button[data-theme-toggle]");
+   assert.equal(await tog.getAttribute("aria-label"),"改為深色顯示（目前淺色，依裝置設定）");
+   assert.deepEqual(await page.locator("footer [data-theme-choice] button").allInnerTexts(),["自動","淺色","深色"]);
+   await page.locator('#pm-views button[data-view="2"]').click();
+   assert.equal(await shade(page,"01"),tint(DPP,.66,"#ffffff"),"light: shades towards white");
+   await tog.click();
+   assert.deepEqual(await mode(page),["dark","dark"],"the header switch turns the page dark");
+   // The map paints again in the same view: the classes start from the dark card colour and the top one is lighter.
+   assert.equal(await page.locator('#pm-views button[aria-pressed="true"]').innerText(),"2號得票率","the view is kept");
+   assert.equal(await shade(page,"01"),tint(DPP,.66,DARK_CARD),"dark: 臺北市 30–40% from the dark base");
+   assert.equal(await shade(page,"21"),tint(DPP,.2,DARK_CARD),"dark: 金門縣 under 20%");
+   assert.equal(await shade(page,"04"),tint(DPP,.64,"#ffffff"),"dark: 臺南市 50% and over, lighter than the party colour");
+   assert.deepEqual(await steps(page),[tint(DPP,.2,DARK_CARD),tint(DPP,.42,DARK_CARD),tint(DPP,.66,DARK_CARD),tint(DPP,1,DARK_CARD),tint(DPP,.64,"#ffffff")],"the legend follows the map");
+   assert.equal(await page.locator(".toc a").first().evaluate(a=>getComputedStyle(a).backgroundColor),"rgb(27, 34, 37)","cards take the dark card colour");
+   assert.equal(await page.locator('#pc-map .pm-county').first().evaluate(p=>getComputedStyle(p).stroke),"rgb(27, 34, 37)","county borders take the card colour");
+   await page.locator('#pm-views button[data-view="lead"]').click();
+   assert.equal(await shade(page,"01"),"rgb(46, 154, 90)","party colours stay the same in dark mode");
+   await page.reload({waitUntil:"networkidle"});await page.locator("#pc-map svg a").nth(21).waitFor();
+   assert.deepEqual(await mode(page),["dark","dark"],"the choice persists across a reload");
+   assert.equal(await page.locator('footer [data-theme-choice] button[aria-pressed="true"]').innerText(),"深色");
+   await page.locator('#pm-views button[data-view="2"]').click();assert.equal(await shade(page,"01"),tint(DPP,.66,DARK_CARD),"dark base after the reload");
+   await page.locator('footer [data-theme-choice] button[data-value="light"]').click();
+   assert.deepEqual(await mode(page),["light","light"]);assert.equal(await shade(page,"01"),tint(DPP,.66,"#ffffff"),"back to the light shades");
+   await page.locator('footer [data-theme-choice] button[data-value="auto"]').click();
+   assert.deepEqual(await mode(page),["light","auto"]);assert.equal(await page.evaluate(()=>localStorage.getItem("civiclens-theme")),null,"自動 keeps nothing");
+   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);await ctx.close()}
+  // A device in dark mode: dark from the first paint; the header fits at 320px and nothing overflows with every panel open.
+  {const {ctx,page,errors,external}=await open(320,640,true,PAGE,null,{colorScheme:"dark"});
+   await page.locator("#pc-map svg a").nth(21).waitFor();
+   assert.deepEqual(await mode(page),["dark","auto"],"colorScheme dark resolves to dark");
+   assert.equal(await page.locator("header button[data-theme-toggle]").getAttribute("aria-label"),"改為淺色顯示（目前深色，依裝置設定）");
+   const hb=await page.locator("header").evaluate(h=>[...h.querySelectorAll("a,strong,button")].map(e=>e.getBoundingClientRect().toJSON()));
+   assert.ok(hb.every(r=>r.left>=0&&r.right<=320&&r.height<=44.5),"320: back link, title, database link and switch fit on one line");
+   assert.ok(hb.every((r,i)=>hb.slice(i+1).every(o=>r.right<=o.left+.5||o.right<=r.left+.5)),"320: header items do not overlap");
+   await page.locator('#pm-views button[data-view="2"]').click();assert.equal(await shade(page,"01"),tint(DPP,.66,DARK_CARD),"dark base on the first paint");
+   await noOverflow(page,"320 dark");
+   await page.locator("#term11").scrollIntoViewIfNeeded();await page.locator("#t11-chg tbody tr").first().waitFor();
+   const openAll=()=>page.evaluate(()=>{for(const d of document.querySelectorAll("details"))d.open=true});
+   await openAll();await page.locator("#d-01-1 .bul details.bp").first().waitFor({state:"attached"});await page.locator("#pl-bul .bp-nom").first().waitFor({state:"attached"});
+   await page.locator("#low-bul .bp-sec").first().waitFor({state:"attached"});await openAll();await page.locator("#d-01-1 .bul .bp-sec").first().waitFor({state:"attached"});
+   await noOverflow(page,"320 dark, panels open");
+   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);await ctx.close()}
+
   // ---- Deep links from the results page: ?county=09#president (縣市長) and ?county=09#regional (議員) ----
   for(const [w,h,mobile] of [[390,844,true],[768,1024,true],[1280,900,false]]){
    const {ctx,page,errors}=await open(w,h,mobile,PAGE+"?county=09#president",null,{reducedMotion:"reduce"});
