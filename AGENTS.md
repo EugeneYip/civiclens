@@ -95,6 +95,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main �
 | 歷屆紀錄 | `history-2024.html` + `scripts/history.js` + `assets/history.css`；資料 `data/history-2024.json`（`scripts/import_national_2024.py` 自 db.cec.gov.tw 匯入，`tests/test_history_2024.py` 核對） |
 | 2024 公報與影音 | `data/bulletins-2024/`（`scripts/import_bulletins_2024.py` 合併逐字轉錄，規則表含不刊登、略去與解析度註記；檢核工具 `scripts/transcription/check_text_layer_2024.py`）、`data/legislators-term11.json`（`scripts/import_ly_term11.py`，立法院資料開放平臺）、`data/history-2024-media.json`；測試 `tests/test_bulletins_2024.py` |
 | 立委現況 | `data/term11-status.json`（`scripts/build_term11_status.py` 由立法院資料、113年結果與115年當選標示產生，`--check` 於單元測試核對；補選公告後人工填入 `BY_ELECTIONS` 並附中選會網址）；首頁 2024 區塊與摘要卡由 `scripts/build.py` 靜態產生 |
+| 顯示模式 | `scripts/theme.js`（各頁 `<head>` 載入；首頁由 `scripts/build.py` 內嵌）設定 `html[data-theme]`；色彩變數在 `scripts/style.css`、`assets/reader.css` 開頭之 `:root` 與 `:root[data-theme="dark"]`，2024 頁另有 `--h-*`；新增顏色一律用變數，並以深色模式跑 axe（`tests/reader_theme_smoke.cjs`） |
 | 預覽圖 | `assets/og-image.png`（1200×630，以 HTML 渲染產生；不含政黨顏色） |
 
 ## 7. 已知陷阱（摘要，詳見手冊第六節）

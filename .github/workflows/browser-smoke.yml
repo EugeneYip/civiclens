@@ -5,7 +5,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save --package-lock=false playwright-core@1.52.0
@@ -17,3 +17,4 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node tests/browser_smoke.cjs
           node tests/history_smoke.cjs
+          node tests/reader_theme_smoke.cjs
