@@ -311,6 +311,10 @@
   stats(st,r);d.append(sum,candTable(r.candidates,r.county_name+"第"+r.number+"選舉區各候選人得票"),st);
   // The county's bulletin file loads when the expansion first opens (once per county; see load()).
   const bul=el("div","bul");d.append(bul);d.addEventListener("toggle",()=>{if(d.open&&!bul.dataset.done){bul.dataset.done="1";regionalBulletins(bul,r,+level.slice(1)+1)}});
+  // On wide screens an open card spans both columns (CSS); a card from the right column then moves down a row, so
+  // the page scrolls by the same amount and the summary just clicked stays under the pointer.
+  sum.addEventListener("click",()=>{d._top=card.getBoundingClientRect().top});
+  d.addEventListener("toggle",()=>{if(d._top===undefined)return;const dy=card.getBoundingClientRect().top-d._top;d._top=undefined;if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:"instant"})});
   card.append(h,line,d);return card}
  // Party, seats, kept on one line: 「中國國民黨 5 席」.
  function seatItems(box,pairs,unit){pairs.forEach(([p,n],i)=>{if(i)box.append("、");box.append(el("span","nw",pname(p)+" "+num(n)+unit))})}
@@ -441,9 +445,11 @@
  const lowNote=r=>r.low_resolution===true?[el("p","bp-note bp-low","公報原圖解析度低，個別字可能有誤，請以公報原件為準。")]:[];
  const recordNotes=r=>r.omitted&&r.omitted.length?[el("p","bp-note","本筆依本站隱私原則略去："+r.omitted.join("、")+"。")]:[];
  function sourcePart(src,file,pages,extra){const box=el("div","bp-src"),p=el("p"),a=el("a",null,"113選舉公報.zip");a.href=src.archive.url;
-  p.append("公報原件：中選會開放資料〈",a,"〉（約 "+Math.round(src.archive.bytes/1e6)+" MB）內 ",el("span","bp-path",file.path.replace(/^113\//,"")),"，第 "+pages.join("、")+" 頁。");
+  // The path breaks only after a slash, so a file name such as 「….pdf」 is not split.
+  const path=el("span","bp-path");file.path.replace(/^113\//,"").split("/").forEach((seg,i,all)=>{path.append(seg+(i<all.length-1?"/":""));if(i<all.length-1)path.append(document.createElement("wbr"))});
+  p.append("公報原件：中選會開放資料〈",a,"〉（約 "+Math.round(src.archive.bytes/1e6)+" MB）內 ",path,"，第 "+pages.join("、")+" 頁。");
   box.append(p);if(extra)box.append(extra);
-  box.append(el("p",null,"中選會原公報檔案網址已無法開啟（404），以上開放資料壓縮檔為官方來源。本站逐字轉錄，未查證內容；學歷、經歷為候選人自填。"));return box}
+  box.append(el("p",null,"本站逐字轉錄，未查證內容；學歷、經歷為候選人自填。中選會原公報網址已無法開啟，說明見「資料來源」。"));return box}
  // A closed panel; its body says it is loading until the data arrive.
  function shell(cls){const d=el("details","bp"+(cls?" "+cls:"")),s=el("summary","bp-s"),b=el("div","bp-body");d.append(s,b);return {d,s,b}}
  const wait=b=>b.replaceChildren(el("p","bp-wait","讀取公報資料…"));
@@ -536,7 +542,7 @@
   if(ch&&okHttps(ch[2],"www.youtube.com"))src.append("影片來源：",out(ch[2],ch[1]+" ↗"),"。");
   tv.replaceChildren(el("p",null,"中選會辦理之全國性電視政見發表會共 "+num(m.presentations.length)+" 場，依日期排列；連結開啟中選會官方 YouTube 頻道之錄影（本站不內嵌影片）。"),ol,src);
   if(typeof S.notice==="string"&&S.notice)tv.append(el("p","note",S.notice));
-  const st=el("p","au-st");st.append(el("b",null,"有聲選舉公報："),typeof m.audio_gazettes.status==="string"&&m.audio_gazettes.status?m.audio_gazettes.status:"尚未取得","。");
+  const st=el("p","au-st");st.append(el("b",null,typeof m.audio_gazettes.status==="string"&&m.audio_gazettes.status?m.audio_gazettes.status:"尚未取得"),"。");
   au.replaceChildren(st,el("p","note",m.audio_gazettes.notice));
   const R=m.referendum,links=el("p","ref-links");links.append(out(R.law,"公民投票法（108年6月21日修正公布之條文）↗"),el("br"),out(R.cec_list,"中選會公民投票資料庫：全國性公民投票清單 ↗"));
   rf.replaceChildren(el("p","ref-st",R.statement),el("p",null,R.basis),links);if(typeof R.note==="string"&&R.note)rf.append(el("p","note",R.note));

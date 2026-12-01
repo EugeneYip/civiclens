@@ -222,6 +222,7 @@
 .reg-group{margin-top:8px}
 .reg-group h4{margin:18px 0 0}
 .dists{display:grid;gap:8px 12px;margin-top:8px}
+.bp-path{overflow-wrap:break-word}
 .dist{border:1px solid var(--line);border-radius:10px;padding:9px 12px 2px;min-width:0;background:#fff}
 .dist:focus{outline:3px solid #a05b16;outline-offset:2px}
 .result-card .dist-h{font-size:15px;margin:0;line-height:1.5}
@@ -270,7 +271,7 @@
 .rk{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em}
 .pl-name{font-weight:650;overflow-wrap:anywhere}
 @media(min-width:760px){.pl-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:740px){.dists,.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:740px){.dists,.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dists>.dist:has(>details[open]){grid-column:1/-1}}
 /* Share bars: a light track the width of the cell's content with the share drawn from the left, under the
    right-aligned figure (history.js leaves out shares below 1%, which would be under a pixel). */
 .result-table td.share{background:linear-gradient(#274b59,#274b59) left 0 bottom -8px/var(--w,0) 4px no-repeat content-box border-box,linear-gradient(#e3e9e7,#e3e9e7) left 0 bottom -8px/100% 4px no-repeat content-box border-box}

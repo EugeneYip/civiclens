@@ -284,7 +284,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.deepEqual(await items.locator("summary").allTextContents(),r1.candidates.map(c=>c.number+"號 "+c.name+(c.elected?"，當選":"")+"，政見、學歷、經歷"),"summaries name each candidate, in ballot order");
    const wuP=items.nth(0);await wuP.locator("summary").click();
    assert.deepEqual(await wuP.locator(".bp-t").allInnerTexts(),["政見","學歷","經歷","政績與政見履行"],"four parts in order");
-   await has(wuP.locator(".bp-body"),[wu.policy[0].items[0].text,wu.education[0],wu.experience[0],"第11屆立法委員：2024年2月1日就職","本站尚未收錄經查核的政見履行紀錄",src(d1.file)+"，第 "+wu.page+" 頁","本站逐字轉錄，未查證內容；學歷、經歷為候選人自填","已無法開啟（404）"],"吳思瑤");
+   await has(wuP.locator(".bp-body"),[wu.policy[0].items[0].text,wu.education[0],wu.experience[0],"第11屆立法委員：2024年2月1日就職","本站尚未收錄經查核的政見履行紀錄",src(d1.file)+"，第 "+wu.page+" 頁","本站逐字轉錄，未查證內容；學歷、經歷為候選人自填","中選會原公報網址已無法開啟，說明見「資料來源」"],"吳思瑤");
    if(wu.record.length)await has(wuP.locator(".bp-body"),["公報自述政績（候選人自述，本站未查證）",wu.record[0].items[0].text],"吳思瑤 record");
    assert.equal(await wuP.locator("a",{hasText:"立法院委員資訊 ↗"}).getAttribute("href"),ly.members.find(m=>m.name==="吳思瑤").page);
    assert.equal(await wuP.locator(".bp-src a").first().getAttribute("href"),r01.source.archive.url,"the source links the CEC archive");
@@ -343,7 +343,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok((await page.locator("#ref-body a").first().getAttribute("href")).startsWith("https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=D0020050&lnndate=20190621"));
    assert.equal(await page.locator('#ref-body a[href="https://db.cec.gov.tw/static/referendums/list/N.json"]').count(),1);
    for(const x of ["區域立委政見發表會由各直轄市、縣市選舉委員會辦理，本站尚未收錄"])assert.ok((await page.locator("#tv-body").innerText()).includes(x));
-   assert.ok((await page.locator("#audio-body").innerText()).includes("有聲選舉公報：尚未取得"));
+   assert.ok((await page.locator("#audio-body").innerText()).startsWith("尚未取得。"));
    const levels=await page.locator("h1,h2,h3,h4,h5,h6").evaluateAll(a=>a.map(h=>+h.tagName[1]));
    assert.ok(levels.every((l,i)=>i===0||l<=levels[i-1]+1),"no skipped heading levels with the panels filled");
    const own=await page.locator(".bp-t, .bul-t, .bul-h, .bp-src, .bp-empty, .bp-note, #media").allInnerTexts();assert.ok(!own.some(t=>SIMPLIFIED.test(t)),"no Simplified characters in the site's own wording");
@@ -450,6 +450,16 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#pl-rows tr").count(),16,"the official table is still shown");
    assert.deepEqual(errors,[]);await ctx.close()}
 
+  // ---- Desktop: an open district card spans both columns, and the summary clicked stays where it was ----
+  {const {ctx,page,errors}=await open(1280,900,false,PAGE.replace(/#.*$/,"")+"?county=01#regional");
+   const s=page.locator("#d-01-2 > details > summary");await s.scrollIntoViewIfNeeded();
+   const top0=await s.evaluate(e=>e.getBoundingClientRect().top),w0=await page.locator("#d-01-2").evaluate(e=>e.getBoundingClientRect().width);
+   await s.click();await page.waitForTimeout(200);
+   const top1=await s.evaluate(e=>e.getBoundingClientRect().top),w1=await page.locator("#d-01-2").evaluate(e=>e.getBoundingClientRect().width),full=await page.locator("#reg-list .dists").first().evaluate(e=>e.getBoundingClientRect().width);
+   assert.ok(Math.abs(w1-full)<2&&w1>w0*1.8,"1280: the open card spans both columns ("+w0+" -> "+w1+" of "+full+")");
+   assert.ok(Math.abs(top1-top0)<3,"1280: the clicked summary stays in place ("+top0+" -> "+top1+")");
+   await s.click();await page.waitForTimeout(200);assert.ok(Math.abs(await page.locator("#d-01-2").evaluate(e=>e.getBoundingClientRect().width)-w0)<2,"closing restores the column");
+   await noOverflow(page,"1280 open district");assert.deepEqual(errors,[]);await ctx.close()}
   // ---- Figures that do not add up are not shown ----
   {const {ctx,page}=await open(390,844,true,PAGE,d=>{d.president.national.tickets[1].votes+=1});
    await page.locator("#status.warn").waitFor();
