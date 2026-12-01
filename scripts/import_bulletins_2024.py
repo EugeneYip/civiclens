@@ -42,7 +42,7 @@ LOWRES = {"R-16-01-2", "R-16-01-4", "R-16-01-5", "R-16-01-6"}  # 宜蘭縣: 政�
 WITHHOLD = {
     "*": ["行政院秘書長涉貪如林○世"],                     # 制度救世島 shared text: names partly masked officials as corrupt
     "R-01-05-2": ["遭士院彭幸鳴"],                         # names a judge and a prosecutor as criminal
-    "R-01-01-4": ["告發賴清德等人", "告發民進黨陳吉仲、林聰賢"],  # criminal complaints against named officials
+    "R-01-01-4": ["告發賴清德等人", "告發民進黨陳吉仲、林聰賢", "蔡英文論文等不合理黑箱弊案"],  # criminal complaints against named officials; a named person among alleged 弊案 (as PL-10)
     "R-01-01-3": ["林秉樞揍高嘉瑜"],                       # names people in an assault case and an affair
     "PL-10": ["蔡英文論文門"],                             # names a person in alleged 弊案
     "R-16-01-3": ["行政院秘書長涉貪如林O世"],               # same 制度救世島 text with O masks
