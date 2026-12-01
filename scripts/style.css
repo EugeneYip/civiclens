@@ -274,3 +274,6 @@ html.phrase :is(a,button,summary,label,th){word-break:normal}
 .dir-here{box-shadow:inset 3px 0 0 var(--accent)}
 .dir-links .tag{margin-left:auto}
 @media(min-width:700px){.ov-grid,.y24-grid,.dir-pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Until the candidate explorer first renders, #directory keeps about its rendered height (default county, measured at
+   320–1920px) so the sections below do not jump when the page opens at #directory or the explorer loads on scroll. */
+#directory:not(.ready){min-height:1260px}@media(max-width:899px){#directory:not(.ready){min-height:1380px}}@media(max-width:679px){#directory:not(.ready){min-height:1600px}}@media(max-width:549px){#directory:not(.ready){min-height:1615px}}@media(max-width:419px){#directory:not(.ready){min-height:1670px}}@media(max-width:339px){#directory:not(.ready){min-height:1720px}}
