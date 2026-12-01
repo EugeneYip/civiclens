@@ -139,7 +139,7 @@ def render_2024():
     o.append('<div class="y24-box t11" id="term11" aria-labelledby="t11-h"><div class="rl-title"><h3 id="t11-h">第11屆立法委員現況</h3><span class="small">資料日期 '+ymd(S['as_of'])+'</span></div>')
     same=all(r['seats']==r['elected_2024'] for r in cur)
     o.append('<p>現有 '+str(S['current']['total'])+' 席依政黨：'+'、'.join('<span class="nw">'+E(r['party'])+' '+str(r['seats'])+' 席'+('' if same else '（'+str(int(d24[:4]))+' 年當選 '+str(r['elected_2024'])+' 席）')+'</span>' for r in cur)+('，與 '+str(int(d24[:4]))+' 年選舉結果相同。' if same else '。')+'</p>')
-    if left or join: o.append('<p>選後'+('全國不分區立委 ' if pl else '立委 ')+str(len(left))+' '+unit(left)+'離職、'+str(len(join))+' '+unit(join)+('依政黨登記名單遞補' if pl else '遞補')+'；名單見<a href="history-2024.html#party-list">歷屆紀錄頁「全國不分區」</a>。</p>')
+    if left or join: o.append('<p>選後'+('全國不分區立委 ' if pl else '立委 ')+str(len(left))+' '+unit(left)+'離職、'+str(len(join))+' '+unit(join)+('依政黨登記名單遞補' if pl else '遞補')+'；異動明細見<a href="history-2024.html#term11">歷屆紀錄頁「立委現況」</a>。</p>')
     el=S['elected_2026']
     if el:
         assert all(area.get(e['name'])==e['ly_area'] and '不分區' not in e['ly_area'] and '原住民' not in e['ly_area'] and cec(e['source']) for e in el)
@@ -154,7 +154,7 @@ def render_2024():
     for b in S['by_elections']:  # filled only from a CEC announcement
         o.append('<p>'+E(b.get('title') or b.get('area') or '補選')+(('：'+E(b['date'])) if b.get('date') else '')+' <a href="'+esc(b['source'],quote=True)+'" target="_blank" rel="noopener noreferrer">中選會公告 ↗</a></p>')
     o.append('<p class="small">'+E(S['notice'])+'</p></div>')
-    o.append('<p class="y24-links"><span>歷屆紀錄頁：</span><a href="history-2024.html#president">總統副總統</a><a href="history-2024.html#regional">區域立委</a><a href="history-2024.html#indigenous">原住民立委</a><a href="history-2024.html#party-list">全國不分區</a><a href="history-2024.html#media">影音與公投</a></p>')
+    o.append('<p class="y24-links"><span>歷屆紀錄頁：</span><a href="history-2024.html#president">總統副總統</a><a href="history-2024.html#regional">區域立委</a><a href="history-2024.html#indigenous">原住民立委</a><a href="history-2024.html#party-list">全國不分區</a><a href="history-2024.html#term11">立委現況</a><a href="history-2024.html#media">影音與公投</a></p>')
     return ''.join(o)
 def render_dir_pick():
     d26=t11['election_2026'];d24=hist['vote_date']
