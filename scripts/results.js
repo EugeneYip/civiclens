@@ -108,7 +108,22 @@ if(typeof document!=="undefined")(()=>{
   const now=Date.now(),gs=data.groups.filter(g=>g.office==="council"&&g.county===c.code);
   seatPanel(cb,c.name+"議員當選席次",["應選 ",nw(fmt.format(gs.reduce((a,g)=>a+(seatsFor(g)||0),0))+" 席"),"｜",nw(gs.length+" 個選區"),"・依推薦政黨"],partySeats(gs,data.snapshot.races,seatsFor,data.parties.candidates,now));
   seatPanel(db,"第"+number+"選舉區當選席次","依推薦政黨統計",group?partySeats([group],data.snapshot.races,seatsFor,data.parties.candidates,now):null)}
+ // A chief race won by a sitting 11th-term legislator (data/term11-status.json): name the seat and quote the by-election
+ // rule, without dates; an announced by-election (by_elections, from the CEC) is shown with its source instead.
+ let term11=null;
+ function legislatorNote(c,role){
+  let p=$("result-ly");if(!p){p=el("p");p.id="result-ly";p.className="ly-note";p.hidden=true;$("result-foot").after(p)}
+  p.hidden=true;p.replaceChildren();if(role!=="chief")return;
+  (term11||(term11=fetch("data/term11-status.json").then(r=>r.ok?r.json():null).catch(()=>null))).then(s=>{
+   if(!s||!Array.isArray(s.elected_2026)||county.value!==c.code||office.value!=="chief")return;
+   const e=s.elected_2026.find(x=>x&&x.race===c.code+"-chief"&&typeof x.name==="string"&&typeof x.ly_area==="string");if(!e)return;
+   const law=el("a","公職人員選舉罷免法第73條 ↗"),more=el("a","113年紀錄頁：立委現況 →"),b=(s.by_elections||[]).find(x=>x&&x.district===e.ly_area&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")&&/^https:\/\/([a-z0-9-]+\.)*cec\.gov\.tw\//.test(x.source||""));
+   law.href=s.law&&/^https:\/\/law\.moj\.gov\.tw\//.test(s.law.url||"")?s.law.url:"https://law.moj.gov.tw/";law.target="_blank";law.rel="noopener noreferrer";more.href="history-2024.html#term11";
+   p.append("當選人",nw(e.name),"為現任第11屆立法委員（",nw(e.ly_area),"）。如其立委職務出缺，依",law,"，應自出缺之日起三個月內完成補選；所遺任期不足一年時不予補選。");
+   if(b){const a=el("a","中選會公告 ↗");a.href=b.source;a.target="_blank";a.rel="noopener noreferrer";p.append("中選會已公告補選於 ",nw(b.date)," 投票（",a,"）。")}else p.append("中選會尚未公告補選。");
+   p.append(document.createElement("br"),more);p.hidden=false})}
  function renderHistory(c,role){
+  legislatorNote(c,role);
   const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.textContent="113年（2024）總統副總統及立法委員選舉："+c.name+"結果 →"}
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
   const h=data.history?.counties[c.code];$("history-heading").textContent="前屆結果參考｜111年"+c.name+(role==="chief"?"長":"議員（全縣市）");
