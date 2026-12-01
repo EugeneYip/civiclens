@@ -1,0 +1,283 @@
+{
+ "as_of": "2026-12-01",
+ "election_2026": "2026-11-28",
+ "sources": {
+  "legislators": "data/legislators-term11.json",
+  "election_2024": "data/history-2024.json",
+  "results_2026": "data/results-snapshot.json"
+ },
+ "current": {
+  "total": 113,
+  "by_party": [
+   {
+    "party": "中國國民黨",
+    "seats": 52,
+    "elected_2024": 52
+   },
+   {
+    "party": "民主進步黨",
+    "seats": 51,
+    "elected_2024": 51
+   },
+   {
+    "party": "台灣民眾黨",
+    "seats": 8,
+    "elected_2024": 8
+   },
+   {
+    "party": "無黨籍",
+    "seats": 2,
+    "elected_2024": 2
+   }
+  ]
+ },
+ "changes": [
+  {
+   "kind": "離職",
+   "name": "游錫堃",
+   "party": "民主進步黨",
+   "date": "2024-02-02",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46825"
+  },
+  {
+   "kind": "遞補",
+   "name": "王正旭",
+   "party": "民主進步黨",
+   "date": "2024-02-19",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=55030"
+  },
+  {
+   "kind": "離職",
+   "name": "洪申翰",
+   "party": "民主進步黨",
+   "date": "2024-11-25",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46865"
+  },
+  {
+   "kind": "遞補",
+   "name": "王義川",
+   "party": "民主進步黨",
+   "date": "2024-12-02",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=55855"
+  },
+  {
+   "kind": "離職",
+   "name": "吳春城",
+   "party": "台灣民眾黨",
+   "date": "2025-02-27",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46770"
+  },
+  {
+   "kind": "遞補",
+   "name": "劉書彬",
+   "party": "台灣民眾黨",
+   "date": "2025-03-14",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=77699"
+  },
+  {
+   "kind": "離職",
+   "name": "張啓楷",
+   "party": "台灣民眾黨",
+   "date": "2026-02-01",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46803"
+  },
+  {
+   "kind": "離職",
+   "name": "林國成",
+   "party": "台灣民眾黨",
+   "date": "2026-02-01",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46784"
+  },
+  {
+   "kind": "離職",
+   "name": "林憶君",
+   "party": "台灣民眾黨",
+   "date": "2026-02-01",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46864"
+  },
+  {
+   "kind": "離職",
+   "name": "麥玉珍",
+   "party": "台灣民眾黨",
+   "date": "2026-02-01",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46756"
+  },
+  {
+   "kind": "離職",
+   "name": "黃國昌",
+   "party": "台灣民眾黨",
+   "date": "2026-02-01",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46832"
+  },
+  {
+   "kind": "離職",
+   "name": "黃珊珊",
+   "party": "台灣民眾黨",
+   "date": "2026-02-01",
+   "reason": "辭職",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46830"
+  },
+  {
+   "kind": "遞補",
+   "name": "李貞秀",
+   "party": "台灣民眾黨",
+   "date": "2026-02-03",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56478"
+  },
+  {
+   "kind": "遞補",
+   "name": "洪毓祥",
+   "party": "台灣民眾黨",
+   "date": "2026-02-03",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56378"
+  },
+  {
+   "kind": "遞補",
+   "name": "王安祥",
+   "party": "台灣民眾黨",
+   "date": "2026-02-03",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56418"
+  },
+  {
+   "kind": "遞補",
+   "name": "蔡春綢",
+   "party": "台灣民眾黨",
+   "date": "2026-02-03",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56398"
+  },
+  {
+   "kind": "遞補",
+   "name": "邱慧洳",
+   "party": "台灣民眾黨",
+   "date": "2026-02-03",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56438"
+  },
+  {
+   "kind": "遞補",
+   "name": "陳清龍",
+   "party": "台灣民眾黨",
+   "date": "2026-02-03",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56458"
+  },
+  {
+   "kind": "離職",
+   "name": "李貞秀",
+   "party": "台灣民眾黨",
+   "date": "2026-04-13",
+   "reason": "開除黨籍",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56478"
+  },
+  {
+   "kind": "遞補",
+   "name": "許忠信",
+   "party": "台灣民眾黨",
+   "date": "2026-04-22",
+   "page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56585"
+  }
+ ],
+ "elected_2026": [
+  {
+   "name": "何欣純",
+   "party": "民主進步黨",
+   "ly_area": "臺中市第7選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46765",
+   "race": "03-chief",
+   "office": "臺中市長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/66000000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  },
+  {
+   "name": "陳亭妃",
+   "party": "民主進步黨",
+   "ly_area": "臺南市第3選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46815",
+   "race": "04-chief",
+   "office": "臺南市長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/67000000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  },
+  {
+   "name": "賴瑞隆",
+   "party": "民主進步黨",
+   "ly_area": "高雄市第8選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46850",
+   "race": "05-chief",
+   "office": "高雄市長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/64000000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  },
+  {
+   "name": "陳素月",
+   "party": "民主進步黨",
+   "ly_area": "彰化縣第4選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46818",
+   "race": "09-chief",
+   "office": "彰化縣長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/10007000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  },
+  {
+   "name": "劉建國",
+   "party": "民主進步黨",
+   "ly_area": "雲林縣第2選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46841",
+   "race": "11-chief",
+   "office": "雲林縣長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/10009000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  },
+  {
+   "name": "蔡易餘",
+   "party": "民主進步黨",
+   "ly_area": "嘉義縣第1選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46843",
+   "race": "12-chief",
+   "office": "嘉義縣長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/10010000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  },
+  {
+   "name": "王美惠",
+   "party": "民主進步黨",
+   "ly_area": "嘉義市選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46761",
+   "race": "20-chief",
+   "office": "嘉義市長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/10020000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  },
+  {
+   "name": "陳玉珍",
+   "party": "中國國民黨",
+   "ly_area": "金門縣選舉區",
+   "ly_page": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46813",
+   "race": "21-chief",
+   "office": "金門縣長",
+   "source": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/09020000000000000.html",
+   "published_at": "2026-11-29T00:21:00+08:00"
+  }
+ ],
+ "excluded_same_name": [
+  {
+   "name": "李柏毅",
+   "race": "01-council-6",
+   "reason": "同名：政黨、性別或任職紀錄不符"
+  }
+ ],
+ "law": {
+  "name": "公職人員選舉罷免法第73條第1項第1款",
+  "text": "立法委員於就職後因死亡、辭職、經判決當選無效確定或其他事由出缺時，依下列規定辦理：一、區域及原住民選出者，應自死亡之日、辭職之日或選舉委員會收到法院確定判決證明書之日或其他出缺事由發生之日起三個月內完成補選投票。但其所遺任期不足一年時，不予補選。",
+  "party_list": "全國不分區及僑居國外國民選出者，其所遺缺額，除以書面聲明放棄遞補者外，由該政黨登記之候選人名單按順位依序遞補。",
+  "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=D0020010&flno=73"
+ },
+ "by_elections": [],
+ "notice": "依立法院資料開放平臺及中選會計票網站之當選標示整理；立委職務異動以立法院公告為準，補選以中選會公告為準，本站不預估日期。"
+}
