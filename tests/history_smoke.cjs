@@ -253,10 +253,13 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(levels.filter(l=>l===1).length,1,"one h1");
    assert.ok(levels.every((l,i)=>i===0||l<=levels[i-1]+1),"no skipped heading levels");
    assert.equal(await page.locator("table:not(:has(caption))").count(),0,"every table has a caption");
-   const body=await page.locator("body").innerText();
+   // #term11 loads when it nears the viewport; wait for it so these page-wide checks do not depend on timing.
+   await page.locator("#term11").scrollIntoViewIfNeeded();await page.locator("#term11 table").first().waitFor({state:"attached"});
+   const body=await page.locator("body").innerText(),t11=await page.locator("#term11").innerText(),cnt=(s,w)=>s.split(w).length-1;
    assert.ok(!SIMPLIFIED.test(body),"no Simplified characters");
-   assert.equal(body.split("無黨籍及未經政黨推薦").length-1,1,"the database's wording appears once, in the note");
-   assert.equal(body.split("現任").length-1,1,"「現任」 appears only in the note on the database flag");
+   assert.equal(cnt(body,"無黨籍及未經政黨推薦"),1,"the database's wording appears once, in the note");
+   // 「現任」 in #term11 means sitting members now (2026); elsewhere it is only the database's flag, explained once.
+   assert.equal(cnt(body,"現任")-cnt(t11,"現任"),1,"「現任」 appears only in the note on the database flag");
    for(const d of await page.locator("details").all())await d.evaluate(x=>{x.open=true});
    await noOverflow(page,"390 all open");await regionsOk(page,"390");
    assert.deepEqual(external,[],"no external requests");assert.deepEqual(errors,[],"no page errors");

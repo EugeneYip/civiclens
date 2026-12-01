@@ -604,7 +604,7 @@
   st.append(el("caption","sr","各政黨席次：113年當選及現有"));thead(st,["政黨","113年當選","現有"]);
   for(const r of rows){const tr=el("tr"),th=el("th");th.scope="row";th.append(lyParty(r.party));tr.append(th,el("td",null,num(r.won)),el("td","sum",num(r.now)));sb.append(tr)}
   fh.scope="row";ft.append(fh,el("td",null,num(wonTotal)),el("td","sum",num(C.total)));sf.append(ft);st.append(sb,sf);
-  top.replaceChildren(lead,wrap(st,"各政黨現有席次表"),el("p","note","「113年當選」依中選會選舉資料庫，無黨籍即該資料庫之「無黨籍及未經政黨推薦」；「現有」依立法院資料之黨籍。"));
+  top.replaceChildren(lead,wrap(st,"各政黨現有席次表"),el("p","note","「113年當選」依中選會選舉資料庫，無黨籍即本頁其他各處之「無推薦政黨」；「現有」依立法院資料之黨籍。"));
   // 2. 選後異動, by date (the data's order within a day).
   const ch=t.changes.map((c,i)=>({c,i})).sort((a,b)=>a.c.date<b.c.date?-1:a.c.date>b.c.date?1:a.i-b.i).map(x=>x.c);
   if(!ch.length)box.replaceChildren(el("p",null,"依立法院資料，第11屆立法委員就職後至"+asOf+"，未有離職或遞補。"));
