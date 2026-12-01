@@ -470,3 +470,26 @@
 @media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
 @media(hover:hover){.bp>summary:hover{background:#eef3f1}}
 .db-remark{margin:8px 0 0;padding:8px 10px;font-size:13px;color:var(--muted);background:#f6f7f5;border-left:3px solid #aab8b8;border-radius:4px}
+/* 第11屆立法委員現況: the page's tables and notes; the section keeps a reserved height until its data load. */
+.result-card .t11-lead{font-size:15px;line-height:1.65;color:var(--ink);margin:6px 0 8px}
+.t11-seats{max-width:420px}
+.result-table.t11-chg{max-width:560px}
+.result-table.t11-26t{max-width:720px}
+@media(min-width:600px){:is(.t11-chg,.t11-26t) .party-sub{display:inline;margin-left:8px}}
+.result-table.t11-chg tbody th{white-space:nowrap;min-width:0;font-variant-numeric:tabular-nums}
+.result-table.t11-chg :is(td,th):nth-child(3),.result-table.t11-26t :is(td,th):nth-child(3){text-align:left}
+.result-table.t11-chg td:last-child,.result-table.t11-26t td:last-child{white-space:normal}
+.t11-why{font-size:13px;color:var(--muted)}
+.result-table.t11-26t tbody th{min-width:0}
+.result-card .t11-by{margin:10px 0 4px;font-size:15px}
+.t11-by-list{margin:4px 0 8px;padding-left:1.25em}
+.result-card .t11-law{margin:6px 0 4px;font-size:14px}
+.result-card .t11-law>summary{min-height:40px;color:#274b59;font-weight:650}
+.result-card .t11-law>p{margin:2px 0 8px;line-height:1.7;max-width:46em}
+.result-card .t11-src{margin-top:16px;padding-top:6px;border-top:1px solid var(--line)}
+.result-card .t11-src details>summary{min-height:40px;font-size:13.5px;color:#274b59;font-weight:650}
+.t11-st{color:var(--muted);font-size:13px}
+/* Until its data load, the section keeps about its rendered height (measured at 320–1920px). */
+#term11.t11-wait{min-height:2380px}
+@media(max-width:809px){#term11.t11-wait{min-height:2399px}}@media(max-width:749px){#term11.t11-wait{min-height:2424px}}@media(max-width:735px){#term11.t11-wait{min-height:2445px}}@media(max-width:714px){#term11.t11-wait{min-height:2485px}}@media(max-width:699px){#term11.t11-wait{min-height:2506px}}@media(max-width:635px){#term11.t11-wait{min-height:2526px}}@media(max-width:604px){#term11.t11-wait{min-height:2545px}}@media(max-width:599px){#term11.t11-wait{min-height:3015px}}@media(max-width:544px){#term11.t11-wait{min-height:3036px}}@media(max-width:535px){#term11.t11-wait{min-height:3056px}}@media(max-width:485px){#term11.t11-wait{min-height:3077px}}@media(max-width:465px){#term11.t11-wait{min-height:3098px}}@media(max-width:445px){#term11.t11-wait{min-height:3117px}}@media(max-width:435px){#term11.t11-wait{min-height:3156px}}@media(max-width:425px){#term11.t11-wait{min-height:3177px}}@media(max-width:415px){#term11.t11-wait{min-height:3198px}}@media(max-width:405px){#term11.t11-wait{min-height:3223px}}@media(max-width:395px){#term11.t11-wait{min-height:3242px}}@media(max-width:375px){#term11.t11-wait{min-height:3263px}}@media(max-width:365px){#term11.t11-wait{min-height:3283px}}@media(max-width:359px){#term11.t11-wait{min-height:3228px}}@media(max-width:354px){#term11.t11-wait{min-height:3249px}}@media(max-width:345px){#term11.t11-wait{min-height:3301px}}@media(max-width:335px){#term11.t11-wait{min-height:3326px}}@media(max-width:325px){#term11.t11-wait{min-height:3386px}}
+@media(max-width:359px){.result-table.t11-chg :is(th,td){padding-left:3px;padding-right:3px}.result-table.t11-26t :is(th,td){padding-left:2px;padding-right:2px}.result-table.t11-26t,.result-table.t11-chg{font-size:14px}.result-table.t11-chg tbody th{font-size:13.5px}}

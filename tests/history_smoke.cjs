@@ -460,6 +460,81 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok(Math.abs(top1-top0)<3,"1280: the clicked summary stays in place ("+top0+" -> "+top1+")");
    await s.click();await page.waitForTimeout(200);assert.ok(Math.abs(await page.locator("#d-01-2").evaluate(e=>e.getBoundingClientRect().width)-w0)<2,"closing restores the column");
    await noOverflow(page,"1280 open district");assert.deepEqual(errors,[]);await ctx.close()}
+  // ---- 第11屆立法委員現況: loaded near the window; seats now, changes since the election, sitting legislators elected
+  // in 2026, the law and by-elections (none announced) ----
+  for(const [w,h,mobile] of [[320,640,true],[1280,900,false]]){
+   const {ctx,page,errors,external}=await open(w,h,mobile);
+   await page.locator("#pres-tickets .ticket").nth(2).waitFor();
+   const t11req=()=>page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>/term11-status|legislators-term11/.test(e.name)).length);
+   assert.equal(await t11req(),0,w+": the section's data wait until it comes near the window");
+   assert.ok(await page.locator("#term11").evaluate(e=>e.classList.contains("t11-wait")),w+": reserved height while waiting");
+   assert.equal(await page.locator('.toc a[href="#term11"]').innerText(),"立委現況","chip in the page navigation");
+   const T=await page.evaluate(()=>fetch("data/term11-status.json").then(r=>r.json()));
+   await page.locator("#term11").scrollIntoViewIfNeeded();await page.locator("#t11-src .src-list").waitFor({state:"attached"});
+   assert.ok(!(await page.locator("#term11").evaluate(e=>e.classList.contains("t11-wait"))),"reserved height released");
+   const sec=page.locator("#term11"),flat=t=>t.replace(/\s+/g," ").trim(),txt=flat(await sec.innerText());
+   // 1. Seats now against the 2024 result
+   assert.equal(await page.locator("#t11-now .t11-lead").innerText(),"依立法院資料（2026年12月1日取得），第11屆立法委員現有 113 席，各政黨席次與113年選舉結果相同。");
+   const cells=loc=>loc.evaluateAll(rs=>rs.map(r=>[...r.cells].map(c=>c.textContent.replace(/\s+/g," ").trim())));
+   assert.deepEqual(await cells(page.locator("#t11-now tbody tr")),[["中國國民黨","52","52"],["民主進步黨","51","51"],["台灣民眾黨","8","8"],["無黨籍","2","2"]],"party rows: 113年當選 and 現有");
+   assert.deepEqual(await cells(page.locator("#t11-now tfoot tr")),[["合計","113","113"]]);
+   assert.deepEqual(await page.locator("#t11-now thead th").allInnerTexts(),["政黨","113年當選","現有"]);
+   // 2. Changes, in date order, each linked to the member's 立法院 page; checked as party-list seats from the same party
+   const rows=page.locator("#t11-chg tbody tr");assert.equal(await rows.count(),20,"20 changes");
+   const dates=await page.locator("#t11-chg tbody time").evaluateAll(a=>a.map(t=>t.dateTime));
+   assert.deepEqual(dates,[...dates].sort(),"changes in date order");assert.deepEqual(dates,T.changes.map(c=>c.date));
+   const rc=await cells(rows);
+   assert.deepEqual(rc[0],["2024年2月2日","離職（辭職）","游錫堃 ↗（立法院委員資訊）民主進步黨"]);
+   assert.deepEqual(rc[1],["2024年2月19日","遞補","王正旭 ↗（立法院委員資訊）民主進步黨"]);
+   assert.deepEqual(rc[18],["2026年4月13日","離職（開除黨籍）","李貞秀 ↗（立法院委員資訊）台灣民眾黨"]);
+   assert.deepEqual(rc[19],["2026年4月22日","遞補","許忠信 ↗（立法院委員資訊）台灣民眾黨"]);
+   assert.deepEqual(await page.locator("#t11-chg tbody a").evaluateAll(a=>a.map(x=>x.getAttribute("href"))),T.changes.map(c=>c.page),"each change links to the 立法院 page");
+   const intro=flat(await page.locator("#t11-chg > p").first().innerText());
+   for(const s of ["離職 10 人次、遞補 10 人次","民主進步黨離職 2、遞補 2","台灣民眾黨離職 8、遞補 8","以上均為全國不分區及僑居國外國民立委，離職者之缺額均由同一政黨登記之候選人名單遞補。","區域及原住民立委 79 席未有離職或遞補。"])assert.ok(intro.includes(s),"changes: "+s);
+   const plLaw=page.locator("#t11-chg p.note");assert.ok((await plLaw.innerText()).includes("「"+T.law.party_list+"」"),"party-list rule quoted");
+   assert.equal(await plLaw.locator("a").getAttribute("href"),T.law.url);
+   // 3. Sitting legislators the CEC marks as elected in 2026
+   assert.equal(await page.locator("#t11-26-h").innerText(),"當選115年直轄市長、縣市長之現任立委");
+   const r26=page.locator("#t11-26 tbody tr");assert.equal(await r26.count(),8,"8 sitting legislators elected");
+   assert.deepEqual((await cells(r26))[0],["何欣純 ↗（立法院委員資訊）民主進步黨","臺中市第7選舉區","臺中市長","開票結果 ↗：臺中市長選舉"]);
+   assert.equal(await r26.first().locator("td a").getAttribute("href"),"https://vote.cec.gov.tw/2026-local/zh-TW/TC/66000000000000000.html","中選會計票網站 link");
+   assert.equal(await r26.first().locator("th a").getAttribute("href"),T.elected_2026[0].ly_page);
+   assert.deepEqual(await r26.locator("td:nth-child(3)").allInnerTexts(),T.elected_2026.map(e=>e.office));
+   const law=page.locator("#t11-26 > p",{hasText:"如其立委職務出缺"});
+   assert.equal(flat(await law.innerText()),"如其立委職務出缺，依公職人員選舉罷免法第73條 ↗，區域及原住民立委應於出缺之日起三個月內完成補選投票；但所遺任期不足一年時，不予補選。補選日期以中選會公告為準，本站將於公告後更新。");
+   assert.equal(await law.locator("a").getAttribute("href"),"https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=D0020010&flno=73","law link");
+   assert.equal(await page.locator("#t11-26 .t11-by").innerText(),"中選會尚未公告補選。");
+   assert.ok(txt.includes("當選依中選會計票網站之當選標示（2026年11月29日 00:21）；正式當選以中選會審定公告為準。"));
+   assert.ok(!/預計|已出缺|補選日期為/.test(txt),"no predicted date or claimed vacancy");
+   // 4. Notice and sources
+   assert.ok(txt.includes(T.notice),"notice");
+   assert.equal(await page.locator('#t11-src a[href="https://data.ly.gov.tw/"]').count(),1,"立法院資料開放平臺");
+   const srcs=await page.locator("#t11-src .src-list a").evaluateAll(a=>a.map(x=>x.getAttribute("href")));
+   for(const e of T.elected_2026)assert.ok(srcs.includes(e.source),"source list has "+e.source);
+   assert.ok(!SIMPLIFIED.test(txt),"no simplified characters");
+   await noOverflow(page,w+" term11");await regionsOk(page,w+" term11");
+   assert.equal(await page.locator("#term11 .result-table-wrap[role=region]").count(),0,w+": the section's tables fit without scrolling");
+   for(const d of await page.locator("#term11 details").all())await d.evaluate(x=>{x.open=true});
+   await noOverflow(page,w+" term11 open");
+   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);await ctx.close()}
+  // A deep link to the section loads it at once.
+  {const {ctx,page,errors}=await open(390,844,true,PAGE+"#term11",null,{reducedMotion:"reduce"});
+   await page.locator("#t11-chg tbody tr").nth(19).waitFor();
+   assert.ok(Math.abs(await page.locator("#term11").evaluate(e=>e.getBoundingClientRect().top))<12,"#term11 at the top of the window");
+   assert.deepEqual(errors,[]);await ctx.close()}
+  // Figures that differ from the 2024 result are stated; announced by-elections are listed; data that fail the checks are not shown.
+  {const {ctx,page,errors}=await open(390,844,true,PAGE+"#term11",{"data/term11-status.json":t=>{const k=t.current.by_party.find(r=>r.party==="中國國民黨");k.seats-=1;t.current.total-=1;
+    t.by_elections=[{district:"臺中市第7選舉區",date:"2027-03-06",source:"https://www.cec.gov.tw/"}]}});
+   await page.locator("#t11-chg tbody tr").first().waitFor();
+   assert.equal(await page.locator("#t11-now .t11-lead").innerText(),"依立法院資料（2026年12月1日取得），第11屆立法委員現有 112 席（113年選出 113 席），各政黨席次與113年選舉結果不同：中國國民黨現有 51 席（113年當選 52 席）。");
+   assert.equal(await page.locator("#t11-26 .t11-by-list li").innerText(),"臺中市第7選舉區：2027年3月6日 投票（中選會公告 ↗）");
+   assert.equal(await page.locator("#t11-26 .t11-by").innerText(),"中選會已公告之補選：");
+   assert.deepEqual(errors,[]);await ctx.close()}
+  {const {ctx,page,errors}=await open(390,844,true,PAGE+"#term11",{"data/term11-status.json":t=>{t.changes[0].page="https://example.com/"}});
+   await page.locator("#t11-body .t11-st",{hasText:"檢核未通過"}).waitFor();
+   assert.equal(await page.locator("#term11 table").count(),0,"nothing from data that fail the checks");
+   assert.ok(!(await page.locator("#term11").evaluate(e=>e.classList.contains("t11-wait"))));
+   assert.deepEqual(errors,[]);await ctx.close()}
   // ---- Figures that do not add up are not shown ----
   {const {ctx,page}=await open(390,844,true,PAGE,d=>{d.president.national.tickets[1].votes+=1});
    await page.locator("#status.warn").waitFor();

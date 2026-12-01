@@ -213,6 +213,64 @@ html.phrase :is(a,button,summary,label,th){word-break:normal}
 @media(min-width:900px){.person-open{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-rows:1fr auto auto auto auto 1fr;column-gap:12px;row-gap:0;align-items:center}.person-open>.ballot{grid-column:1;grid-row:1/7}.person-open>.portrait-slot{grid-column:2;grid-row:1/7}.person-open>span:nth-child(3){display:contents}.person-open .person-name{grid-column:3;grid-row:2}.person-open .person-party{grid-column:3;grid-row:3}.person-open .person-facts{grid-column:3;grid-row:4}.person-open .source-conflict{grid-column:3;grid-row:5}.person-open .person-result{grid-column:4;grid-row:1/7;justify-content:flex-end;margin:0;font-size:15px}.person-open>.person-chev{grid-column:5;grid-row:1/7}}
 .compare-bar{flex-wrap:nowrap}.cb-n{white-space:nowrap;min-width:0}.compare-bar button{white-space:nowrap}.person-open:focus-visible{outline-offset:-3px}.metrics strong{white-space:nowrap}@media(max-width:359px){.cs-list{grid-template-columns:minmax(0,1fr)}.compare-bar{gap:6px}.compare-bar button{padding:0 10px}}@media(min-width:700px){.ref-hearings>:last-child:nth-child(odd){justify-self:center;width:calc(50% - 5px)}}
 .rm-ph{grid-area:ph;align-self:center;width:34px;height:44px;margin-right:4px;border-radius:5px;overflow:hidden;background:#eef2f0}.rm-ph img{display:block;width:34px;height:44px;object-fit:cover}
-.history-card{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);min-height:44px}.history-card strong{display:block;font-size:15px}.history-card small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}.history-card b{margin-left:auto;color:var(--muted)}@media(hover:hover){.history-card:hover{background:#e7eeec}}
+
 #results-map{min-height:1300px}@media(min-width:760px){#results-map{min-height:740px}}.rm-cn{white-space:nowrap}@media(max-width:359px){.rm-list a{gap:0 4px}.rm-ph,.rm-ph img{width:28px;height:36px}.rm-st{font-size:12px}.rm-who{font-size:14px}}@media(hover:hover){.rm-list a:hover{background:#eef2f0;border-radius:6px}}@media(max-width:759px){.rm-map{display:flex;flex-direction:column}.rm-map .rm-legend{order:-1;margin:0 0 8px}}
 /* party name: shown on tablets and desktops; on phones the colour dot and the legend carry it (the link name always includes it) */@media(max-width:767px){.rm-list .rm-party{display:none}}
+/* Header: the sub-line names both elections; up to 680px the six links take their own row */
+.brand small>span{display:block}
+@media(max-width:680px){.top{display:flex;flex-wrap:wrap;gap:0;justify-content:space-between;padding:7px 0 0}.brand{width:100%;min-height:38px}nav{width:100%;justify-content:space-between}nav a{flex:1;min-height:44px;font-size:14px}}
+/* Home: results of both elections, rendered at build time (scripts/build.py) */
+#overview{margin-top:14px}
+.ov-grid,.y24-grid,.dir-pick{display:grid;gap:10px}
+.ov-card,.y24-box,.dir-tile{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.ov-card,.dir-tile{display:flex;flex-direction:column}
+.ov-date{display:block;margin:0;font-size:12px;font-weight:650;color:var(--muted);letter-spacing:.02em}
+.ov-card h3{margin:1px 0 6px;font-size:17px;line-height:1.4}
+.ov-facts{margin:0}
+.ov-facts>div{padding:8px 0;border-top:1px solid var(--line)}
+.ov-facts dt{font-size:12.5px;font-weight:650;color:var(--muted)}
+.ov-facts dd{margin:2px 0 0;font-size:14.5px;line-height:1.55}
+.ov-facts dd>.rm-sw{margin-right:6px;vertical-align:-1px}
+.ov-facts .cs-bar{height:10px;margin:5px 0 6px}
+.ov-parties{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 14px}
+.ov-parties li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ov-parties b,.ov-big{font-variant-numeric:tabular-nums}
+.ov-big{font-size:17px}
+.ov-card>.small{margin:2px 0 0}
+.ov-links,.dir-links,.y24-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:auto 0 0}
+.ov-links a,.dir-links a,.y24-links a{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:650}
+#y2024 .archive-note{margin-bottom:10px}
+.y24-box h3{margin:0;font-size:17px;line-height:1.4}
+.y24-box .rl-title{flex-wrap:wrap;gap:0 8px}
+.y24-tickets{list-style:none;margin:6px 0 0;padding:0}
+.y24-tickets li{padding:7px 0;border-bottom:1px solid var(--line)}
+.y24-tickets .rl-top{align-items:baseline}
+.y24-no{display:inline-block;min-width:2.4em;font-size:12px;font-weight:650;color:var(--muted)}
+.y24-tickets .elected-tag{margin-left:6px;vertical-align:1px}
+.y24-sub{display:flex;align-items:center;gap:6px;margin-top:1px;font-size:13px;color:var(--muted)}
+.y24-sub .rl-num{margin-left:auto;color:var(--muted)}
+.y24-seats{list-style:none;margin:0;padding:0;font-size:14px}
+.y24-seats li{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:5px 0;border-bottom:1px solid var(--line)}
+.y24-seats small{flex-basis:100%;padding-left:17px;font-size:12px;color:var(--muted)}
+.y24-box>.small:last-child{margin-bottom:0}
+.t11{margin-top:10px}
+.t11 p{margin:8px 0;font-size:14.5px;line-height:1.7}
+.t11 .rl-title .small{margin:0}
+.t11>.small:last-child{margin-bottom:0}
+.t11-table{min-width:0;max-width:720px;margin:4px 0 8px;font-size:14px}
+.t11-table th,.t11-table td{padding:7px 10px 7px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.t11-table thead th{font-size:12.5px;font-weight:650;color:var(--muted)}
+.t11-table .t11-n{font-weight:700;white-space:nowrap}
+.t11-law{margin:8px 0;padding:8px 12px;border-left:3px solid #b8c8c7;background:var(--paper);border-radius:0 8px 8px 0}
+.t11 .t11-law p{margin:0;font-size:13.5px;line-height:1.7}
+.t11 .t11-law .small{margin:2px 0 0;font-size:12.5px}
+.t11-law .small a{display:inline-flex;align-items:center;min-height:36px}
+.y24-links{margin:4px 0 0;gap:0 14px}
+.y24-links span{font-size:13px;color:var(--muted)}
+.dir-pick{margin:0 0 12px}
+.dir-tile{padding:10px 12px}
+.dir-tile h3{margin:0;font-size:15.5px;line-height:1.4}
+.dir-tile .small{margin:3px 0 0}
+.dir-here{box-shadow:inset 3px 0 0 var(--accent)}
+.dir-links .tag{margin-left:auto}
+@media(min-width:700px){.ov-grid,.y24-grid,.dir-pick{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -548,6 +548,120 @@
   rf.replaceChildren(el("p","ref-st",R.statement),el("p",null,R.basis),links);if(typeof R.note==="string"&&R.note)rf.append(el("p","note",R.note));
  }
 
+ // ---- 第11屆立法委員現況 (data/term11-status.json, built by scripts/build_term11_status.py from 立法院 open data, the
+ // 2024 composition and the CEC tally site's 當選 marks). Loaded when the section comes near the window, with the members
+ // file the bulletin panels share (load() cache); until then the section keeps a reserved height (#term11.t11-wait).
+ // What the changes were (party-list seats, filled from the same party's list) is stated only when the member records
+ // and the 2024 party-list result confirm it. No date is estimated: by-elections are listed once the CEC announces them.
+ const PLA="全國不分區及僑居國外國民";
+ const okIso=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?\+08:00$/.test(s);
+ const okCec=u=>{try{const h=new URL(u).hostname;return okHttps(u)&&(h==="cec.gov.tw"||h.endsWith(".cec.gov.tw"))}catch{return false}};
+ // 立法院 writes 無黨籍 where the CEC database has 無黨籍及未經政黨推薦 (無推薦政黨 on this page): the same swatch.
+ const lyWon=L=>new Map(L.composition.map(r=>[r.party==="無"?"無黨籍":r.party,r.total]));
+ function lyParty(p){const s=el("span","pty"),[a,b]=halves(p),first=el("span","nw");first.append(sw(p==="無黨籍"?"無":p),a);s.append(first);if(b)s.append(el("wbr"),el("span","nw",b));return s}
+ function okTerm(t,L){
+  const C=t&&t.current;if(!C||!ymd(t.as_of)||!count(C.total)||!Array.isArray(C.by_party))return false;
+  if(!C.by_party.every(r=>!!r&&text(r.party)&&count(r.seats)&&count(r.elected_2024))||C.by_party.reduce((s,r)=>s+r.seats,0)!==C.total)return false;
+  const won=lyWon(L);if(!C.by_party.every(r=>(won.get(r.party)||0)===r.elected_2024))return false;
+  if(!Array.isArray(t.changes)||!t.changes.every(c=>!!c&&(c.kind==="離職"||c.kind==="遞補")&&text(c.name)&&text(c.party)&&ymd(c.date)&&okHttps(c.page,"www.ly.gov.tw")&&(c.reason==null||text(c.reason))))return false;
+  if(!Array.isArray(t.elected_2026)||!t.elected_2026.every(e=>!!e&&text(e.name)&&text(e.party)&&text(e.ly_area)&&okHttps(e.ly_page,"www.ly.gov.tw")&&text(e.office)&&typeof e.race==="string"&&okHttps(e.source,"vote.cec.gov.tw")&&okIso(e.published_at)))return false;
+  const w=t.law;if(!w||!text(w.name)||typeof w.text!=="string"||!w.text||typeof w.party_list!=="string"||!w.party_list||!okHttps(w.url,"law.moj.gov.tw"))return false;
+  if(!Array.isArray(t.by_elections)||!t.by_elections.every(b=>!!b&&text(b.district)&&ymd(b.date)&&okCec(b.source)))return false;
+  return typeof t.notice==="string"&&t.notice.length>0&&t.notice.length<300;
+ }
+ // Checks the changes against the member records and the 2024 party-list winners: every change is a party-list seat;
+ // those who left were elected in 2024 (or joined later), each successor joined from the list (not elected in 2024)
+ // while a seat of the same party stood vacant, and no vacancy is left over. `others`: the regional and indigenous
+ // seats, when none of them changed.
+ function lyCheck(ch,L,ms){const r={pl:false,filled:false,others:null};if(!ms)return r;
+  const inList=c=>L.party_list.elected.some(e=>e.party===c.party&&same(e.name,c.name)),open=new Map();let filled=true;
+  r.pl=ch.every(c=>{const m=memberOf(ms,c.name,c.party);if(!m||m.area!==PLA)return false;
+   if(c.kind==="離職"){if(!m.left||m.leave_date!==c.date||(m.elected_2024===true)!==inList(c))return false;open.set(c.party,(open.get(c.party)||0)+1);return true}
+   if(m.onboard!==c.date||m.elected_2024===true||inList(c))return false;
+   if(open.get(c.party)>0)open.set(c.party,open.get(c.party)-1);else filled=false;return true});
+  r.filled=r.pl&&filled&&[...open.values()].every(n=>n===0);
+  const rest=ms.filter(m=>m.area!==PLA);
+  if(rest.length===L.regional.length+6&&rest.every(m=>!m.left&&m.elected_2024===true))r.others=rest.length;
+  return r}
+ const when=s=>ymd(s.slice(0,10))+" "+s.slice(11,16);
+ // The article and its arrow stay on one line.
+ function lawLink(u){const a=out(u,"公職人員選舉罷免法");a.append(el("span","nw","第73條 ↗"));return a}
+ function t11fail(msg){$("t11-body").replaceChildren(el("p","note t11-st",msg));$("term11").classList.remove("t11-wait")}
+ function term11(t,L,ms,lySrc){
+  if(!t){t11fail("立委現況資料讀取失敗，請重新整理。");return}
+  if(!okTerm(t,L)){t11fail("立委現況資料檢核未通過，暫不顯示；請查閱立法院資料開放平臺。");return}
+  const asOf=ymd(t.as_of),C=t.current,won=lyWon(L),now=new Map(C.by_party.map(r=>[r.party,r.seats]));
+  // The parts are built here (not in the page) so that nothing in the section moves while it loads.
+  const part=(id,cls)=>{const d=el("div",cls);d.id=id;return d},h3=(id,txt)=>{const h=el("h3",null,txt);h.id=id;return h};
+  const top=part("t11-now"),box=part("t11-chg"),b26=part("t11-26"),src=part("t11-src","t11-src");
+  // 1. Seats by party now, against the 2024 result, in the order of the 2024 composition.
+  const rows=[...won.keys(),...[...now.keys()].filter(p=>!won.has(p))].map(p=>({party:p,won:won.get(p)||0,now:now.get(p)||0}));
+  const wonTotal=rows.reduce((s,r)=>s+r.won,0),diff=rows.filter(r=>r.won!==r.now),lead=el("p","t11-lead");
+  lead.append("依立法院資料（"+asOf+"取得），第11屆立法委員現有 "+num(C.total)+" 席"+(C.total!==wonTotal?"（113年選出 "+num(wonTotal)+" 席）":"")+"，");
+  if(!diff.length)lead.append("各政黨席次與113年選舉結果相同。");
+  else{lead.append("各政黨席次與113年選舉結果不同：");diff.forEach((r,i)=>{if(i)lead.append("、");lead.append(el("span","nw",r.party+"現有 "+num(r.now)+" 席"),"（113年當選 "+num(r.won)+" 席）")});lead.append("。")}
+  const st=el("table","result-table comp-table t11-seats"),sb=el("tbody"),sf=el("tfoot"),ft=el("tr"),fh=el("th",null,"合計");
+  st.append(el("caption","sr","各政黨席次：113年當選及現有"));thead(st,["政黨","113年當選","現有"]);
+  for(const r of rows){const tr=el("tr"),th=el("th");th.scope="row";th.append(lyParty(r.party));tr.append(th,el("td",null,num(r.won)),el("td","sum",num(r.now)));sb.append(tr)}
+  fh.scope="row";ft.append(fh,el("td",null,num(wonTotal)),el("td","sum",num(C.total)));sf.append(ft);st.append(sb,sf);
+  top.replaceChildren(lead,wrap(st,"各政黨現有席次表"),el("p","note","「113年當選」依中選會選舉資料庫，無黨籍即該資料庫之「無黨籍及未經政黨推薦」；「現有」依立法院資料之黨籍。"));
+  // 2. 選後異動, by date (the data's order within a day).
+  const ch=t.changes.map((c,i)=>({c,i})).sort((a,b)=>a.c.date<b.c.date?-1:a.c.date>b.c.date?1:a.i-b.i).map(x=>x.c);
+  if(!ch.length)box.replaceChildren(el("p",null,"依立法院資料，第11屆立法委員就職後至"+asOf+"，未有離職或遞補。"));
+  else{const by=new Map();for(const c of ch){const x=by.get(c.party)||{out:0,in:0};x[c.kind==="離職"?"out":"in"]++;by.set(c.party,x)}
+   const nOut=ch.filter(c=>c.kind==="離職").length,intro=el("p"),v=lyCheck(ch,L,ms);
+   intro.append("依立法院資料，第11屆立法委員就職後至"+asOf+"，離職 "+num(nOut)+" 人次、遞補 "+num(ch.length-nOut)+" 人次（");
+   [...by].forEach(([p,x],i)=>{if(i)intro.append("；");intro.append(el("span","nw",p),"離職 "+num(x.out)+"、遞補 "+num(x.in))});intro.append("）。");
+   if(v.pl)intro.append("以上均為全國不分區及僑居國外國民立委"+(v.filled?"，離職者之缺額均由同一政黨登記之候選人名單遞補":"")+"。");
+   if(v.others!==null)intro.append("區域及原住民立委 "+num(v.others)+" 席未有離職或遞補。");
+   intro.append("姓名連結至立法院委員資訊。");
+   const tb=el("table","result-table t11-chg"),body=el("tbody");tb.append(el("caption","sr","選後異動，依日期排列"));thead(tb,["日期","異動","委員"]);
+   for(const c of ch){const tr=el("tr"),d=el("th"),tm=el("time",null,ymd(c.date)),k=el("td"),nm=el("td"),a=out(c.page,c.name+" ↗"),sub=el("span","party-sub");
+    d.scope="row";tm.dateTime=c.date;d.append(tm);k.append(el("span","nw",c.kind));if(c.kind==="離職"&&c.reason)k.append(el("wbr"),el("span","nw t11-why","（"+c.reason+"）"));
+    a.append(sr("（立法院委員資訊）"));sub.append(lyParty(c.party));nm.append(a,sub);tr.append(d,k,nm);body.append(tr)}
+   tb.append(body);
+   const lp=el("p","note");lp.append("全國不分區及僑居國外國民立委出缺時，依",lawLink(t.law.url),"：「"+t.law.party_list+"」");
+   box.replaceChildren(intro,wrap(tb,"選後異動表"),lp)}
+  // 3. Sitting legislators the CEC tally site marks as elected in 2026; by-elections only once the CEC announces them.
+  const E=t.elected_2026,chiefs=E.every(e=>/-chief$/.test(e.race));
+  const kids=[];
+  if(!E.length)kids.push(el("p",null,"依中選會計票網站之當選標示，現任立委未有當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"者。"));
+  else{kids.push(el("p",null,"依中選會計票網站之當選標示，下列 "+num(E.length)+" 位現任立委當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"。姓名連結至立法院委員資訊。"));
+   const tb=el("table","result-table t11-26t"),body=el("tbody");tb.append(el("caption","sr","當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"之現任立委"));thead(tb,["委員","立委選舉區","當選","中選會計票網站"]);
+   const lh=tb.querySelector("thead th:last-child");lh.replaceChildren("中選會",el("wbr"),"計票網站");
+   for(const e of E){const tr=el("tr"),nm=el("th"),a=out(e.ly_page,e.name+" ↗"),sub=el("span","party-sub"),go=el("td"),g=out(e.source,"");g.append(el("span","nw","開票"),el("wbr"),el("span","nw","結果 ↗"));nm.scope="row";
+    a.append(sr("（立法院委員資訊）"));sub.append(lyParty(e.party));nm.append(a,sub);g.append(sr("："+e.office+"選舉"));go.append(g);
+    const of=el("td");of.append(el("span","nw",e.office));tr.append(nm,el("td",null,e.ly_area),of,go);body.append(tr)}
+   tb.append(body);kids.push(wrap(tb,"當選115年地方公職之現任立委表"));
+   const at=[...new Set(E.map(e=>e.published_at))];
+   kids.push(el("p","note","當選依中選會計票網站之當選標示"+(at.length===1?"（"+when(at[0])+"）":"")+"；正式當選以中選會審定公告為準。"))}
+  const law=el("p");law.append("如其立委職務出缺，依",lawLink(t.law.url),"，區域及原住民立委應於出缺之日起三個月內完成補選投票；但所遺任期不足一年時，不予補選。補選日期以中選會公告為準，本站將於公告後更新。");
+  const full=el("details","t11-law"),fs=el("summary",null,t.law.name+"條文");full.append(fs,el("p",null,"「"+t.law.text+"」"));
+  kids.push(law,full);
+  if(!t.by_elections.length){const p=el("p","t11-by");p.append(el("b",null,"中選會尚未公告補選。"));kids.push(p)}
+  else{const ul=el("ul","t11-by-list");for(const b of t.by_elections){const li=el("li"),tm=el("time",null,ymd(b.date));tm.dateTime=b.date;li.append(el("b",null,b.district),"：",tm," 投票（",out(b.source,"中選會公告 ↗"),"）");ul.append(li)}
+   const p=el("p","t11-by");p.append(el("b",null,"中選會已公告之補選："));kids.push(p,ul)}
+  b26.replaceChildren(...kids);
+  // 4. Notice and sources.
+  const sp=el("p","note"),urls=[];sp.append("資料來源：",out("https://data.ly.gov.tw/","立法院資料開放平臺 ↗"),"（第11屆委員之就職、離職及遞補"+(lySrc&&ymd(lySrc.retrieved)?"，"+ymd(lySrc.retrieved)+"取得":"")+"）；當選標示：中選會計票網站（各列連結）；法規：",out(t.law.url,"全國法規資料庫 ↗"),"。");
+  if(lySrc&&Array.isArray(lySrc.files))for(const f of lySrc.files)if(f&&(okHttps(f.url,"data.ly.gov.tw")||okHttps(f.url,"www.ly.gov.tw")))urls.push(f.url);
+  for(const e of E)if(!urls.includes(e.source))urls.push(e.source);
+  for(const b of t.by_elections)if(!urls.includes(b.source))urls.push(b.source);
+  const kidsS=[el("p","note",t.notice),sp];
+  if(urls.length){const d=el("details"),ol=el("ol","src-list");d.append(el("summary",null,"原始資料網址（"+urls.length+" 個）"),ol);for(const u of urls){const li=el("li");li.append(out(u,u));ol.append(li)}kidsS.push(d)}
+  src.replaceChildren(...kidsS);
+  $("t11-body").replaceChildren(top,h3("t11-chg-h","選後異動"),box,h3("t11-26-h","當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"之現任立委"),b26,src);
+  // fit() again once phrase.js has marked the word breaks (its observer runs after this task).
+  $("term11").classList.remove("t11-wait");fit();setTimeout(fit,0);
+ }
+ // Starts loading when the section is within about two screens of the window (at once without IntersectionObserver).
+ function term11Load(L){const sec=$("term11");let started=false;
+  const go=()=>{if(started)return;started=true;
+   Promise.all([load("data/term11-status.json"),members(),load("data/legislators-term11.json").then(j=>j&&j.source||null).catch(()=>null)])
+    .then(([t,ms,src])=>term11(t,L,ms,src)).catch(e=>{console.warn(e);t11fail("立委現況資料讀取失敗，請重新整理。")})};
+  if(typeof IntersectionObserver!=="function"){go();return}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"1500px 0px"});io.observe(sec)}
+
  // Photo credits, in the order the photos appear on the page.
  function photoCredits(j){const box=$("ph-credits"),list=$("ph-list");list.replaceChildren();
   if(!PHOTOS.used.length){box.hidden=true;return}
@@ -593,17 +707,17 @@
  let moved=false;const mark=()=>{moved=true};for(const ev of ["wheel","touchstart","keydown"])addEventListener(ev,mark,{once:true,passive:true});
  const get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(new Error(u)));
  Promise.all([get("data/history-2024.json"),get("data/taiwan-counties-map.json").catch(()=>null),get("data/people-2024-photos.json").catch(()=>null),get("data/history-2024-media.json").catch(()=>null)]).then(([d,geo,people,av])=>{
-  if(!valid(d)){$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media"])$(id).hidden=true;fail("資料檢核未通過，暫不顯示；請查閱中選會選舉資料庫。");return}
+  if(!valid(d)){$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media","term11"])$(id).hidden=true;fail("資料檢核未通過，暫不顯示；請查閱中選會選舉資料庫。");return}
   photos(people,d);
   PRES=d.president;hero(d);president(d.president);countyTable(d.president);countyMap(d.president,geo);
-  composition(d.legislators);partyVotes(d.legislators);regional(d.legislators);indigenous(d.legislators);partyList(d.legislators);allocation(d.legislators);media(av);sources(d);photoCredits(people);
+  composition(d.legislators);partyVotes(d.legislators);regional(d.legislators);indigenous(d.legislators);partyList(d.legislators);allocation(d.legislators);media(av);term11Load(d.legislators);sources(d);photoCredits(people);
   const s=$("status");s.textContent="";s.hidden=true;$("main").classList.remove("loading");fit();
   // ?county=09 (from the results page) selects that county in the presidential table and map; with #president
   // the page scrolls to it. Otherwise the page grew after the first scroll to a #fragment: return to it.
   const code=new URLSearchParams(location.search).get("county"),known=PRES.counties.some(c=>c.code===code),deep=known&&location.hash==="#president";
   if(known)select(code,deep&&!moved?"deep":null);
   if(!deep&&!moved&&location.hash.length>1){let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t)t.scrollIntoView()}
- }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media"])$(id).hidden=true;fail("資料讀取失敗，請重新整理，或直接查閱中選會選舉資料庫。")});
+ }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media","term11"])$(id).hidden=true;fail("資料讀取失敗，請重新整理，或直接查閱中選會選舉資料庫。")});
  let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(fit,150)});
  document.addEventListener("toggle",fit,true);
 })();
