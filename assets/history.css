@@ -330,7 +330,8 @@
    that county's summary above the county table. */
 .loading #pc-map .pm-draw::before{content:"";display:block;max-width:360px;aspect-ratio:360/482;max-height:60vh;margin:0 auto}
 .loading #key{min-height:234px}
-.loading #pres-tickets{min-height:339px}
+.loading #pres-tickets{min-height:283px}
+.loading #pres-bul{min-height:154px}
 .loading #pres-stats{min-height:50px}
 .loading .pc-side{min-height:1425px}
 .loading.pre-county .pc-grid::before{content:"";display:block;height:93px}
@@ -347,13 +348,13 @@
 .loading .pl-wrap{min-height:937px}
 .loading #pl-stats{min-height:44px}
 .loading #pl-elected{min-height:308px}
-@media(max-width:959px){.loading #pres-tickets{min-height:369px}.loading #comp-seats{min-height:557px}.loading #seat-tiles{min-height:395px}.loading .pv-wrap{min-height:370px}
+@media(max-width:959px){.loading #pres-tickets{min-height:313px}.loading #comp-seats{min-height:557px}.loading #seat-tiles{min-height:395px}.loading .pv-wrap{min-height:370px}
  .loading #low-body{min-height:718px}.loading #high-body{min-height:972px}.loading #pl-elected{min-height:496px}}
 @media(max-width:819px){.loading #low-body{min-height:786px}.loading #high-body{min-height:1040px}}
 @media(max-width:767px){.loading #seat-tiles{min-height:441px}.loading #pl-elected{min-height:444px}}
 @media(max-width:739px){.loading #pres-stats{min-height:107px}.loading #comp-seats{min-height:765px}.loading #reg-list{min-height:1058px}.loading.pre-county #reg-list{min-height:525px}
  .loading #low-body{min-height:648px}.loading #high-body{min-height:768px}.loading #pl-stats{min-height:92px}.loading #pl-elected{min-height:514px}}
-@media(max-width:719px){.loading #key{min-height:222px}.loading #pres-tickets{min-height:836px}.loading #high-body{min-height:790px}}
+@media(max-width:719px){.loading #key{min-height:222px}.loading #pres-tickets{min-height:668px}.loading #high-body{min-height:790px}}
 @media(max-width:639px){.loading #key{min-height:451px}.loading #seat-tiles{min-height:462px}}
 @media(max-width:599px){.loading #seat-tiles{min-height:619px}.loading .pv-wrap{min-height:460px}.loading #low-body{min-height:670px}.loading #high-body{min-height:856px}.loading #pl-elected{min-height:618px}.loading.pre-county .pc-grid::before{height:115px}}
 @media(max-width:479px){.loading #pres-stats{min-height:164px}.loading .pc-side{min-height:1442px}.loading #seat-tiles{min-height:664px}.loading .pv-wrap{min-height:435px}
@@ -362,12 +363,19 @@
 @media(max-width:413px){.loading #seat-tiles{min-height:756px}.loading #low-body{min-height:726px}.loading #high-body{min-height:972px}}
 @media(max-width:389px){.loading #reg-summary{min-height:92px}.loading #low-body{min-height:747px}.loading #high-body{min-height:992px}.loading .pl-wrap{min-height:997px}}
 @media(max-width:374px){.loading #low-body{min-height:768px}.loading #high-body{min-height:1014px}}
-@media(max-width:359px){.loading #key{min-height:442px}.loading #pres-tickets{min-height:830px}.loading .pc-side{min-height:1417px}.loading.pre-county .pc-grid::before{height:138px}.loading #seat-tiles{min-height:821px}
+@media(max-width:359px){.loading #key{min-height:442px}.loading #pres-tickets{min-height:662px}.loading .pc-side{min-height:1417px}.loading.pre-county .pc-grid::before{height:138px}.loading #seat-tiles{min-height:821px}
  .loading .comp-grid>.result-table-wrap{min-height:228px}.loading .pv-wrap{min-height:414px}.loading #high-body{min-height:1034px}.loading .pl-wrap{min-height:967px}}
 @media(min-width:740px){.loading.pre-county .pc-grid::before{grid-area:sum;height:97px;margin-bottom:8px}}
 /* The bulletin panel lists (closed panels, one line each) and 影音與公投, measured the same way. */
-.loading #low-bul{min-height:462px}.loading #high-bul{min-height:535px}.loading #pl-bul{min-height:826px}.loading #tv-body{min-height:500px}.loading #audio-body{min-height:44px}.loading #ref-body{min-height:234px}
+.loading #sources{min-height:344px}.loading #src-count::before{content:"本頁使用 000 個檔案。";visibility:hidden}.loading #low-bul{min-height:462px}.loading #high-bul{min-height:535px}.loading #pl-bul{min-height:826px}.loading #tv-body{min-height:500px}.loading #audio-body{min-height:44px}.loading #ref-body{min-height:234px}
 @media(max-width:999px){.loading #tv-body{min-height:544px}}
+@media(max-width:959px){.loading #sources{min-height:365px}}
+@media(max-width:719px){.loading #sources{min-height:386px}}
+@media(max-width:639px){.loading #sources{min-height:407px}}
+@media(max-width:599px){.loading #sources{min-height:449px}}
+@media(max-width:479px){.loading #sources{min-height:470px}}
+@media(max-width:413px){.loading #sources{min-height:512px}}
+@media(max-width:359px){.loading #sources{min-height:546px}}
 @media(max-width:959px){.loading #high-bul{min-height:559px}.loading #audio-body{min-height:64px}}
 @media(max-width:899px){.loading #tv-body{min-height:608px}}
 @media(max-width:819px){.loading #low-bul{min-height:468px}.loading #high-bul{min-height:579px}}
@@ -392,7 +400,7 @@
 .bp-name{font-weight:700;overflow-wrap:anywhere}
 .bp-sl .tag{font-weight:650}
 .bp-what{flex:none;font-size:13px;font-weight:650;color:#274b59;white-space:nowrap}
-.bp-ticket .bp-what{flex:1 1 auto}
+.pres-bul{display:grid;gap:8px;margin:6px 0 18px}
 .bp-party .bp-what{max-width:50%;white-space:normal;text-align:right}
 .bp[open]>.bp-s{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
 .bp-body{padding:2px 12px 10px;color:var(--ink);line-height:1.65;overflow-wrap:anywhere;min-width:0}
@@ -414,6 +422,7 @@
 .bp-list li.bp-wh{list-style:none;margin-left:-1.25em}
 .result-card .bp-body .bp-empty,.bp-empty,.bp-wait{color:var(--muted);font-size:13px}
 .result-card .bp-body .bp-note{font-size:12.5px;color:var(--muted);line-height:1.55}
+.result-card .bp-body .bp-low{margin:8px 0 0;padding:4px 8px;background:#f6f7f5;border-left:3px solid #aab8b8;border-radius:4px;color:var(--ink)}
 .result-card .bp-body .bp-ly{font-size:13.5px;margin:6px 0 0}
 .result-card .bp-body .bp-link{margin:0}
 .result-card .bp-body .bp-link a{display:inline-flex;align-items:center;min-height:36px;font-size:13.5px;font-weight:650}

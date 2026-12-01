@@ -29,7 +29,9 @@ DROP = {      # id -> [(substring of an item to drop, reason)]   e.g. service-of
     "R-09-01-2": [("u7060443", "遊戲網站帳號")],
 }
 ADDRESS_OK = {"R-02-08-1": "Podcast 節目名稱《仁愛路四段507號》，非私人地址"}
-INTRO = {}     # id -> [section indexes that are self-introduction or closing appeal, shown apart from 政見]
+INTRO = {      # id -> [section indexes that are self-introduction or closing appeal, shown as prose before 政見]
+    "P-2": [0],  # two opening paragraphs before the twelve numbered sections
+}
 RECORD = {}    # id -> [section indexes that are self-described past achievements (政績), shown apart from 政見]
 ILLEGIBLE = {} # id -> reason; allows □ in that record (the page notes that the print is unreadable there)
 LOWRES = {"R-16-01-2", "R-16-01-4", "R-16-01-5", "R-16-01-6"}  # 宜蘭縣: 政見 images at about 72 ppi; the page adds a reminder

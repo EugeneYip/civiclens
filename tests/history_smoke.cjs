@@ -262,6 +262,102 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.deepEqual(external,[],"no external requests");assert.deepEqual(errors,[],"no page errors");
    await ctx.close()}
 
+  // ---- Election bulletins (選舉公報): closed panels, loaded when opened; 影音與公投 ----
+  {const {ctx,page,errors,external}=await open(390,844,true);
+   await page.locator("#pres-tickets .ticket").nth(2).waitFor();
+   const loaded=()=>page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>/bulletins-2024|legislators-term11/.test(e.name)).length);
+   assert.equal(await loaded(),0,"no bulletin data before a panel opens");
+   assert.equal(await page.locator("details.bp").count(),3+9+10+16,"panels for the tickets, the indigenous candidates and the parties");
+   assert.equal(await page.locator("details.bp[open]").count(),0,"panels closed by default");
+   const J=f=>page.evaluate(u=>fetch(u).then(r=>r.json()),"data/"+f),flat=t=>t.replace(/\s+/g," ").trim();
+   const has=async(loc,list,label)=>{const t=flat(await loc.innerText());for(const x of list)assert.ok(t.includes(flat(x)),label+" shows "+x)};
+   const [r01,r16,pres,ind,pl,ly]=await Promise.all(["bulletins-2024/regional-01.json","bulletins-2024/regional-16.json","bulletins-2024/president.json","bulletins-2024/indigenous.json","bulletins-2024/party-list.json","legislators-term11.json"].map(J));
+   const WH="〔本項指涉可辨識之第三人違法，依本站原則不刊登全文，請見公報原文〕",src=f=>"公報原件：中選會開放資料〈113選舉公報.zip〉（約 276 MB）內 "+f.path.replace(/^113\//,"");
+   const reqs=[];page.on("request",r=>reqs.push(r.url()));
+   // Regional: one panel per candidate inside the district's expansion, in ballot order
+   const d1=r01.districts.find(d=>d.number===1),wu=d1.candidates.find(c=>c.number===1);
+   await page.locator("#d-01-1 > details > summary").click();
+   const items=page.locator("#d-01-1 .bul details.bp");await items.first().waitFor({state:"attached"});
+   assert.equal(await items.count(),8,"a panel for each of the 8 candidates");
+   assert.equal(await page.locator("#d-01-1 .bul-t").innerText(),"候選人公報資料");
+   const db=await J("history-2024.json"),r1=db.legislators.regional.find(r=>r.county==="01"&&r.number===1);
+   assert.deepEqual(await items.locator("summary").allTextContents(),r1.candidates.map(c=>c.number+"號 "+c.name+(c.elected?"，當選":"")+"，政見、學歷、經歷"),"summaries name each candidate, in ballot order");
+   const wuP=items.nth(0);await wuP.locator("summary").click();
+   assert.deepEqual(await wuP.locator(".bp-t").allInnerTexts(),["政見","學歷","經歷","政績與政見履行"],"four parts in order");
+   await has(wuP.locator(".bp-body"),[wu.policy[0].items[0].text,wu.education[0],wu.experience[0],"第11屆立法委員：2024年2月1日就職","本站尚未收錄經查核的政見履行紀錄",src(d1.file)+"，第 "+wu.page+" 頁","本站逐字轉錄，未查證內容；學歷、經歷為候選人自填","已無法開啟（404）"],"吳思瑤");
+   if(wu.record.length)await has(wuP.locator(".bp-body"),["公報自述政績（候選人自述，本站未查證）",wu.record[0].items[0].text],"吳思瑤 record");
+   assert.equal(await wuP.locator("a",{hasText:"立法院委員資訊 ↗"}).getAttribute("href"),ly.members.find(m=>m.name==="吳思瑤").page);
+   assert.equal(await wuP.locator(".bp-src a").first().getAttribute("href"),r01.source.archive.url,"the source links the CEC archive");
+   // Withheld items (privacy rule) render as muted notes: 侯漢廷 (臺北市第1選舉區 4號) has two
+   const hou=items.filter({hasText:"侯漢廷"});await hou.locator("summary").click();
+   assert.deepEqual(await hou.locator(".bp-wh").allInnerTexts(),[WH,WH],"two withheld placeholders");
+   assert.equal(await hou.locator(".bp-wh").first().evaluate(e=>getComputedStyle(e).color),"rgb(83, 99, 107)","muted");
+   await has(hou,["政見原為圖片，本站依原圖逐字轉錄",d1.candidates.find(c=>c.number===4).experience[0]],"侯漢廷");
+   // 「本筆依本站隱私原則略去」; the county file is fetched once for every district
+   await page.locator("#d-01-2 > details > summary").click();
+   const xiong=page.locator("#d-01-2 .bul details.bp",{hasText:"熊嘉玲"});await xiong.waitFor({state:"attached"});await xiong.locator("summary").click();
+   await has(xiong,["本筆依本站隱私原則略去：網址"],"熊嘉玲");
+   assert.equal(reqs.filter(u=>u.endsWith("/data/bulletins-2024/regional-01.json")).length,1,"one request per county file");
+   // A low-resolution original (宜蘭縣)
+   await page.locator("#reg-county").selectOption("16");
+   await page.locator("#d-16-1 > details > summary").click();
+   const low=page.locator("#d-16-1 .bul details.bp",{hasText:r16.districts[0].candidates.find(c=>c.low_resolution).name});await low.waitFor({state:"attached"});await low.locator("summary").click();
+   assert.equal(await low.locator(".bp-low").innerText(),"公報原圖解析度低，個別字可能有誤，請以公報原件為準。");
+   // President: one panel per ticket for both candidates; 學歷 and 經歷 from the CEC's CSV
+   const lai=pres.tickets.find(t=>t.number===2),tp=page.locator("#pres-bul details.bp").nth(1);
+   assert.equal(await tp.locator("summary .bp-what").innerText(),"政見、學歷、經歷");assert.equal(await tp.locator("summary").textContent(),"2號 賴清德・蕭美琴：政見、學歷、經歷");
+   await tp.locator("summary").click();await tp.locator(".bp-sec").first().waitFor();
+   await has(tp,["登記方式：民主進步黨推薦",lai.headline,lai.policy[0].items[0].text,"總統候選人 賴清德",lai.president.education[0],"副總統候選人 蕭美琴",lai.vice.experience[0],src(pres.source.file)+"，第 "+lai.page+" 頁","學歷、經歷：中選會開放資料〈bulletin.csv〉"],"ticket 2");
+   assert.equal(await tp.locator("a",{hasText:"bulletin.csv"}).getAttribute("href"),pres.source.csv.url);
+   // Indigenous: a list under each table; the first panel opened loads both races
+   assert.equal(await page.locator("#low-bul details.bp").count(),9);assert.equal(await page.locator("#high-bul details.bp").count(),10);
+   const zheng=page.locator("#low-bul details.bp",{hasText:"鄭天財"});await zheng.locator("summary").click();await zheng.locator(".bp-sec").first().waitFor();
+   const zr=ind.lowland.candidates.find(c=>c.name.startsWith("鄭天財"));
+   await has(zheng,[zr.education[0],zr.experience[0],"第11屆立法委員：2024年2月1日就職",src(ind.lowland.file)],"鄭天財");
+   assert.ok(await page.locator("#high-bul details.bp").first().locator(".bp-sec").count()>0,"the highland panels are filled from the same file");
+   // Party list: the parties' platforms and registered lists
+   assert.equal(await page.locator("#pl-bul details.bp").count(),16,"one panel per party");
+   const dpp=page.locator("#pl-bul details.bp",{hasText:"民主進步黨"});await dpp.locator("summary").click();await dpp.locator(".bp-nom").first().waitFor();
+   assert.equal(await dpp.locator(".bp-nom").count(),34,"民主進步黨 registered 34 nominees");
+   assert.equal(await dpp.locator(".bp-nom .tag",{hasText:/^當選$/}).count(),13,"13 elected");
+   const nom=n=>dpp.locator(".bp-nom",{has:page.locator(".pl-name",{hasText:n})});
+   await has(nom("王正旭"),["遞補，2024年2月19日就職"],"王正旭");await has(nom("游錫堃"),["當選","2024年2月2日 辭職"],"游錫堃");
+   assert.equal(await nom("林月琴").locator(".rk").innerText(),"第1名");
+   const dn=pl.parties.find(p=>p.party==="民主進步黨").nominees.find(n=>n.rank===34);await has(nom(dn.name),[dn.education[0]||"公報此欄空白",dn.experience[0]||"公報此欄空白"],"rank 34");
+   const tpp=page.locator("#pl-bul details.bp",{hasText:"台灣民眾黨"});await tpp.locator("summary").click();await tpp.locator(".bp-nom").first().waitFor();
+   await has(tpp.locator(".bp-nom",{has:page.locator(".pl-name",{hasText:"李貞秀"})}),["遞補，2026年2月3日就職；2026年4月13日 開除黨籍"],"李貞秀");
+   await has(tpp.locator(".bp-nom",{has:page.locator(".pl-name",{hasText:"黃國昌"})}),["當選","2026年2月1日 辭職"],"黃國昌");
+   const zd=page.locator("#pl-bul details.bp",{hasText:"制度救世島"});await zd.locator("summary").click();
+   await has(zd,["本筆依本站隱私原則略去：網址"],"制度救世島");assert.equal(await zd.locator(".bp-wh").count(),1);
+   // 影音與公投: seven CEC recordings linked (not embedded), the referendum statement and its basis
+   assert.ok((await page.locator(".toc").innerText()).includes("影音與公投"));assert.equal(await page.locator('.toc a[href="#media"]').count(),1);
+   assert.ok((await page.locator(".lede-ref").innerText()).includes("113年1月13日未舉行全國性公民投票。"));
+   const vids=page.locator('#media a[href^="https://www.youtube.com/watch?v="]');
+   assert.equal(await vids.count(),7,"seven recordings");
+   assert.ok(await vids.evaluateAll(a=>a.every(x=>x.firstChild.textContent==="觀看錄影（中選會 YouTube）↗"&&x.querySelector(".sr").textContent.startsWith("：第"))),"link wording; the title follows for screen readers");
+   assert.ok(await vids.evaluateAll(a=>a.every(x=>x.target==="_blank"&&x.rel.includes("noopener")&&x.textContent.length>20)),"new tab, titled for screen readers");
+   assert.equal(await page.locator("iframe").count(),0,"no embedded video");
+   assert.equal(await page.locator("#tv-body .tv").first().locator("time").innerText(),"2023年12月20日（三）19:00");
+   const ref=await page.locator("#ref-body").innerText();
+   for(const x of ["113年1月13日未舉行全國性公民投票。","公民投票法第23條","八月第四個星期六"])assert.ok(ref.includes(x),"referendum box shows "+x);
+   assert.ok((await page.locator("#ref-body a").first().getAttribute("href")).startsWith("https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=D0020050&lnndate=20190621"));
+   assert.equal(await page.locator('#ref-body a[href="https://db.cec.gov.tw/static/referendums/list/N.json"]').count(),1);
+   for(const x of ["區域立委政見發表會由各直轄市、縣市選舉委員會辦理，本站尚未收錄"])assert.ok((await page.locator("#tv-body").innerText()).includes(x));
+   assert.ok((await page.locator("#audio-body").innerText()).includes("有聲選舉公報：尚未取得"));
+   const levels=await page.locator("h1,h2,h3,h4,h5,h6").evaluateAll(a=>a.map(h=>+h.tagName[1]));
+   assert.ok(levels.every((l,i)=>i===0||l<=levels[i-1]+1),"no skipped heading levels with the panels filled");
+   const own=await page.locator(".bp-t, .bul-t, .bul-h, .bp-src, .bp-empty, .bp-note, #media").allInnerTexts();assert.ok(!own.some(t=>SIMPLIFIED.test(t)),"no Simplified characters in the site's own wording");
+   await noOverflow(page,"390 panels open");await regionsOk(page,"390 panels open");
+   assert.deepEqual(external,[],"no external requests");assert.deepEqual(errors,[],"no page errors");
+   await ctx.close()}
+  // A county whose bulletin file cannot be fetched
+  {const {ctx,page,errors}=await open(390,844,true,PAGE,null,{block:["data/bulletins-2024/regional-01.json"]});
+   await page.locator("#d-01-1").waitFor();await page.locator("#d-01-1 > details > summary").click();
+   await page.locator("#d-01-1 .bul",{hasText:"本縣市公報資料尚未收錄"}).waitFor();
+   assert.equal(await page.locator("#d-01-1 details.bp").count(),0,"no panels without the file");
+   assert.ok(await page.locator("#d-01-1 table").isVisible(),"the vote table is still shown");
+   assert.deepEqual(errors,[]);await ctx.close()}
+
   // ---- 320px phone and 1280px desktop: layout, a deep link and the map ----
   {const {ctx,page,errors}=await open(320,640,true,PAGE+"?county=08");
    await page.locator("#pres-tickets .ticket").nth(2).waitFor();
@@ -271,6 +367,11 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    await noOverflow(page,"320");await regionsOk(page,"320");
    for(const d of await page.locator("details").all())await d.evaluate(x=>{x.open=true});
    await noOverflow(page,"320 all open");await regionsOk(page,"320 all open");
+   // Bulletin panels filled and open: long prose and archive paths wrap
+   await page.locator("#d-08-2 .bul details.bp").first().waitFor({state:"attached"});await page.locator("#pl-bul .bp-nom").first().waitFor({state:"attached"});
+   await page.locator("#low-bul .bp-sec").first().waitFor({state:"attached"});await page.locator("#pres-bul .bp-sec").first().waitFor({state:"attached"});
+   for(const d of await page.locator("details").all())await d.evaluate(x=>{x.open=true});
+   await noOverflow(page,"320 panels open");
    assert.deepEqual(errors,[]);await ctx.close()}
   {const {ctx,page,errors}=await open(1280,900,false);
    await page.locator("#pc-map svg a").nth(21).waitFor();
@@ -287,6 +388,9 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok((await page.locator("#pc-summary").innerText()).includes("花蓮縣得票最多：3號 侯友宜・趙少康"),"summary of the clicked county");
    assert.equal(await page.locator("#pc-summary a").getAttribute("href"),"results.html?county=15&office=chief");
    await noOverflow(page,"1280");await regionsOk(page,"1280");
+   const tk=page.locator("#pres-bul details.bp").first();await tk.locator("summary").click();await tk.locator(".bp-sec").first().waitFor();
+   const [pw,tw]=await page.evaluate(()=>[document.querySelector("#pres-bul details.bp").getBoundingClientRect().width,document.getElementById("pres-tickets").getBoundingClientRect().width]);assert.ok(Math.abs(pw-tw)<2,"1280: ticket panels sit below the cards at full width ("+pw+" vs "+tw+")");
+   await noOverflow(page,"1280 panel open");
    assert.deepEqual(errors,[]);await ctx.close()}
 
   // ---- Deep links from the results page: ?county=09#president (縣市長) and ?county=09#regional (議員) ----
@@ -302,6 +406,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#pc-summary a").getAttribute("href"),"results.html?county=09&office=chief");
    assert.equal(await page.locator("#pc-summary a").innerText(),"115年彰化縣長選舉結果 →");
    assert.equal(await page.evaluate(()=>document.activeElement===document.body),true,w+": focus is not moved");
+   assert.ok(page.url().endsWith("?county=09#president"),w+": the address keeps its fragment");
    await page.keyboard.press("Tab");
    assert.equal(await page.evaluate(()=>document.activeElement.closest("#pc-summary")!==null),true,w+": after the #president fragment, Tab reaches the summary's link first");
    assert.equal(await page.locator("#reg-county").inputValue(),"09");

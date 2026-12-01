@@ -100,15 +100,15 @@
 
  // ---- President and Vice President ----
  function president(P){
-  const ol=$("pres-tickets"),cards=[];ol.replaceChildren();
+  const ol=$("pres-tickets");ol.replaceChildren();
   for(const t of P.national.tickets){
    const li=el("li","ticket"),top=el("div","tk-top"),names=el("div","tk-names"+(PHOTOS.ticket?" has-ph":"")),pp=el("p","tk-party"),votes=el("p","tk-votes"),v=el("span","tk-v"),gauge=el("div","tk-bar"),fill=el("span");
    top.append(el("span","tk-no",t.number+"號"));if(t.elected)top.append(el("span","tag tag-el","當選"));
    for(const [role,who] of [["總統",t.president],["副總統",t.vice]]){const d=el("p","tk-person");if(PHOTOS.ticket)d.append(photo(who,true));d.append(el("span","tk-role",role),el("span","tk-name",who));names.append(d)}
    pp.append(party(t.party));v.append(el("b",null,num(t.votes))," 票");votes.append(v,el("span","tk-pct",pct(t.percent)));
    gauge.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);gauge.append(fill);
-   li.style.setProperty("--pc",col(t.party));li.append(top,names,pp,votes,gauge);ol.append(li);cards.push(li)}
-  presidentBulletins(P,cards);stats($("pres-stats"),P.national);
+   li.style.setProperty("--pc",col(t.party));li.append(top,names,pp,votes,gauge);ol.append(li)}
+  presidentBulletins(P);stats($("pres-stats"),P.national);
  }
  // The ticket with the most votes in a county, or null on a tie (none in this election).
  function leader(c){const m=Math.max(...c.tickets.map(t=>t.votes)),top=c.tickets.filter(t=>t.votes===m);return top.length===1?top[0]:null}
@@ -144,7 +144,9 @@
   if(nt)line.append("得票最多：",el("span","nw",ticketName(nt)),"（",pn(nt.party,false),"），",el("span","nw",pct(t.percent)),"（",el("span","nw",num(t.votes)+" 票"),"）；");else line.append("各組得票相同；");
   line.append(el("span","nw","投票率 "+pct(c.turnout)),"。");link2026(l,c,"chief");go.append(l);box.replaceChildren(line,go);box.hidden=false;
   if(scroll==="row")row.scrollIntoView({block:"nearest",behavior:motion()});
-  else if(scroll==="deep"){const m=8,top=box.getBoundingClientRect().top+scrollY-m,r=row.getBoundingClientRect(),bottom=r.bottom+scrollY+m;
+  // The ticket panels' summaries come before the county summary in the page: a fragment navigation to the summary
+  // (then the address restored) makes Tab start there, so its link stays the first stop after the deep link.
+  else if(scroll==="deep"){try{const u=location.href;location.replace("#pc-summary");history.replaceState(history.state,"",u)}catch{}const m=8,top=box.getBoundingClientRect().top+scrollY-m,r=row.getBoundingClientRect(),bottom=r.bottom+scrollY+m;
    scrollTo({top:Math.max(0,bottom-top<=innerHeight?top:r.top+scrollY-(innerHeight-r.height)/2),behavior:motion()})}
  }
  // Map views: 「得票最多」 colours each county by the leading ticket's party; 「N號得票率」 shades it by that ticket's
@@ -421,8 +423,7 @@
   for(const x of r.intro){if(x.heading)s.append(el("p","bp-g",x.heading));const t=prose(x.items);if(t)s.append(el("p",t===WITHHELD?"bp-wh":"bp-intro",t))}
   sections(s,r.policy,level+1);
   if(!r.headline&&!r.intro.length&&!r.policy.length)s.append(el("p","bp-empty",r.record.length?"公報政見欄僅列"+who+"自述之過往成果，見「政績與政見履行」。":"公報此欄空白"));
-  const notes=[];if(r.image_policy===true)notes.push("政見原為圖片，本站依原圖逐字轉錄");if(r.low_resolution===true)notes.push("公報原圖解析度低，個別字可能有誤，請以公報原文為準");
-  if(notes.length)s.append(el("p","bp-note",notes.join("；")+"。"));
+  if(r.image_policy===true)s.append(el("p","bp-note","政見原為圖片，本站依原圖逐字轉錄。"));
   return s}
  // 學歷 or 經歷 of one or more people (the president's panel covers the ticket).
  function listPart(level,title,people,key){const s=bsec(level,title);
@@ -436,7 +437,9 @@
   if(r.record.length){s.append(el("p","bp-lab","公報自述政績（"+who+"自述，本站未查證）"));sections(s,r.record,99)}
   for(const m of ms){s.append(term(m,false));const a=lyLink(m);if(a){const p=el("p","bp-link");p.append(a);s.append(p)}}
   s.append(el("p","bp-empty","本站尚未收錄經查核的政見履行紀錄"));return s}
- function omittedNote(r){return r.omitted&&r.omitted.length?el("p","bp-note","本筆依本站隱私原則略去："+r.omitted.join("、")+"。"):null}
+ // Notes on the whole record: a low-resolution original opens the panel; what the privacy rule left out precedes the source.
+ const lowNote=r=>r.low_resolution===true?[el("p","bp-note bp-low","公報原圖解析度低，個別字可能有誤，請以公報原件為準。")]:[];
+ const recordNotes=r=>r.omitted&&r.omitted.length?[el("p","bp-note","本筆依本站隱私原則略去："+r.omitted.join("、")+"。")]:[];
  function sourcePart(src,file,pages,extra){const box=el("div","bp-src"),p=el("p"),a=el("a",null,"113選舉公報.zip");a.href=src.archive.url;
   p.append("公報原件：中選會開放資料〈",a,"〉（約 "+Math.round(src.archive.bytes/1e6)+" MB）內 ",el("span","bp-path",file.path.replace(/^113\//,"")),"，第 "+pages.join("、")+" 頁。");
   box.append(p);if(extra)box.append(extra);
@@ -448,9 +451,9 @@
  function candSummary(s,c){const l=el("span","bp-sl");l.append(el("span","bp-no",c.number+"號"),sr(" "),cname(c.name,"bp-name"));if(c.elected)l.append(sr("，"),el("span","tag","當選"));s.append(l,sr("，"),...what("政見、學歷、經歷"))}
  // One candidate's panel body: 政見, 學歷, 經歷, 政績與政見履行, then the source.
  function candBody(b,rec,o){const people=o.people||[rec];
-  b.replaceChildren();if(o.lead)b.append(o.lead);
+  b.replaceChildren(...lowNote(rec));if(o.lead)b.append(o.lead);
   b.append(policyPart(rec,o.level,"候選人"),listPart(o.level,"學歷",people,"education"),listPart(o.level,"經歷",people,"experience"),recordPart(rec,o.level,o.terms||[],"候選人"));
-  const om=omittedNote(rec);if(om)b.append(om);b.append(sourcePart(o.src,o.file,[rec.page],o.extra))}
+  b.append(...recordNotes(rec),sourcePart(o.src,o.file,[rec.page],o.extra))}
  // Panels that share one file: the first one opened loads it for all of them; fill(panel, data) renders each.
  function lazy(panels,get,fill){let state=0;
   const go=()=>{if(state)return;state=1;for(const p of panels)wait(p.b);
@@ -458,8 +461,9 @@
   for(const p of panels){wait(p.b);p.d.addEventListener("toggle",()=>{if(p.d.open)go()})}}
  const missing=(b,t)=>b.replaceChildren(el("p","bp-empty",t||"本筆公報資料尚未收錄"));
  // President: one panel under each ticket for both candidates; 學歷 and 經歷 come from the CEC's bulletin CSV.
- function presidentBulletins(P,cards){
-  const panels=P.national.tickets.map((t,i)=>{const p=shell("bp-ticket");p.s.append(...what("政見、學歷、經歷",t.number+"號 "+t.president+"・"+t.vice));cards[i].append(p.d);return {...p,t}});
+ function presidentBulletins(P){
+  // Below the three ticket cards, full width, so the long texts read comfortably on wide screens.
+  const box=$("pres-bul");box.replaceChildren();const panels=P.national.tickets.map((t,i)=>{const p=shell("bp-ticket"),l=el("span","bp-sl");l.append(el("span","bp-no",t.number+"號"),sr(" "),el("span","bp-name",t.president+"・"+t.vice));p.s.append(l,sr("："),...what("政見、學歷、經歷"));box.append(p.d);return {...p,t}});
   lazy(panels,()=>load("data/bulletins-2024/president.json"),(p,j)=>{
    if(j===null)return missing(p.b,"公報資料尚未收錄");
    const t=p.t,rec=j&&okSource(j.source)&&okFile(j.source.file)&&Array.isArray(j.tickets)&&j.tickets.find(x=>!!x&&x.number===t.number&&okPolicy(x)&&okPerson(x.president)&&okPerson(x.vice)&&same(x.president.name,t.president)&&same(x.vice.name,t.vice)&&count(x.page));
@@ -499,7 +503,7 @@
    if(j===null)return missing(p.b,"公報資料尚未收錄");
    const x=p.x,rec=j&&okSource(j.source)&&okFile(j.source.file)&&Array.isArray(j.parties)&&j.parties.find(r=>okPolicy(r)&&r.number===x.number&&r.party===x.party&&Array.isArray(r.pages)&&r.pages.length>0&&r.pages.every(n=>count(n)&&n>0)&&Array.isArray(r.nominees)&&r.nominees.every(n=>okPerson(n)&&count(n.rank)));
    if(!rec)return missing(p.b);
-   p.b.replaceChildren(policyPart(rec,5,"政黨"));
+   p.b.replaceChildren(...lowNote(rec),policyPart(rec,5,"政黨"));
    if(rec.record.length){const s=bsec(5,"政績");s.append(el("p","bp-lab","公報自述政績（政黨自述，本站未查證）"));sections(s,rec.record,99);p.b.append(s)}
    const noms=[...rec.nominees].sort((a,b)=>a.rank-b.rank),s=bsec(5,"登記名單（"+num(noms.length)+" 人）"),ol=el("ol","bp-noms");
    for(const n of noms){const li=el("li","bp-nom"),h=el("p","bp-nh"),dl=el("dl","bp-dl"),won=pl.elected.find(e=>e.party===x.party&&e.rank===n.rank&&same(e.name,n.name)),m=memberOf(ms,n.name,x.party);
@@ -509,7 +513,7 @@
     if(m&&(won?m.left:m.elected_2024!==true)){const t=el("p","bp-ly");if(won)t.append(el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")),"。");else{t.append(el("span","nw","遞補，"+ymd(m.onboard)+"就職"));if(m.left)t.append("；",el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")));t.append("。")}li.append(t)}
     if(m&&(won||m.elected_2024!==true)){const a=lyLink(m);if(a){const q=el("p","bp-link");q.append(a);li.append(q)}}
     ol.append(li)}
-   s.append(ol);p.b.append(s);const om=omittedNote(rec);if(om)p.b.append(om);
+   s.append(ol);p.b.append(s,...recordNotes(rec));
    p.b.append(sourcePart(j.source,j.source.file,rec.pages))})}
 
  // ---- 影音與公投 (data/history-2024-media.json): the CEC's televised presentations, audio bulletins, referendum ----
