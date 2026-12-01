@@ -291,9 +291,11 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    if(wu.record.length)await has(wuP.locator(".bp-body"),["公報自述政績（候選人自述，本站未查證）",wu.record[0].items[0].text],"吳思瑤 record");
    assert.equal(await wuP.locator("a",{hasText:"立法院委員資訊 ↗"}).getAttribute("href"),ly.members.find(m=>m.name==="吳思瑤").page);
    assert.equal(await wuP.locator(".bp-src a").first().getAttribute("href"),r01.source.archive.url,"the source links the CEC archive");
-   // Withheld items (privacy rule) render as muted notes: 侯漢廷 (臺北市第1選舉區 4號) has two
+   // Withheld items (privacy rule) render as muted notes, as many as the data hold: 侯漢廷 (臺北市第1選舉區 4號)
    const hou=items.filter({hasText:"侯漢廷"});await hou.locator("summary").click();
-   assert.deepEqual(await hou.locator(".bp-wh").allInnerTexts(),[WH,WH],"two withheld placeholders");
+   const houRec=d1.candidates.find(c=>c.name==="侯漢廷"),houN=JSON.stringify(houRec).split(WH).length-1;
+   assert.ok(houN>=2&&houN===houRec.withheld,"the data mark "+houN+" withheld items for 侯漢廷");
+   assert.deepEqual(await hou.locator(".bp-wh").allInnerTexts(),Array(houN).fill(WH),"one placeholder per withheld item");
    assert.equal(await hou.locator(".bp-wh").first().evaluate(e=>getComputedStyle(e).color),"rgb(83, 99, 107)","muted");
    await has(hou,["政見原為圖片，本站依原圖逐字轉錄",d1.candidates.find(c=>c.number===4).experience[0]],"侯漢廷");
    // 「本筆依本站隱私原則略去」; the county file is fetched once for every district
