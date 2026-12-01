@@ -525,7 +525,7 @@
   for(const p of m.presentations){const li=el("li","tv"),when=el("p","tv-when"),t=el("time"),[y,mo,d]=p.date.split("-").map(Number),go=el("p","tv-go"),a=out(p.video,"觀看錄影（中選會 YouTube）↗");
    t.dateTime=p.date+"T"+p.time+"+08:00";t.textContent=ymd(p.date)+"（"+WD[new Date(Date.UTC(y,mo-1,d)).getUTCDay()]+"）"+p.time;
    when.append(t,"・",el("span","nw",p.broadcaster));a.append(sr("："+p.title));go.append(a);
-   li.append(when,el("p","tv-title",p.title),el("p","tv-el",ELECTION[p.election]),go);ol.append(li)}
+   li.append(when,el("p","tv-title",p.title),go);ol.append(li)}
   const src=el("p","note");src.append("日程依中選會公告：",out(S.schedule,"電視政見發表會日程 ↗"),"、",out(S.press_release,"新聞稿 ↗"));
   if(okHttps(S.media_index,"2024.cec.gov.tw"))src.append("；",out(S.media_index,"113年選舉專區影音 ↗"));src.append("。");
   const ch=typeof S.channel==="string"&&/^(.+?)（(https:\/\/www\.youtube\.com\/[^）\s]+)）$/.exec(S.channel);
