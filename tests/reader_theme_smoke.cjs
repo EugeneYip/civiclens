@@ -79,6 +79,12 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
      const s=ch.map(c=>c[0]).join("");for(const m of s.matchAll(/「[^「」\s]{2,6}」/g))for(let i=m.index+1;i<m.index+m[0].length-2;i++)if(ch[i][1]!=null&&ch[i+1][1]!=null&&ch[i+1][1]>ch[i][1]+4)out.push(m[0])}
      return out});
    for(const w of [320,340,360,390]){await p.setViewportSize({width:w,height:700});await p.waitForTimeout(100);assert.deepEqual(await split(),[],"no short quotation splits at "+w+"px")}
+   // The results page keeps the CEC marks with their words (「◎當選」「●婦女保障當選」 once split after the symbol).
+   await p.goto(BASE+"results.html",{waitUntil:"networkidle"});
+   for(const w of [320,340,360,390]){await p.setViewportSize({width:w,height:700});await p.waitForTimeout(100);
+    const tops=await p.locator(".result-card p .nw").evaluateAll(es=>es.filter(e=>/^[◎●]/.test(e.textContent)).map(e=>e.getClientRects().length));
+    assert.ok(tops.length===2&&tops.every(n=>n===1),"marked terms stay on one line at "+w+"px")}
+   await p.goto(BASE+"gazettes.html?county=63000&office=council",{waitUntil:"networkidle"});await p.locator("#pdf-hint").waitFor();
    assert.equal(await p.locator("#pdf-hint").evaluate(e=>e.textContent),"手機瀏覽器多無法在頁內翻閱 PDF，請點「開啟原始 PDF」，以裝置的檢視器閱讀；仍可按「在本頁載入」嘗試。","the hint text is unchanged");
    await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
