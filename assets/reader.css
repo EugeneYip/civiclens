@@ -92,3 +92,8 @@ header strong{margin:0 auto}
 /* Official PDFs keep their own colours in dark mode. */
 iframe{color-scheme:light}
 .nf-lead{color:var(--muted);font-size:15px}.nf-links{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}.nf-links li{border-bottom:1px solid var(--line);padding:4px 0 10px}.nf-links a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:700}.nf-links span{display:block;font-size:13px;color:var(--muted)}
+/* Inline lists whose 「·」 separators never start or end a line: each item draws its dot before it (empty alternative text,
+   so names are unchanged; a real space between items keeps copied text apart and the dot overlaps that space), and the list
+   is shifted left by one dot, so the dot that would start a line falls
+   outside the clip. The clip keeps 4px on the left (and 8px elsewhere) for focus rings. */
+.seps{display:block;margin-left:-.85em;clip-path:inset(-8px -8px -8px calc(.85em - 4px))}.seps>span{display:inline-block}.seps>span::before{content:"·";content:"·"/"";display:inline-block;width:1.1em;margin-left:-.25em;text-align:center;color:var(--muted)}
