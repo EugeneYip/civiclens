@@ -98,6 +98,10 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     assert.ok(tops.length===2&&tops.every(n=>n===1),"marked terms stay on one line at "+w+"px")}
    await p.goto(BASE+"gazettes.html?county=63000&office=council",{waitUntil:"networkidle"});await p.locator("#pdf-hint").waitFor();
    assert.equal(await p.locator("#pdf-hint").evaluate(e=>e.textContent),"手機瀏覽器多無法在頁內翻閱 PDF，請點「開啟原始 PDF」，以裝置的檢視器閱讀；仍可按「在本頁載入」嘗試。","the hint text is unchanged");
+   // A wide window whose browser has no PDF viewer is a desktop browser, not a phone, and the hint says so.
+   {const dx=await browser.newContext({viewport:{width:1280,height:900}}),q=await dx.newPage();await q.addInitScript(()=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>false}));await q.route("**/*",local);
+    await q.goto(BASE+"gazettes.html",{waitUntil:"networkidle"});await q.locator("#pdf-hint").waitFor();
+    assert.ok((await q.locator("#pdf-hint").textContent()).startsWith("此瀏覽器無法在頁內顯示 PDF，請點"),"desktop hint without a PDF viewer");await dx.close()}
    await ctx.close()}
   // Districts page: wrapped winner names hang under the first name (not under the 當選 label); results page: the prior-term
   // note shows its date as 「2022年11月26日」.
