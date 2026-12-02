@@ -61,7 +61,7 @@ CHROME_BIN=/path/to/chrome node tests/browser_smoke.cjs
 部署（commit 已推送至開發分支）：
 
 ```bash
-scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main → 輪詢正式網站，直到逐位元組相符
+scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀 check-runs）→ 快轉 main → 輪詢正式網站，直到逐位元組相符
 ```
 
 - **下載檔視為不可信資料**：每批放在獨立目錄，路徑以參數傳入，以 `python3 -I` 執行。
@@ -112,6 +112,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main �
 - **PDF 內嵌**：手機瀏覽器（及 `navigator.pdfViewerEnabled` 為 false 者）多無法在頁內翻閱 PDF；公報閱讀器在此情況不自動內嵌，改以「開啟原始 PDF」為主要動作。
 - **首頁延後載入**：網址未指定縣市時，候選人區（預設臺北市）要等捲動接近 `#directory` 才載入；首長政見資料要等展開候選人或開啟比較才下載。測試或截圖須先捲動到該區，或在網址帶 `county` 參數。
 - **連結、按鈕、表頭內的斷行**：這些元素的文字會成為無障礙名稱，`<wbr>` 會使名稱多出空格（例如「小民參政歐巴桑 聯盟」）。`scripts/phrase.js` 改以 `span.pw` 包住詞段，再由 CSS 於兩段之間插入替代文字為空的零寬空格（`content:"\200b"/""`）；本身為 flex 或 grid 的連結與按鈕不處理，以免複製文字多出換行。
+- **測試名稱以瀏覽器為準**：CI 固定 `playwright-core@1.52.0`，其 `getByRole` 名稱計算不支援 CSS 替代文字；驗證無障礙名稱時讀取瀏覽器無障礙樹（CDP `Accessibility.getFullAXTree`）。推送前可先以同版 Playwright 執行瀏覽器測試。
 - **改列前查重**：把政見改列為「非政見」之前，先確認同一文字未在其他段落出現。
 
 ## 8. 交接時的待辦

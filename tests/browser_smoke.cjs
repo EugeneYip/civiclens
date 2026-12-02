@@ -44,6 +44,10 @@ const assert = require("node:assert/strict");
   assert.equal(await page.locator("p.h24 a wbr").count(),2,"the 2024 link breaks only between words");
   assert.equal(await page.locator("#county").inputValue(),"17");
   assert.equal(decodeURIComponent(await page.locator("#original").getAttribute("href")),"https://bulletin.cec.gov.tw/01選舉公報/04縣市長/115年/澎湖縣縣長.pdf");
+  // Whenever the reader does not embed the PDF (a narrow screen, or a browser without a PDF viewer at any width), 「開啟原始 PDF」 is the primary action.
+  for(const width of [390,1280]){await page.setViewportSize({width,height:844});await page.goto("http://127.0.0.1:8765/gazettes.html?county=17&office=chief",{waitUntil:"networkidle"});await page.locator("#original").waitFor();
+   assert.ok(await page.evaluate(()=>document.getElementById("original").classList.contains("primary")===(navigator.pdfViewerEnabled===false||innerWidth<700)&&document.getElementById("pdf-hint").hidden===!document.getElementById("original").classList.contains("primary")),"the primary style follows the same decision as the phone hint at "+width+"px")}
+  await page.setViewportSize({width:390,height:844});
   await page.goto("http://127.0.0.1:8765/?county=01&office=chief&candidate=01-chief-5",{waitUntil:"networkidle"});
   const jwa=page.locator("#person-01-chief-5");await jwa.waitFor();if(await jwa.locator(".profile-fields").count()===0)await jwa.locator(".person-open").click();
   await jwa.getByText("提供1萬戶婚育居住資源",{exact:true}).waitFor();
@@ -389,7 +393,11 @@ const assert = require("node:assert/strict");
    const longTh=pp.locator("th",{hasText:"小民參政歐巴桑聯盟"}).first();await longTh.waitFor();
    assert.ok(await longTh.locator(".pw").count()>=2,"the party name is split into word spans");
    assert.ok(await longTh.evaluate(t=>t.getClientRects()[0].height>30&&[...t.querySelectorAll(".pw")].every(s=>[...s.getClientRects()].filter(r=>r.width>2).length===1)),"the name wraps at 320px, and only between words");
-   assert.ok(await pp.getByRole("rowheader",{name:"小民參政歐巴桑聯盟",exact:true}).count()>=1,"the row header keeps the plain party name as its accessible name");
+   // Read the name from the browser's accessibility tree, which screen readers use; Playwright's own name computation
+   // (1.52, as pinned in CI) does not understand CSS alternative text (content:"\200b"/"").
+   const axTree=await(await pp.context().newCDPSession(pp)).send("Accessibility.getFullAXTree");
+   const longNames=axTree.nodes.filter(n=>n.role&&n.role.value==="rowheader"&&n.name&&/歐巴桑/.test(n.name.value)).map(n=>n.name.value);
+   assert.ok(longNames.length&&longNames.every(n=>n==="小民參政歐巴桑聯盟"),"the row header keeps the plain party name as its accessible name: "+longNames.join("｜"));
    await pp.setViewportSize({width:1280,height:800});await pp.goto("http://127.0.0.1:8765/results.html?county=11&office=council&district=1",{waitUntil:"networkidle"});await pp.locator("#council-map svg").waitFor();
    assert.ok(await pp.locator(".result-side").evaluate(e=>e.classList.contains("stick")),"map column sticks when it fits the screen");await dp.close()}
   const rp=await ctx.newPage();await rp.clock.install({time:new Date("2026-11-28T20:00:00+08:00")});

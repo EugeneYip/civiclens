@@ -4,12 +4,11 @@
 # LIVE / NOCHANGE / ADAPTER_FAIL / BUILD_FAIL / REF_FAIL / MAP_FAIL / TEST_FAIL / CI_FAIL / NOT_FF.
 # Nothing is published unless every step passes; on failure the data files are restored.
 # Usage (loop example): for n in $(seq 1 12); do sleep 540; scripts/ops/refresh_results.sh; done
-# Environment: WORK (scratch directory for downloaded pages; untrusted data), BRANCH, RUNS_API, SITE,
+# Environment: WORK (scratch directory for downloaded pages; untrusted data), BRANCH, CHECKS_API (ci_status.sh), SITE,
 #   COMMIT_TRAILER (optional extra commit-message paragraph, e.g. co-author lines).
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 WORK=${WORK:-${TMPDIR:-/tmp}/civiclens-results}; BRANCH=${BRANCH:-$(git branch --show-current)}
-RUNS_API=${RUNS_API:-https://api.github.com/repos/EugeneYip/civiclens/actions/runs}
 SITE=${SITE:-https://civiclens.eugeneyip.net}
 FILES="data/results-snapshot.json data/referendum-result.json data/results-map.json"
 R=$WORK/r_$(date -u +%H%M); rm -rf "$R"; mkdir -p "$WORK"
@@ -28,13 +27,10 @@ git commit -q -m "Update official CEC vote counts: $SUM" ${COMMIT_TRAILER:+-m "$
 SHA=$(git rev-parse HEAD)
 for i in 1 2 3 4; do git push -q -u origin "$BRANCH" 2>/dev/null && break; sleep $((i*3)); done
 for i in $(seq 1 30); do
-  L=$(curl -s "$RUNS_API?head_sha=$SHA&event=push" | python3 -c "import json,sys
-try: r=json.load(sys.stdin)['workflow_runs']
-except Exception: print('0'); sys.exit()
-print(len(r),' '.join(x['status']+':'+str(x['conclusion']) for x in r))")
-  N=${L%% *}; if [ "$N" -ge 2 ] && ! echo "$L" | grep -q -e queued -e in_progress -e waiting; then break; fi; sleep 45
+  L=$(scripts/ops/ci_status.sh "$SHA")
+  N=${L%% *}; if [ "$N" -ge 2 ] && ! echo "$L" | grep -q -e queued -e in_progress -e waiting -e requested -e pending; then break; fi; sleep 45
 done
-echo "$L" | grep -q -e failure -e cancelled -e ':None' && { echo "CI_FAIL ${SHA:0:7} $L"; exit 1; }
+echo "$L" | grep -q -e failure -e cancelled -e timed_out -e action_required -e ':None' && { echo "CI_FAIL ${SHA:0:7} $L"; exit 1; }
 [ "${L%% *}" -ge 2 ] 2>/dev/null || { echo "CI_UNKNOWN ${SHA:0:7}"; exit 1; }
 git fetch -q origin main && git merge-base --is-ancestor origin/main HEAD || { echo "NOT_FF ${SHA:0:7}"; exit 1; }
 git push -q origin HEAD:main
