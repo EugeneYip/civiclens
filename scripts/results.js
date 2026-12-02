@@ -194,6 +194,18 @@ if(typeof document!=="undefined")(()=>{
   const note=$("result-note"),noteText=reservedNote(race),names=new Set(noteText?race.candidates.filter(v=>v.mark==="●"||v.mark==="-").map(v=>v.name):[]);note.replaceChildren();note.hidden=!noteText;
   // Candidate names stay on one line; the rest of the sentence wraps normally.
   if(noteText){let rest=noteText;while(rest){let at=-1,hit="";for(const n of names){const i=rest.indexOf(n);if(i>=0&&(at<0||i<at)){at=i;hit=n}}if(at<0){note.append(rest);break}if(at)note.append(rest.slice(0,at));const s=el("span",hit);s.className="nw";note.append(s);rest=rest.slice(at+hit.length)}}
+  // A race corrected from the CEC election database (scripts/verify_cec_db_2026.py --apply) says so, with the source and
+  // the figures the tally site showed before.
+  let fix=$("result-correction");if(!fix){fix=el("p");fix.id="result-correction";fix.className="ly-note";fix.hidden=true;note.after(fix)}
+  fix.replaceChildren();fix.hidden=true;
+  const oc=race&&race.official_correction;
+  if(oc&&/^https:\/\/db\.cec\.gov\.tw\//.test(oc.source||"")&&oc.previous_votes&&typeof oc.previous_votes==="object"&&/^\d{4}-\d{2}-\d{2}$/.test(oc.checked_on||"")){
+   const a=el("a","中選會選舉資料庫 ↗"),when=/T(\d\d:\d\d)/.exec(race.published_at||""),day=/^\d{4}-(\d\d)-(\d\d)/.exec(race.published_at||""),
+    prev=Object.entries(oc.previous_votes).filter(([n,v])=>/^\d+$/.test(n)&&Number.isInteger(v)).map(([n,v])=>n+"號 "+fmt.format(v)+" 票");
+   a.href=oc.source;a.target="_blank";a.rel="noopener noreferrer";
+   fix.append("本選舉區得票已依",a,"正式結果更正（",nw(oc.checked_on.slice(5).replace("-","/")+" 核對"),"；中選會計票網站亦已更新為相同數字）。");
+   if(prev.length&&when&&day){fix.append("原計票網站 "+(+day[1])+"/"+(+day[2])+" "+when[1]+" 紀錄：");prev.forEach((x,i)=>{if(i)fix.append("、");fix.append(nw(x))});fix.append("。")}
+   fix.hidden=false}
   const votes=new Map((race?.candidates||[]).map(x=>[x.id,x]));
   const order=race?[...(group?.candidates||[])].sort((a,b)=>(votes.get(b.id)?.votes??-1)-(votes.get(a.id)?.votes??-1)||a.number-b.number):(group?.candidates||[]);
   $("result-foot").textContent=race?"依得票數排列；點選姓名可查閱候選人資料。得票率＝得票÷有效票（各候選人得票合計）"+(order.some(c=>!votes.has(c.id))?"；尚無票數者以「—」表示":"")+"。":"尚未取得官方票數，依號次排列，票數以「—」表示；點選姓名可查閱候選人資料。";

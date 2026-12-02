@@ -35,14 +35,14 @@
      "id": "01-chief-4",
      "name": "蕭文乾",
      "number": 4,
-     "votes": 2017,
+     "votes": 1664,
      "elected": false
     },
     {
      "id": "01-chief-5",
      "name": "蔣萬安",
      "number": 5,
-     "votes": 781312,
+     "votes": 781665,
      "elected": true
     },
     {
@@ -56,6 +56,16 @@
    "stations": {
     "reported": 1790,
     "total": 1790
+   },
+   "official_correction": {
+    "source": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/C1/00/30c6d409ffd4adbb8c006ce93b1527a1/C/00_000_00_000_0000.json",
+    "sha256": "3035d19d998dfdbccfac846e091cfa50d2466874de05a968cc990a89e767806b",
+    "checked_on": "2026-12-02",
+    "previous_votes": {
+     "4": 2017,
+     "5": 781312
+    },
+    "note": "依中選會選舉資料庫正式結果更正得票；中選會計票網站亦已更新為相同數字。"
    }
   },
   "01-council-1": {

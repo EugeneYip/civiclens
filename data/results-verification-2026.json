@@ -1,0 +1,512 @@
+{
+ "checked_on": "2026-12-02",
+ "database": "https://db.cec.gov.tw/",
+ "themes": {
+  "C1/00": "30c6d409ffd4adbb8c006ce93b1527a1",
+  "C2/00": "a6c6cd25c412b6f615fd67cf86a33ca1",
+  "T1/T1": "7b2f866651534cb46df965eb46833293",
+  "T1/T2": "3709c6d73552f68548a6630a55e6171e",
+  "T1/T3": "bdfe8872c2e3e64185a1ce0f2c6c3e19",
+  "T2/T1": "af8aa609f3922c09826ebcb168ed305f",
+  "T2/T2": "2f43badcf08a92fee858a8d637b268a4",
+  "T2/T3": "a6b41318d92cf5f8157207739b01910b"
+ },
+ "summary": {
+  "races": 243,
+  "candidates": 1574,
+  "elected": 941,
+  "differences": 0
+ },
+ "differences": [],
+ "notice": "中選會選舉資料庫正式結果與本站資料（中選會計票網站 2026-11-29 00:21 之紀錄）逐區比對之紀錄。",
+ "files": [
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/C1/00/30c6d409ffd4adbb8c006ce93b1527a1/C/00_000_00_000_0000.json",
+   "sha256": "e5b8ef7eb5e2cc4ca10d428c7c603234f75e128c2a57bab89c65cdb4dd9e183a"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/C2/00/a6c6cd25c412b6f615fd67cf86a33ca1/C/00_000_00_000_0000.json",
+   "sha256": "ba00f5c1b5a6ab61fd0fed68038929b8a2a670170308158ee86811732399204f"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/63_000_00_000_0000.json",
+   "sha256": "89b1129409eea85b3c7f226318f838345720dd1a680ab0e35809304d6e1cb9f4"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/64_000_00_000_0000.json",
+   "sha256": "1820fe7fe88f4248e17b86449046405fb11389b418b022b2255a48a5dd411ffd"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/65_000_00_000_0000.json",
+   "sha256": "8007e27ba7726b856af7872b89c093f769108eeca8b044da1932d8d5a926d080"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/66_000_00_000_0000.json",
+   "sha256": "4d0a6240c57c14b23f378611b1f2fb493ec9a017c74d04b6914fd71f493a020a"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/67_000_00_000_0000.json",
+   "sha256": "9f36e44c6b307c6f6f18aa7ed8507cf7a07536f81ccf392390e3a020a0109b47"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/68_000_00_000_0000.json",
+   "sha256": "22db0498f618050d26728db11e2089022e9a7d55ce2f15d2d85e80a197d73adf"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/63_000_00_000_0000.json",
+   "sha256": "759963c11fa8688d5854da2457b6375f317431fea1af09b7adfda9ad719eb5bd"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/64_000_00_000_0000.json",
+   "sha256": "af9fa9eca21d46c440291fa14e5b52411dba47473fc6045863fa68b7170685e6"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/65_000_00_000_0000.json",
+   "sha256": "9c3adde59c59702f365079269e066cacf295d326a7f340c428dc1c9b8d7a734c"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/66_000_00_000_0000.json",
+   "sha256": "9670a45debc5e31fbaf8a339fb094f3c5053f7d8cd529e415304b9bf24c98b86"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/67_000_00_000_0000.json",
+   "sha256": "c3a0f18c2562ac2a6db9d3a2a29a73a483c74d079e4d7137b225451e012a628f"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/68_000_00_000_0000.json",
+   "sha256": "7a3d20893c808f43b890862a94a53fce1af02b238edd75c61568b80d51f99eba"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/63_000_00_000_0000.json",
+   "sha256": "aead251d7bec6fec011ef168b79a1ddd7e724f0addb5a735bc2fd5dc5232f0c7"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/64_000_00_000_0000.json",
+   "sha256": "30711c6e2f9eed8d0c39c668eaae46c2e6e18b70d520a7f17c17f6439b044245"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/65_000_00_000_0000.json",
+   "sha256": "0d56c2690f295c2cb163a7338bdc89339ca3624572fe6d71733c2aa42204feec"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/66_000_00_000_0000.json",
+   "sha256": "781c9c58bf9b92a41cc52f4f818edd887750c2d8129db92a952d3658795ce8b5"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/67_000_00_000_0000.json",
+   "sha256": "6aaaf4b2bfa58f789d8c3a6baf217b5f05b417eba9363183e9c72c17ba825d3c"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/68_000_00_000_0000.json",
+   "sha256": "cb17113b7296fb42c6952e07f6726025812e8f2688af6980e0c55682e943519b"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/09_007_00_000_0000.json",
+   "sha256": "1212535e4b0742e85f7df6de51c614149809cda123f8f9fc034e0b75f6db55fd"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/09_020_00_000_0000.json",
+   "sha256": "cc98508b6a5acaa9bf50367ad78b579146a5a0f57b6c58c7a65d76aaf7a99eb2"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_002_00_000_0000.json",
+   "sha256": "81bc6b4967fb9b7b8da58a11d33b482962079629297672a6856f9db5cf2d8fba"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_004_00_000_0000.json",
+   "sha256": "209825cc9381d1dafc93da61bb3ec5ed1f66b2ecd30a915ae278ad278b451e37"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_005_00_000_0000.json",
+   "sha256": "e3c16f315565dfb07ea0d9ee3da19129f01e0cfae6c22d298ba5c469e826a036"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_007_00_000_0000.json",
+   "sha256": "290177d3bcbdb588225ffb14999f8a0ab079580ddeb17eb51f035e56f8d73d27"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_008_00_000_0000.json",
+   "sha256": "c9447235bb103dc10238f89142278ba83202aa5b66c7200f9a850041e5a6e15a"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_009_00_000_0000.json",
+   "sha256": "7964d238c31eb887f274e305036a027660af0a1b54e19f900bd920d6dc58b68a"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_010_00_000_0000.json",
+   "sha256": "c82587fc6c41e842ce9de0e98fcde8cd693424574445eae7e68323e86f77ced8"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_013_00_000_0000.json",
+   "sha256": "9b71b52df99c8f57380e1ace7f7866671a1ed8c93067af454b0792520ee1092d"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_014_00_000_0000.json",
+   "sha256": "1e6d72a8bf62ce55dde2ec11625529499f963b643bc200692a7195d734f18050"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_015_00_000_0000.json",
+   "sha256": "e8b0bc4dc33505162c7c1e8e51e73bef5a459ec28ddd3cb1a688b16487ca8ad4"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_016_00_000_0000.json",
+   "sha256": "30005ea29ca62157df4d5cec6bc9097b6a8993410cf8be9f3d503bfdf0fe26a5"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_017_00_000_0000.json",
+   "sha256": "a0aa8c85909ca4c80be46b6b4a5eafde54f7da3b16ca3cec84a7d92e1bcc0104"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_018_00_000_0000.json",
+   "sha256": "c822b872fd2e0266f14ac723c0eaa04e6de00dc36701151bdbe53fa6b6f02eb6"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_020_00_000_0000.json",
+   "sha256": "e86642487176397e091086aea1281b30518f3ab7e869ea17866bdc9cde2f2c26"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_002_00_000_0000.json",
+   "sha256": "8f7cb541c867c9d694ddf743a0e94ea637421f9340ca58baf9551a591068b129"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_004_00_000_0000.json",
+   "sha256": "53b23308911b75b1b168f7766c9c3cc5303731bb1872123988d1d313ebe9ed42"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_005_00_000_0000.json",
+   "sha256": "ee0e761f83f1e2f3ed99d289f175cfc26552cdf3e52ba835106a620085132c56"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_007_00_000_0000.json",
+   "sha256": "ec9a1d3fe6329947a0b8e1cd66169eebe221c9a3849ce4126697ce01d77f8106"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_008_00_000_0000.json",
+   "sha256": "f2291373fbd14172764096ac9aae60912f6f356763a761e4dd0569c49115a718"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_009_00_000_0000.json",
+   "sha256": "1690b4da43e3ab4c0095e1aef50054fee6210af451f7c75c9e77aba5f8ef6b71"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_013_00_000_0000.json",
+   "sha256": "f9eac7ac16087282f90a86ad9aa0245415e2510206f525299f8e705498678388"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_014_00_000_0000.json",
+   "sha256": "afab69669b16c2bf49e6228e69bbcd9bd2841706b10bed48c30dbacb249a883f"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_015_00_000_0000.json",
+   "sha256": "ff7e296cace49fe455cdef63dc4356e8404033cdac845e838a3527d810e0f667"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_017_00_000_0000.json",
+   "sha256": "bfa0a44f95bc38e52521c13e3255c66e824e536e20f2acf2937fa0acd0f467cb"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_018_00_000_0000.json",
+   "sha256": "bd4011577cada4336745b53c400f64833ee84d484ba8bfb17ad267dbdadff6a5"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_002_00_000_0000.json",
+   "sha256": "6395280d884d27de957324811f49bc6305a8d4c3c71be69bb23d8df454fe55ce"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_004_00_000_0000.json",
+   "sha256": "9ad9f7f95c137dbcf01e3ef9c6c634172ebacfcf13e0312ddf4c4ece3399329a"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_005_00_000_0000.json",
+   "sha256": "25bb1dcd870a7fbc542b99d2cfa054b3ebf73635d744b757c902a025a6e54a13"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_007_00_000_0000.json",
+   "sha256": "6f900147aeb83ab9fb0bafa69c8a9ad4c9e66d3d68bcec8a97a45d8afd9e3e40"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_008_00_000_0000.json",
+   "sha256": "59e3bcf2f13f63263c923984a29c34a32c805aaad0808659d6441d5d2417e68a"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_009_00_000_0000.json",
+   "sha256": "5e508782422b010abcad3952254a4ff5b83b3959644937da0b7f0246c5a44a3e"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_010_00_000_0000.json",
+   "sha256": "380cb48e87a5a88428c82bf7eef4645b02ee108076bf879571dd07ecca0d714d"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_013_00_000_0000.json",
+   "sha256": "f2597900cfbca7a9182c0b10298ef573cf6435e142715c90a22017ecf8d6c12f"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_014_00_000_0000.json",
+   "sha256": "d30fd4fe9d47a119a2bde81c6f75432ca5b2a0d517b79a56efa37b669d01bc9b"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_015_00_000_0000.json",
+   "sha256": "1866862ef0ba72888e474f83d82e9ab309cf92fc8c20ac87222c03fb5bc7bd4f"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_017_00_000_0000.json",
+   "sha256": "d9c20d6936a12a52140ecbfe0618fb3c6fd5f27728e8f47b810e02949432c283"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/profiles/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_018_00_000_0000.json",
+   "sha256": "0c81ef82d189ba167d0f1ee0e471c28045cf7f090e563291f4d9646885a6e054"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/C1/00/30c6d409ffd4adbb8c006ce93b1527a1/C/00_000_00_000_0000.json",
+   "sha256": "3035d19d998dfdbccfac846e091cfa50d2466874de05a968cc990a89e767806b"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/C2/00/a6c6cd25c412b6f615fd67cf86a33ca1/C/00_000_00_000_0000.json",
+   "sha256": "518a08b8223a3605cc31073d6b8d595f73c30db43c07bf6de9a5db13df0c36e6"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/63_000_00_000_0000.json",
+   "sha256": "138c4c59aff9241694d8dfb905102855864b62675fe413bc1a91acb61c58d566"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/64_000_00_000_0000.json",
+   "sha256": "c484bc0529aa45e58d0380d505f53eeb00c7c0218f254ded5517e40046c69c9d"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/65_000_00_000_0000.json",
+   "sha256": "6ae73ce58d0a14fad5f92ac86d449595f55697cb6036d25a0dcc30e50bd418bc"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/66_000_00_000_0000.json",
+   "sha256": "b44930a568bbbacd0ad07c2218ee2936dcc19408188bc2f98e04e38d6712d3e5"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/67_000_00_000_0000.json",
+   "sha256": "1c2ec858a91c634a433abed8dd1b1a7e9b6267c51a177bbb6a1c76eac551cf02"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T1/7b2f866651534cb46df965eb46833293/A/68_000_00_000_0000.json",
+   "sha256": "d4b897703716917606966bd54414b25bf48e4a86b18f550c7f18863a61b84190"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/63_000_00_000_0000.json",
+   "sha256": "ec78a42687f4ab0f496db64536671721bb6defa869f99e29d8e823a1dc9fb8f2"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/64_000_00_000_0000.json",
+   "sha256": "8f58780b388c365e4e3d69f44babdcebb467f4c1039eb572ede8a9b973b9f742"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/65_000_00_000_0000.json",
+   "sha256": "df94baee1a474440d9adb6f0dc4a65a45c1eb6014dd4e8f7a08dabd866be5833"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/66_000_00_000_0000.json",
+   "sha256": "6007be900aa8b8d2b38927c8306a72c52f753206f7c036c6b422b88b0a532042"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/67_000_00_000_0000.json",
+   "sha256": "9ed7e56e56774bd39f392e4a51227f22b717d030b7af04e51d92320b24f139b4"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T2/3709c6d73552f68548a6630a55e6171e/A/68_000_00_000_0000.json",
+   "sha256": "cb957a0fcd4bfa243335e1188231f0a04124dcb7e0a1bda0d67b7e913d1c6d88"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/63_000_00_000_0000.json",
+   "sha256": "e8361203867adcda1a6446267f784b83db40db5abdcf8b9483ab623737145b85"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/64_000_00_000_0000.json",
+   "sha256": "4a186e99e6200b04203641521aa3e1110458021887098a979f46bcb641cb2f5d"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/65_000_00_000_0000.json",
+   "sha256": "fa24001979f1c240191e5cd6fcd5500ca62246a2013950c44ab061d36784a8cf"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/66_000_00_000_0000.json",
+   "sha256": "f72536dda84d9749c2be37bed70c87bb80c79dc3b14bd4ef4fd70f95ed7f074b"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/67_000_00_000_0000.json",
+   "sha256": "3a197cb93defeab25e492d2f93fb5ae85a882c7d94558225dc717c6a0e92687f"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T1/T3/bdfe8872c2e3e64185a1ce0f2c6c3e19/A/68_000_00_000_0000.json",
+   "sha256": "5c74fea4918695d80cb2466637934e96e8bd7bf2168ff09ccbd8270dc6bce08c"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/09_007_00_000_0000.json",
+   "sha256": "34987a22f095f8551b424a73fd86f825ee483ed8edf077b97acb12c345874dfa"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/09_020_00_000_0000.json",
+   "sha256": "26f322a6b37583c03a94a44568fcb9e08106207dca8ff7266900ec3706c3993b"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_002_00_000_0000.json",
+   "sha256": "26ff066038e8bf53fae64cf19a431ab151fbe50c15131e34fa36a4d7e8bb6794"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_004_00_000_0000.json",
+   "sha256": "58795befcc799f9d713d00800abccc3c6be94a34aa74f69ec632571114a29b1d"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_005_00_000_0000.json",
+   "sha256": "f1afc8ba9fdcf3bcd739058a133cef06682aa6a7d5d5b9a531f9b4398a5f6591"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_007_00_000_0000.json",
+   "sha256": "08c65c2583aa8820acbc23102cca8ed9601a62acb5f22d2f6c057525156ec85a"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_008_00_000_0000.json",
+   "sha256": "8eff54137447a364dab0c198aba69e5dae42c9d67ffc891faa15d9ce3557f5dd"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_009_00_000_0000.json",
+   "sha256": "3a84d01c690446b46399b19b99f3eb65ffe2fd476bffe98128e11085ff009ec2"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_010_00_000_0000.json",
+   "sha256": "d94e8adb8093624b16817338b1f0cc54a7710ba00ad12b8d25f4f3358a31bbc0"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_013_00_000_0000.json",
+   "sha256": "f291ac1abafee7d21ef7ed1b3fe7a47c0c70bfa04c1255ca9b4fee3a21eafd7d"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_014_00_000_0000.json",
+   "sha256": "d0344a5fcfeedda71f5b0a98590937c2995d4c1486e7cd7de6f51901e29f84e0"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_015_00_000_0000.json",
+   "sha256": "22b7e0889de955ea40bc8d43e73833fd19ab9703acb764d472bca0f5644dbae9"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_016_00_000_0000.json",
+   "sha256": "6cc762f6787e9c7e7e6b2b577390dab6dd2318cd8ec25bd4b55665dca37e8844"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_017_00_000_0000.json",
+   "sha256": "cef5cd40f76831b7c93a7bedbc516ad043fc0f38c74f5409a2f35005649f90cc"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_018_00_000_0000.json",
+   "sha256": "94f3ee914e8bdb3ce3fff4b3282f8549d10ced9a16c2b28df58755ecb2905e00"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T1/af8aa609f3922c09826ebcb168ed305f/A/10_020_00_000_0000.json",
+   "sha256": "5c8f0d130ae0ee8997cd921df1abf06efb91261d6c86f491944ccd9004406d16"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_002_00_000_0000.json",
+   "sha256": "54fbbf9c68bb6ec21bdfce33de4480aee1e1b553c17390722e6be091501bad9e"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_004_00_000_0000.json",
+   "sha256": "7c74346769380e7af70bb00f7ccd88e665bd6b827a2761d8980d0f5ba37b84d7"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_005_00_000_0000.json",
+   "sha256": "5086527748cf0b6e981cf51c8a3cb2858d05a472dc7298c9791806c6535ee8fa"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_007_00_000_0000.json",
+   "sha256": "20cf75efd2e7161ba65f7b990168958b178b570e03099f630485c337b6125078"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_008_00_000_0000.json",
+   "sha256": "97a4aa36b6b6c66a230db03242dc7da73982831babb363578e819d664b00dd86"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_009_00_000_0000.json",
+   "sha256": "b9e22b429d9769dbf6e9f7a32b6949370e43525a650f763d2979253c4157693b"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_013_00_000_0000.json",
+   "sha256": "7c8e3cc7a1e74ff17af59e940ffc396e1eda05fddd316e419c4f983b58ee25b0"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_014_00_000_0000.json",
+   "sha256": "3a47c74e199ae52a81f2c579da0a9b86952d464e85da4d04ae63fc8ce16225c8"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_015_00_000_0000.json",
+   "sha256": "e04c067cda8e13156a7d05550c67bb1ed007b958f12e5e9f8acffc8cafe4aaf3"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_017_00_000_0000.json",
+   "sha256": "80b06781bafda5a66ad6dfbd1ab25593a303e16f7e087517dc4007cfcfcdf664"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T2/2f43badcf08a92fee858a8d637b268a4/A/10_018_00_000_0000.json",
+   "sha256": "9b9131131601533dbddabbeacb0a34926d38db020443e09aa66c34c50acb0fd8"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_002_00_000_0000.json",
+   "sha256": "1b1f1d4b19d4dae76490e7d2c525e0f7fe2d37f5bdcee5ebee269a2508dbdde9"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_004_00_000_0000.json",
+   "sha256": "0a883bf2ed94134fbead05faf182857c40a620130a34c23d29a9dc732d920dc4"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_005_00_000_0000.json",
+   "sha256": "b7bae3a094e60899775fec7a00a7c73f4f1db84c925a08f26b4bced740e58e76"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_007_00_000_0000.json",
+   "sha256": "5391d2e08a7c7b9388a1f6718e562190e1c3070c3448a866398e7c1a01a5ef61"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_008_00_000_0000.json",
+   "sha256": "bb220ccef3079d3e8692950377cc7e30e5756d7ef5a5540bf2ede65cd57d662d"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_009_00_000_0000.json",
+   "sha256": "c24a42ada1dd3f5465e8a1b6770d915fc68eb3538bb2d74939e83f1af6953d6e"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_010_00_000_0000.json",
+   "sha256": "c83a08f7acca1b76383f465b97133a89b5be7d9df4f10feef0875c34e7a5d943"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_013_00_000_0000.json",
+   "sha256": "3fc81ca22bf13937d04197b81a622a332fc97ea8915edd22b4de5fb473707fdb"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_014_00_000_0000.json",
+   "sha256": "7ca5cae42ee284edcece7514017b556b3402c1a1ae4a2c55bb8be59fbb1c17b1"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_015_00_000_0000.json",
+   "sha256": "1431f8d093111f94def56923cc5ed6c294243c0c0ae78c1c128c488782110225"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_017_00_000_0000.json",
+   "sha256": "5ad4d6b7661aa413697ddf7c170d49ba1e0f814c35eca031faa130db4432a049"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/data/tickets/ELC/T2/T3/a6b41318d92cf5f8157207739b01910b/A/10_018_00_000_0000.json",
+   "sha256": "b9cca0108ac3082cb5ac078fc23397da1d940e85482055666625ef63e253a217"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/list/ELC_C1.json",
+   "sha256": "2841312f4e1516a7e3bcd755dcfe69c68d003fe560c52bd0c73cc11ee5ed6d82"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/list/ELC_C2.json",
+   "sha256": "35412d37a13c9b6155fbfa20012849d7fcf3f91b13f1dfe6bc3b1a972da6d131"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/list/ELC_T1.json",
+   "sha256": "f09d404de8ba727b85496770af9fde7938495a58bd0596db4ebc10419d15e764"
+  },
+  {
+   "url": "https://db.cec.gov.tw/static/elections/list/ELC_T2.json",
+   "sha256": "228f42e248555b0e7584a20c8aeb61bb76de01dfc1b792b46006eb0e30cfabfc"
+  }
+ ]
+}
