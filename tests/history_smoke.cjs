@@ -122,7 +122,9 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok((await page.locator("#comp-seats .pcard-src a").getAttribute("href")).startsWith("https://zh.wikipedia.org/wiki/2024%E5%B9%B4"));
    const seatFont=await page.locator("#comp-seats .seat-n b").evaluateAll(a=>[...new Set(a.map(b=>getComputedStyle(b).fontSize))]);assert.equal(seatFont.length,1,"seat counts equally prominent");
    // Party cards: the seat breakdown on every card, the four cards of equal height in each row
-   assert.deepEqual((await page.locator("#comp-seats .pcard-br").allInnerTexts()).map(s=>s.replace(/\s+/g,"")),["區域36・原住民3・不分區13","區域36・原住民2・不分區13","區域0・原住民0・不分區8","區域1・原住民1・不分區0"]);
+   assert.deepEqual((await page.locator("#comp-seats .pcard-br").allInnerTexts()).map(s=>s.replace(/\s+/g," ").trim()),["區域 36 原住民 3 不分區 13","區域 36 原住民 2 不分區 13","區域 0 原住民 0 不分區 8","區域 1 原住民 1 不分區 0"]);
+   // The counts are a .seps list: the separating dot is drawn by CSS, so it never ends or starts a line.
+   assert.equal(await page.locator("#comp-seats .pcard-br.seps>span").count(),12);
    const ch=await page.locator("#comp-seats .pcard").evaluateAll(a=>a.map(x=>Math.round(x.getBoundingClientRect().height)));assert.equal(ch[0],ch[1]);assert.equal(ch[2],ch[3],"cards in a row share a height");
    // Seat tiles: one per seat; districts grouped by county in the data's order; hidden from assistive technology
    const tiles=page.locator("#seat-tiles .tiles");

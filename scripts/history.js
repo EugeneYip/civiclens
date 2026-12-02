@@ -229,8 +229,8 @@
   return svg}
  function composition(L){
   const box=$("comp-seats"),comp=L.composition,total=comp.reduce((s,r)=>s+r.total,0),cards=el("ul","pcards");
-  for(const r of comp){const li=el("li","pcard"),hd=el("p","pcard-p"),n=el("p","pcard-n"),sn=el("span","seat-n"),br=el("p","pcard-br");hd.append(pn(r.party));sn.append(el("b",null,num(r.total))," 席");n.append(sn);
-   br.append(el("span","nw","區域 "+num(r.regional)),"・",el("span","nw","原住民 "+num(r.indigenous)),"・",el("span","nw","不分區 "+num(r.party_list)));li.append(hd,n,br);
+  for(const r of comp){const li=el("li","pcard"),hd=el("p","pcard-p"),n=el("p","pcard-n"),sn=el("span","seat-n"),br=el("p","pcard-br seps");hd.append(pn(r.party));sn.append(el("b",null,num(r.total))," 席");n.append(sn);
+   br.append(el("span",null,"區域 "+num(r.regional))," ",el("span",null,"原住民 "+num(r.indigenous))," ",el("span",null,"不分區 "+num(r.party_list)));li.append(hd,n,br);
    const chair=CHAIRS[r.party];if(chair){const c=el("p","pcard-chair");c.append(el("span","pcard-cl","選舉時黨主席"));if(PHOTOS.chair)c.append(photo(chair,true,"sm"));c.append(el("span","pcard-cn",chair));li.append(c)}
    cards.append(li)}
   const note=el("p","note pcard-src"),wl=el("a",null,"「2024年中華民國立法委員選舉」條目 ↗");wl.href="https://zh.wikipedia.org/wiki/2024%E5%B9%B4%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%81%B8%E8%88%89";wl.target="_blank";wl.rel="noopener noreferrer";
@@ -541,9 +541,9 @@
  function media(m){const tv=$("tv-body"),au=$("audio-body"),rf=$("ref-body");
   if(!okMedia(m)){for(const b of [tv,au,rf])b.replaceChildren(el("p","note","影音與公投資料讀取失敗，請重新整理。"));return}
   const S=m.presentation_sources,ol=el("ol","tv-list");
-  for(const p of m.presentations){const li=el("li","tv"),when=el("p","tv-when"),t=el("time"),[y,mo,d]=p.date.split("-").map(Number),go=el("p","tv-go"),a=out(p.video,"觀看錄影（中選會 YouTube）↗");
+  for(const p of m.presentations){const li=el("li","tv"),when=el("p","tv-when seps"),t=el("time"),[y,mo,d]=p.date.split("-").map(Number),go=el("p","tv-go"),a=out(p.video,"觀看錄影（中選會 YouTube）↗");
    t.dateTime=p.date+"T"+p.time+"+08:00";t.textContent=ymd(p.date)+"（"+WD[new Date(Date.UTC(y,mo-1,d)).getUTCDay()]+"）"+p.time;
-   when.append(t,"・",el("span","nw",p.broadcaster));a.append(sr("："+p.title));go.append(a);
+   {const ts=el("span");ts.append(t);when.append(ts," ",el("span",null,p.broadcaster))}a.append(sr("："+p.title));go.append(a);
    li.append(when,el("p","tv-title",p.title),go);ol.append(li)}
   const src=el("p","note");src.append("日程依中選會公告：",out(S.schedule,"電視政見發表會日程 ↗"),"、",out(S.press_release,"新聞稿 ↗"));
   if(okHttps(S.media_index,"2024.cec.gov.tw"))src.append("；",out(S.media_index,"113年選舉專區影音 ↗"));src.append("。");

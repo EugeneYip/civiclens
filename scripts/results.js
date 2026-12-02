@@ -128,17 +128,17 @@ if(typeof document!=="undefined")(()=>{
  function renderHistory(c,role){
   legislatorNote(c,role);
   const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.replaceChildren(el("span"));h24.firstChild.append(...["113年（2024）","總統副總統及立法委員選舉：",c.name+"結果 →"].map(t=>{const w=el("span",t);w.className="pw";return w}))}
-  const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
+  const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();st.classList.remove("seps");body.closest("table").className="result-table history-table "+role;
   const h=data.history?.counties[c.code];subHead($("history-heading"),"前屆結果參考","111年"+c.name+(role==="chief"?"長":"議員（全縣市）"));
   $("history-caption").textContent="111年"+c.name+(role==="chief"?"長"+(c.code==="20"?"重行":"")+"選舉各候選人結果":"議員各政黨結果");
   $("history-note").hidden=!(c.code==="20"&&role==="chief");
   body.closest(".result-table-wrap").hidden=!h;if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}
   const th=(t,s="col")=>{const x=el("th",t);x.scope=s;return x};
   if(role==="chief"){const x=h.chief;head.append(th("號次"),th("候選人"),th("得票"),th("得票率"),th("結果"));
-   st.textContent=x.election+"（"+zhDate(x.vote_date)+"）｜有效票 "+fmt.format(x.valid_votes)+"｜投票率 "+Number(x.turnout_percent).toFixed(2)+"%";
+   st.classList.add("seps");st.replaceChildren(el("span",x.election+"（"+zhDate(x.vote_date)+"）")," ",el("span","有效票 "+fmt.format(x.valid_votes))," ",el("span","投票率 "+Number(x.turnout_percent).toFixed(2)+"%"));
    for(const v of x.candidates){const tr=el("tr"),nm=th(v.name,"row"),ps=shortParty(el("span",partyName(v.party))),rc=el("td"),rt=el("span",v.elected?"當選":"未當選");ps.classList.add("party-sub");if(v.incumbent)nm.append(...["（時任",(c.name.endsWith("市")?"市長":"縣長")+"）"].map(t=>{const w=el("span",t);w.className="pw";return w}));nm.append(ps);rt.className="res";rc.append(rt);tr.append(el("td",String(v.number)),nm,el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),rc);if(v.elected)tr.className="elected";body.append(tr)}}
   else{const x=h.council;head.append(th("政黨"),th("候選人"),th("得票"),th("當選席次"));
-   st.replaceChildren("111年議員選舉（含"+x.types.join("、")+"選區）｜",nw(x.districts+" 個選區"),"、",nw(fmt.format(x.candidates)+" 位候選人"),"、",nw(x.seats+" 席"),"；本屆應選 ",nw(data.districts.counties.find(d=>d.code===c.code).seats+" 席"),"，選區劃分可能不同。");
+   st.replaceChildren("111年議員選舉（含"+x.types.join("、")+"選區）：",nw(x.districts+" 個選區"),"、",nw(fmt.format(x.candidates)+" 位候選人"),"、",nw(x.seats+" 席"),"；本屆應選 ",nw(data.districts.counties.find(d=>d.code===c.code).seats+" 席"),"，選區劃分可能不同。");
    for(const v of x.parties){const tr=el("tr");tr.append(shortParty(th(partyName(v.party),"row")),el("td",fmt.format(v.candidates)),el("td",fmt.format(v.votes)),el("td",fmt.format(v.seats)));body.append(tr)}}
  }
  const PC={"中國國民黨":"#2f5ea8","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},partyCol=p=>PC[p]||"#9c7f55",NS="http://www.w3.org/2000/svg";

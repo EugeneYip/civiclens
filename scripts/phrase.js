@@ -24,7 +24,8 @@
   // styled not to wrap is left alone, because <wbr> would still add a break opportunity there.
   function pieces(t){
     if(done.has(t))return null;done.add(t);
-    const s=t.nodeValue;if(!s||s.length<4||!HAN.test(s)||!t.parentNode||skipped(t))return null;
+    const s=t.nodeValue;if(!s||s.length<2||!HAN.test(s)||!t.parentNode||skipped(t))return null;
+    const words=named(t);if(s.length<4&&!words)return null;
     // Text already set in word spans by the page (<span class="pw">) breaks only between those spans.
     if(t.parentNode.classList&&t.parentNode.classList.contains("pw"))return null;
     // A short quotation (up to six characters between 「 and 」, such as 「不同意」 or 「在本頁載入」) stays on one
@@ -32,7 +33,15 @@
     const guard=new Set();for(const m of s.matchAll(/「[^「」\s]{2,6}」/g))for(let i=m.index+2;i<m.index+m[0].length-1;i++)guard.add(i);
     const parts=[];let cur="",pos=0;
     for(const {segment} of seg.segment(s)){if(cur&&!guard.has(pos)&&breakable(cur[cur.length-1],segment[0])){parts.push(cur);cur=segment}else cur+=segment;pos+=segment.length}
-    parts.push(cur);return parts.length<2?null:parts;
+    parts.push(cur);
+    // A last word of one character (黨 in 「台灣麻將最大黨」, 法 in 「…自然法」, 稿 in 「新聞稿 ↗」; closing punctuation and arrows aside)
+    // joins the word before it, so a wrapped name never ends with that character alone on its own line.
+    if(parts.length>1){const last=parts[parts.length-1],core=last.replace(/[\s↗→↓←，。、；：」』）〕】》〉！？…,.;:!?)”’]+$/,"");if(core.length===1&&HAN.test(core))parts.splice(-2,2,parts[parts.length-2]+last)}
+    // In a link, button or heading, a name that is a single word (「新聞稿 ↗」, 「公報」) is still set in one word span:
+    // links break between any two characters (word-break:normal, for the flex ones left as they are), which split
+    // 「新聞｜稿 ↗」 at a line end.
+    if(parts.length<2)return words&&/[㐀-鿿豈-﫿]{2}/.test(s)?parts:null;
+    return parts;
   }
   function apply(t,parts,boxed){
     if(!t.parentNode)return;

@@ -15,12 +15,12 @@
 [id]{scroll-margin-top:8px}
 /* Header: the database link and the 淺色／深色 switch together at the end; footer: 回首頁 and 自動／淺色／深色. */
 .hd-end{display:flex;align-items:center;gap:10px;min-width:0}
-.foot-end{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:2px 0}
+
 @media(max-width:360px){.hd-end{gap:6px}}
 .lede{font-size:14px;color:var(--muted);margin:0 0 12px}
 .toc{margin:0 0 4px}
 .toc ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
+.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
 #status{font-size:13px;color:var(--muted);margin:8px 0}
 #status.warn{color:var(--h-warn);font-weight:650}
 /* Section rhythm: h2 opens a card (as on the results page); h3 parts are separated by a rule. */
@@ -97,7 +97,7 @@
  .tk-names.has-ph .tk-person{grid-template-columns:minmax(0,1fr)}.tk-names.has-ph .ph{grid-row:auto;margin-bottom:6px}}
 
 /* Figures: 有效票, 無效票, 投票數, 選舉人數, 投票率 */
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}
 .stats div{background:var(--h-tint);border-radius:7px;padding:5px 9px;min-width:0}
 .stats dt{font-size:12px;color:var(--muted)}
 .stats dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -112,7 +112,7 @@
 .pc-grid>.pc-map{order:-1}
 .pc-map{margin:0}
 .pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:10px}
-.pm-views button{min-height:40px;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:13px;line-height:1.25;word-break:keep-all}
+.pm-views button{min-height:44px;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:13px;line-height:1.25;word-break:keep-all}
 .pm-views button[aria-pressed=true]{background:var(--tag-bg);color:var(--tag-ink)}
 .pm-views button:disabled{opacity:1;color:var(--muted)}
 .pc-map svg{display:block;width:100%;max-width:360px;max-height:60vh;margin:0 auto}
@@ -175,7 +175,7 @@
 .result-card .pcard-p{margin:0;font-size:13.5px;font-weight:650;color:var(--ink);line-height:1.4}
 .result-card .pcard-n{margin:0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;line-height:1.2}
 .pcard .seat-n{font-weight:650}
-.result-card .pcard-br{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+.result-card .pcard-br{margin-top:2px;margin-bottom:0;font-size:12px;line-height:1.45;color:var(--muted)}
 /* Seat tiles: one square per seat, grouped by county, then indigenous and party-list seats. */
 .tiles-block{margin-top:0}
 .tiles{display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0 0}
@@ -252,7 +252,7 @@
 .dw-v{font-size:14px;font-weight:650}
 .dw-p{font-size:12.5px;color:var(--muted)}
 .dist>details{border:0;padding:0;margin:4px -12px 0;background:none}
-.dist>details>summary{font-size:13.5px;color:var(--accent);min-height:40px;line-height:1.4;padding:0 12px}
+.dist>details>summary{font-size:13.5px;color:var(--accent);min-height:44px;line-height:1.4;padding:0 12px}
 .dist>details>.stats{margin-left:12px;margin-right:12px}
 .party-sub .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
 .cand-table{margin-top:2px}
@@ -265,7 +265,7 @@
 @media(min-width:360px){.pl-table .party-sub{white-space:nowrap}}
 .pl-table tbody th>.sw{margin-right:4px}
 .pl-table tbody th{font-weight:650}
-.result-card .alloc{margin:12px 0 4px;padding:6px 12px 8px}
+.result-card .alloc{margin:12px 0 4px;padding:2px 12px}.result-card .alloc[open]{padding-bottom:8px}
 .alloc summary{font-size:14px}
 .result-card .alloc p{margin:6px 0;color:var(--ink);font-size:13.5px;line-height:1.6}
 .alloc-rules{margin:4px 0 10px;padding-left:1.7em;font-size:13.5px;line-height:1.6;color:var(--ink)}
@@ -332,7 +332,7 @@
  .pl-table,.pl-table tbody th{font-size:13px}
  .cand-table :is(th,td),.pl-table :is(th,td),.pv-table :is(th,td),.al-table :is(th,td){padding-left:3px;padding-right:3px}
  .pv-table :is(th,td){padding-left:2px;padding-right:2px}.pv-table tfoot td:not(.sum),.pv-v{font-size:11px}.pv-s{font-size:10.5px}.pv-table tfoot td:not(.sum) .pv-v{font-size:10px}.pv-table td.sum{font-size:13px}
- .result-card .alloc{padding:6px 8px 8px}.al-table tbody th{font-size:13px}
+ .result-card .alloc{padding-left:8px;padding-right:8px}.al-table tbody th{font-size:13px}
  .hc{padding:11px 12px}.hc-names{font-size:18px}.hc-pct{font-size:27px}
  .ticket{padding:9px 10px 11px}
  .pc-table{font-size:13px}
@@ -445,7 +445,7 @@
 .result-card .bp-body .bp-low{margin:8px 0 0;padding:4px 8px;background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px;color:var(--ink)}
 .result-card .bp-body .bp-ly{font-size:13.5px;margin:6px 0 0}
 .result-card .bp-body .bp-link{margin:0}
-.result-card .bp-body .bp-link a{display:inline-flex;align-items:center;min-height:36px;font-size:13.5px;font-weight:650}
+.result-card .bp-body .bp-link a{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:650}
 .bp-src{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
 .result-card .bp-src p{font-size:12.5px;line-height:1.55;color:var(--muted);margin:3px 0}
 .bp-path{overflow-wrap:anywhere}
@@ -466,11 +466,11 @@
 .bp-dl .bp-list{margin:0;padding-left:1.1em}
 .bp-dl .bp-list li.bp-wh{margin-left:-1.1em}
 .result-card .bp-nom .bp-ly{font-size:13px;margin:3px 0 0}
-.result-card .bp-nom .bp-link a{min-height:32px;font-size:13px}
+.result-card .bp-nom .bp-link a{min-height:36px;font-size:13px}
 /* 影音與公投 */
 .tv-list{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:8px}
 .tv{border:1px solid var(--line);border-radius:10px;padding:8px 12px 2px;min-width:0;display:flex;flex-direction:column}
-.result-card .tv-when{margin:0;font-size:13px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+.result-card .tv-when{margin-top:0;margin-bottom:0;font-size:13px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
 .result-card .tv-title{margin:2px 0 0;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--ink)}
 .result-card .tv-go{margin:auto 0 0}
 .result-card .tv-go a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
@@ -484,7 +484,7 @@
 .result-card .ref-box .ref-st{font-size:15.5px;font-weight:750}
 .result-card .ref-box p.note{color:var(--muted);font-size:12.5px}
 /* Inline-block, not inline-flex: long titles then wrap between words (phrase.js), and the padding keeps the 40px target. */
-.result-card .ref-links a{display:inline-block;padding:10px 0;line-height:20px;font-weight:650}
+.result-card .ref-links a{display:inline-block;padding:12px 0;line-height:20px;font-weight:650}
 .result-card .lede-ref{margin-top:-6px}
 .result-card .lede-ref a,.lede-ref a{margin-left:4px}
 @media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
@@ -504,10 +504,10 @@
 .result-card .t11-by{margin:10px 0 4px;font-size:15px}
 .t11-by-list{margin:4px 0 8px;padding-left:1.25em}
 .result-card .t11-law{margin:6px 0 4px;font-size:14px}
-.result-card .t11-law>summary{min-height:40px;color:var(--accent);font-weight:650}
+.result-card .t11-law>summary{min-height:44px;color:var(--accent);font-weight:650}
 .result-card .t11-law>p{margin:2px 0 8px;line-height:1.7;max-width:46em}
 .result-card .t11-src{margin-top:16px;padding-top:6px;border-top:1px solid var(--line)}
-.result-card .t11-src details>summary{min-height:40px;font-size:13.5px;color:var(--accent);font-weight:650}
+.result-card .t11-src details>summary{min-height:44px;font-size:13.5px;color:var(--accent);font-weight:650}
 .t11-st{color:var(--muted);font-size:13px}
 /* Until its data load, the section keeps about its rendered height (measured at 320–1920px). */
 #term11.t11-wait{min-height:2380px}
