@@ -238,7 +238,7 @@
 .reg-group{margin-top:8px}
 .reg-group h4{margin:18px 0 0}
 .dists{display:grid;gap:8px 12px;margin-top:8px}
-.bp-path{overflow-wrap:break-word}
+
 .dist{border:1px solid var(--line);border-radius:10px;padding:9px 12px 2px;min-width:0;background:var(--card)}
 .dist:focus{outline:3px solid var(--focus);outline-offset:2px}
 .result-card .dist-h{font-size:15px;margin:0;line-height:1.5}
@@ -448,7 +448,7 @@
 .result-card .bp-body .bp-link a{display:inline-flex;align-items:center;min-height:36px;font-size:13.5px;font-weight:650}
 .bp-src{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
 .result-card .bp-src p{font-size:12.5px;line-height:1.55;color:var(--muted);margin:3px 0}
-.bp-path{overflow-wrap:anywhere;word-break:break-all}
+.bp-path{overflow-wrap:anywhere}
 /* Regional: the panels follow the vote table inside the district's expansion. */
 .dist .bul{margin:8px 12px 10px}
 .result-card .bul-t{font-size:13px;font-weight:700;color:var(--muted);margin:0}

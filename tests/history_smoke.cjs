@@ -337,6 +337,11 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    await has(tpp.locator(".bp-nom",{has:page.locator(".pl-name",{hasText:"黃國昌"})}),["當選","2026年2月1日 辭職"],"黃國昌");
    const zd=page.locator("#pl-bul details.bp",{hasText:"制度救世島"});await zd.locator("summary").click();
    await has(zd,["本筆依本站隱私原則略去：網址"],"制度救世島");assert.equal(await zd.locator(".bp-wh").count(),1);
+   // The archive path in a source note breaks between words or after a slash, never inside 「.pdf」 (it once read 「公報.pd／f」).
+   for(const w of [320,360,390,430]){await page.setViewportSize({width:w,height:844});await page.waitForTimeout(100);
+    const bad=await page.evaluate(()=>[...document.querySelectorAll(".bp-path")].filter(p=>p.getClientRects().length).filter(p=>{const t=[...p.childNodes].filter(n=>n.nodeType===3).pop()||p.lastChild;const n=t.nodeType===3?t:t.lastChild;const i=n.data.lastIndexOf(".pdf");if(i<0)return false;const top=k=>{const r=document.createRange();r.setStart(n,k);r.setEnd(n,k+1);return r.getClientRects()[0].top};return new Set([i,i+1,i+2,i+3].map(top)).size>1}).map(p=>p.textContent));
+    assert.deepEqual(bad,[],"source paths keep 「.pdf」 on one line at "+w+"px")}
+   await page.setViewportSize({width:390,height:844});
    // 影音與公投: seven CEC recordings linked (not embedded), the referendum statement and its basis
    assert.ok((await page.locator(".toc").innerText()).includes("影音與公投"));assert.equal(await page.locator('.toc a[href="#media"]').count(),1);
    assert.ok((await page.locator(".lede-ref").innerText()).includes("113年1月13日未舉行全國性公民投票。"));
