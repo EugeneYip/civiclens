@@ -86,7 +86,7 @@ if(typeof document!=="undefined")(()=>{
  function seatsFor(g){return g.office==="chief"?1:data.districts.counties.find(x=>x.code===g.county)?.districts.find(d=>d.id===g.id)?.seats}
  function renderParty(){
   const body=$("party-rows"),st=$("party-status"),tiers=$("party-tiers");body.replaceChildren();
-  if(!data?.parties){st.textContent="政黨統計未能載入；不影響上方選前名冊。";partyScope.disabled=partyOffice.disabled=true;return}
+  body.closest(".result-table-wrap").hidden=!data?.parties;if(!data?.parties){st.textContent="政黨統計未能載入；不影響上方各選區結果。";partyScope.disabled=partyOffice.disabled=true;return}
   const scope=partyScope.value,role=partyOffice.value,c=data.election.counties.find(x=>x.code===county.value);
   const t=scope==="all"?data.parties.national[role]:data.parties.counties[c.code]?.[role];if(!t)return;
   const groups=data.groups.filter(g=>g.office===role&&(scope==="all"||g.county===c.code));
@@ -127,12 +127,12 @@ if(typeof document!=="undefined")(()=>{
    p.append(document.createElement("br"),more);p.hidden=false})}
  function renderHistory(c,role){
   legislatorNote(c,role);
-  const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.replaceChildren("113年（2024）",document.createElement("wbr"),"總統副總統及立法委員選舉：",document.createElement("wbr"),c.name+"結果 →")}
+  const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.replaceChildren(el("span"));h24.firstChild.append(...["113年（2024）","總統副總統及立法委員選舉：",c.name+"結果 →"].map(t=>{const w=el("span",t);w.className="pw";return w}))}
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
   const h=data.history?.counties[c.code];subHead($("history-heading"),"前屆結果參考","111年"+c.name+(role==="chief"?"長":"議員（全縣市）"));
   $("history-caption").textContent="111年"+c.name+(role==="chief"?"長"+(c.code==="20"?"重行":"")+"選舉各候選人結果":"議員各政黨結果");
   $("history-note").hidden=!(c.code==="20"&&role==="chief");
-  if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}
+  body.closest(".result-table-wrap").hidden=!h;if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}
   const th=(t,s="col")=>{const x=el("th",t);x.scope=s;return x};
   if(role==="chief"){const x=h.chief;head.append(th("號次"),th("候選人"),th("得票"),th("得票率"),th("結果"));
    st.textContent=x.election+"（"+zhDate(x.vote_date)+"）｜有效票 "+fmt.format(x.valid_votes)+"｜投票率 "+Number(x.turnout_percent).toFixed(2)+"%";
@@ -144,9 +144,9 @@ if(typeof document!=="undefined")(()=>{
  const PC={"中國國民黨":"#2f5ea8","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},partyCol=p=>PC[p]||"#9c7f55",NS="http://www.w3.org/2000/svg";
  const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};let cmIndex=null;const cmCache={};
  async function councilMap(c,number){const box=$("council-map");if(office.value!=="council"){box.hidden=true;return}
-  try{cmIndex=cmIndex||await fetch("data/council-maps/index.json").then(r=>r.ok?r.json():Promise.reject());const cec=cmIndex.counties[c.name];if(!cec)throw 0;
+  try{cmIndex=cmIndex||await fetch("data/council-maps/index.json").then(r=>r.ok?r.json():Promise.reject());const cec=cmIndex.counties[c.name];if(!cec){box.hidden=true;return}
    const m=cmCache[cec]||(cmCache[cec]=await fetch("data/council-maps/"+cec+".json").then(r=>r.ok?r.json():Promise.reject()));
-   if(county.value!==c.code||office.value!=="council")return;drawCouncil(box,m,c,Number(district.value))}catch{box.hidden=true}}
+   if(county.value!==c.code||office.value!=="council")return;drawCouncil(box,m,c,Number(district.value))}catch{if(county.value!==c.code||office.value!=="council")return;const p=el("p","選區地圖未能載入；請由上方「議員選區」選單切換選區。");p.className="note";box.replaceChildren(p);box.hidden=false}}
  function districtWinners(c,n){const g=data.groups.find(x=>x.county===c.code&&x.office==="council"&&x.number===n);if(!g)return null;const seats=data.districts.counties.find(x=>x.code===c.code)?.districts.find(d=>d.number===n)?.seats;const r=validateRace(data.snapshot.races[g.id],g,seats,Date.now());if(!r||r.status!=="final")return null;return r.candidates.filter(v=>v.elected).map(v=>data.parties?.candidates?.[v.id]?.[0]??"待核")}
  // Two-column layout (reader.css): the county overview and map stay in view beside a long district table,
  // but only when they fit the window; a taller column scrolls with the page so none of it is out of reach.

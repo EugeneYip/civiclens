@@ -111,7 +111,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
 - **圖片嵌入**：中選會登記照設有 `Cross-Origin-Resource-Policy: same-site`，其他網站無法嵌入，只能提供連結。
 - **PDF 內嵌**：手機瀏覽器（及 `navigator.pdfViewerEnabled` 為 false 者）多無法在頁內翻閱 PDF；公報閱讀器在此情況不自動內嵌，改以「開啟原始 PDF」為主要動作。
 - **首頁延後載入**：網址未指定縣市時，候選人區（預設臺北市）要等捲動接近 `#directory` 才載入；首長政見資料要等展開候選人或開啟比較才下載。測試或截圖須先捲動到該區，或在網址帶 `county` 參數。
-- **連結、按鈕、表頭內的斷行**：這些元素的文字會成為無障礙名稱，`<wbr>` 會使名稱多出空格（例如「小民參政歐巴桑 聯盟」）。`scripts/phrase.js` 改以 `span.pw` 包住詞段，再由 CSS 於兩段之間插入替代文字為空的零寬空格（`content:"\200b"/""`）；本身為 flex 或 grid 的連結與按鈕不處理，以免複製文字多出換行。
+- **連結、按鈕、表頭內的斷行**：這些元素的文字會成為無障礙名稱，`<wbr>` 會使名稱多出空格（例如「小民參政歐巴桑 聯盟」）。`scripts/phrase.js` 改以 `span.pw` 包住詞段，再由 CSS 於兩段之間插入替代文字為空的零寬空格（`content:"\200b"/""`）；本身為 flex 或 grid 的連結與按鈕不處理，以免複製文字多出換行。標題（h1–h6）、`caption`、`legend` 亦同。手寫或程式產生之斷行請用 `span.pw`（`scripts/phrase.js` 不再細分）或 2024 頁之 `span.zb`，不要用 `<wbr>`；連結本身為 inline-flex 時，詞段須再包在單一 `span` 內，否則每段各成 flex 項目，名稱仍有空格。勿以「`.區塊 span`」之後代選擇器設定標題旁之說明文字，詞段會一併套用（V0.1.140 首頁候選人區標題曾縮為 12px），請改用子選擇器（`>`）。
 - **測試名稱以瀏覽器為準**：CI 固定 `playwright-core@1.52.0`，其 `getByRole` 名稱計算不支援 CSS 替代文字；驗證無障礙名稱時讀取瀏覽器無障礙樹（CDP `Accessibility.getFullAXTree`）。推送前可先以同版 Playwright 執行瀏覽器測試。
 - **短引號詞與分隔點**：
   - 斷詞字典缺少部分詞語（如「載入」切為「載｜入」），`scripts/phrase.js` 因此不在「」內二至六字之詞語中插入換行點。

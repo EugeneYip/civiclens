@@ -32,7 +32,7 @@
  // Candidate names: names with a separator (米甘幹．理佛克, 鄭天財 Sra‧Kacaw) break only after the separator or at
  // a space, never inside a word; other names keep the table's normal wrapping.
  function cname(n,cls="cn"){const s=el("span",cls);if(!/[．‧・·]/.test(n)){s.textContent=n;return s}
-  let prev=false;for(const t of n.match(/[^．‧・·\s]+[．‧・·]*|[．‧・·]+|\s+/g)){if(/^\s+$/.test(t)){s.append(t);prev=false;continue}if(prev)s.append(el("wbr"));s.append(el("span","nw",t));prev=true}
+  let prev=false;for(const t of n.match(/[^．‧・·\s]+[．‧・·]*|[．‧・·]+|\s+/g)){if(/^\s+$/.test(t)){s.append(t);prev=false;continue}if(prev)s.append(el("span","zb"));s.append(el("span","nw",t));prev=true}
   return s}
  // Photos (data/people-2024-photos.json, from Wikimedia Commons; credits in the sources section). alt="" because
  // the name is next to every photo. All or nothing per group: the six on the tickets, and the three party chairs.
@@ -298,7 +298,7 @@
   for(const x of [...won,...none])body.append(row(x,nameCell(x)));
   // Parties without a seat: one summed row, or each party in turn. Columns where none of them had candidates stay 「—」.
   const agg={rv:rest.some(x=>x.rv!==null)?sum(rest,"rv"):null,iv:rest.some(x=>x.iv!==null)?sum(rest,"iv"):null,pv:rest.some(x=>x.pv!==null)?sum(rest,"pv"):null,pp:null,rs:0,is:0,ps:0};
-  if(rest.length){const th=el("th","pv-agg-n");th.append(el("span","nw","其他 "+num(rest.length)+" 個"),el("wbr"),el("span","nw","政黨"),el("span","party-sub","未獲席次"));body.append(row(agg,th,"pv-agg"))}
+  if(rest.length){const th=el("th","pv-agg-n");th.append(el("span","nw","其他 "+num(rest.length)+" 個"),el("span","zb"),el("span","nw","政黨"),el("span","party-sub","未獲席次"));body.append(row(agg,th,"pv-agg"))}
   for(const x of rest){const tr=row(x,nameCell(x),"pv-extra");tr.hidden=true;body.append(tr)}
   const tr=el("tr"),th=el("th",null,"合計");th.scope="row";
   const tot=(v,n)=>{const td=el("td"),sub=el("span","pv-s");sub.append(el("span","pv-p"),el("span","pv-n",num(n)+" 席"));td.append(el("span","pv-v",num(v)),sub);return td};
@@ -454,7 +454,7 @@
  const recordNotes=r=>r.omitted&&r.omitted.length?[el("p","bp-note","本筆依本站隱私原則略去："+r.omitted.join("、")+"。")]:[];
  function sourcePart(src,file,pages,extra){const box=el("div","bp-src"),p=el("p"),a=el("a",null,"113選舉公報.zip");a.href=src.archive.url;
   // The path breaks only after a slash, so a file name such as 「….pdf」 is not split.
-  const path=el("span","bp-path");file.path.replace(/^113\//,"").split("/").forEach((seg,i,all)=>{path.append(seg+(i<all.length-1?"/":""));if(i<all.length-1)path.append(document.createElement("wbr"))});
+  const path=el("span","bp-path");file.path.replace(/^113\//,"").split("/").forEach((seg,i,all)=>{path.append(seg+(i<all.length-1?"/":""));if(i<all.length-1)path.append(el("span","zb"))});
   p.append("公報原件：中選會開放資料〈",a,"〉（約 "+Math.round(src.archive.bytes/1e6)+" MB）內 ",path,"，第 "+pages.join("、")+" 頁。");
   box.append(p);if(extra)box.append(extra);
   box.append(el("p",null,"本站逐字轉錄，未查證內容；學歷、經歷為候選人自填。中選會原公報網址已無法開啟，說明見「資料來源」。"));return box}
@@ -462,7 +462,7 @@
  function shell(cls){const d=el("details","bp"+(cls?" "+cls:"")),s=el("summary","bp-s"),b=el("div","bp-body");d.append(s,b);return {d,s,b}}
  const wait=b=>b.replaceChildren(el("p","bp-wait","讀取公報資料…"));
  // An optional tail (a count) is kept whole and may only move to its own line.
- const what=(t,who,tail)=>{const w=el("span","bp-what",t);if(tail)w.append(document.createElement("wbr"),tail);return who?[sr(who+"："),w]:[w]};
+ const what=(t,who,tail)=>{const w=el("span","bp-what",t);if(tail)w.append(el("span","zb"),tail);return who?[sr(who+"："),w]:[w]};
  function candSummary(s,c){const l=el("span","bp-sl");l.append(el("span","bp-no",c.number+"號"),sr(" "),cname(c.name,"bp-name"));if(c.elected)l.append(sr("，"),el("span","tag","當選"));s.append(l,sr("，"),...what("政見、學歷、經歷"))}
  // One candidate's panel body: 政見, 學歷, 經歷, 政績與政見履行, then the source.
  function candBody(b,rec,o){const people=o.people||[rec];
@@ -567,7 +567,7 @@
  const okCec=u=>{try{const h=new URL(u).hostname;return okHttps(u)&&(h==="cec.gov.tw"||h.endsWith(".cec.gov.tw"))}catch{return false}};
  // 立法院 writes 無黨籍 where the CEC database has 無黨籍及未經政黨推薦 (無推薦政黨 on this page): the same swatch.
  const lyWon=L=>new Map(L.composition.map(r=>[r.party==="無"?"無黨籍":r.party,r.total]));
- function lyParty(p){const s=el("span","pty"),[a,b]=halves(p),first=el("span","nw");first.append(sw(p==="無黨籍"?"無":p),a);s.append(first);if(b)s.append(el("wbr"),el("span","nw",b));return s}
+ function lyParty(p){const s=el("span","pty"),[a,b]=halves(p),first=el("span","nw");first.append(sw(p==="無黨籍"?"無":p),a);s.append(first);if(b)s.append(el("span","zb"),el("span","nw",b));return s}
  function okTerm(t,L){
   const C=t&&t.current;if(!C||!ymd(t.as_of)||!count(C.total)||!Array.isArray(C.by_party))return false;
   if(!C.by_party.every(r=>!!r&&text(r.party)&&count(r.seats)&&count(r.elected_2024))||C.by_party.reduce((s,r)=>s+r.seats,0)!==C.total)return false;
@@ -626,7 +626,7 @@
    intro.append("姓名連結至立法院委員資訊。");
    const tb=el("table","result-table t11-chg"),body=el("tbody");tb.append(el("caption","sr","選後異動，依日期排列"));thead(tb,["日期","異動","委員"]);
    for(const c of ch){const tr=el("tr"),d=el("th"),tm=el("time",null,ymd(c.date)),k=el("td"),nm=el("td"),a=out(c.page,c.name+" ↗"),sub=el("span","party-sub");
-    d.scope="row";tm.dateTime=c.date;d.append(tm);k.append(el("span","nw",c.kind));if(c.kind==="離職"&&c.reason)k.append(el("wbr"),el("span","nw t11-why","（"+c.reason+"）"));
+    d.scope="row";tm.dateTime=c.date;d.append(tm);k.append(el("span","nw",c.kind));if(c.kind==="離職"&&c.reason)k.append(el("span","zb"),el("span","nw t11-why","（"+c.reason+"）"));
     a.append(sr("（立法院委員資訊）"));sub.append(lyParty(c.party));nm.append(a,sub);tr.append(d,k,nm);body.append(tr)}
    tb.append(body);
    const lp=el("p","note");lp.append("全國不分區及僑居國外國民立委出缺時，依",lawLink(t.law.url),"：「"+t.law.party_list+"」");
@@ -637,8 +637,8 @@
   if(!E.length)kids.push(el("p",null,"依中選會計票網站之當選標示，現任立委未有當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"者。"));
   else{kids.push(el("p",null,"依中選會計票網站之當選標示，下列 "+num(E.length)+" 位現任立委當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"。姓名連結至立法院委員資訊。"));
    const tb=el("table","result-table t11-26t"),body=el("tbody");tb.append(el("caption","sr","當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"之現任立委"));thead(tb,["委員","立委選舉區","當選","中選會計票網站"]);
-   const lh=tb.querySelector("thead th:last-child");lh.replaceChildren("中選會",el("wbr"),"計票網站");
-   for(const e of E){const tr=el("tr"),nm=el("th"),a=out(e.ly_page,e.name+" ↗"),sub=el("span","party-sub"),go=el("td"),g=out(e.source,"");g.append(el("span","nw","開票"),el("wbr"),el("span","nw","結果 ↗"));nm.scope="row";
+   const lh=tb.querySelector("thead th:last-child");lh.replaceChildren(el("span","nw","中選會"),el("span","zb"),el("span","nw","計票網站"));
+   for(const e of E){const tr=el("tr"),nm=el("th"),a=out(e.ly_page,e.name+" ↗"),sub=el("span","party-sub"),go=el("td"),g=out(e.source,"");{const gt=el("span");gt.append(el("span","nw","開票"),el("span","zb"),el("span","nw","結果 ↗"));g.append(gt)}nm.scope="row";
     a.append(sr("（立法院委員資訊）"));sub.append(lyParty(e.party));nm.append(a,sub);g.append(sr("："+e.office+"選舉"));go.append(g);
     const of=el("td");of.append(el("span","nw",e.office));tr.append(nm,el("td",null,e.ly_area),of,go);body.append(tr)}
    tb.append(body);kids.push(wrap(tb,"當選115年地方公職之現任立委表"));
@@ -691,7 +691,7 @@
   const a=el("div","hc hc-pres"),b=el("div","hc hc-ly"),ta=el("p","hc-t","總統副總統"),tb=el("p","hc-t","立法委員 "+num(total)+" 席"),sum=k=>num(comp.reduce((s,r)=>s+r[k],0));
   const main=el("div","hc-main"),info=el("div","hc-info"),who=el("p","hc-who"),names=el("p","hc-names"),pp=el("p","hc-party"),fig=el("p","hc-fig"),bar=el("div","hc-bar"),fill=el("span"),foot=el("p","hc-foot");
   who.append(el("span","tag tag-el","當選"),el("span","hc-no",t.number+"號"));
-  names.append(el("span","nw",t.president),"・",el("wbr"),el("span","nw",t.vice));pp.append(party(t.party));info.append(who,names,pp);
+  names.append(el("span","nw",t.president),"・",el("span","zb"),el("span","nw",t.vice));pp.append(party(t.party));info.append(who,names,pp);
   // The hero's photos load at once (they are in the first screen); the others load lazily.
   if(PHOTOS.ticket){const ph=el("div","hc-ph");ph.append(photo(t.president,false),photo(t.vice,false));main.append(ph)}
   main.append(info);

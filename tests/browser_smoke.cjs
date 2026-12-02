@@ -41,7 +41,7 @@ const assert = require("node:assert/strict");
   console.log("reader status",await page.locator("#status").textContent());
   await page.locator("#original").waitFor({timeout:10000});
   assert.ok(await page.evaluate(()=>{const st=document.getElementById("status"),h=document.querySelector("p.h24");return !!(h&&st.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING)&&h.querySelector("a").textContent==="113年（2024）總統副總統及立法委員選舉公報 →"}),"the 2024 link follows the reader status, so the status is not read as its caption");
-  assert.equal(await page.locator("p.h24 a wbr").count(),2,"the 2024 link breaks only between words");
+  assert.ok(await page.locator("p.h24 a wbr").count()===0&&await page.locator("p.h24 a > span > .pw").count()===3,"the 2024 link breaks only between its three phrases, without <wbr>, which would add spaces to its name");
   assert.equal(await page.locator("#county").inputValue(),"17");
   assert.equal(decodeURIComponent(await page.locator("#original").getAttribute("href")),"https://bulletin.cec.gov.tw/01選舉公報/04縣市長/115年/澎湖縣縣長.pdf");
   // Whenever the reader does not embed the PDF (a narrow screen, or a browser without a PDF viewer at any width), 「開啟原始 PDF」 is the primary action.
@@ -430,6 +430,35 @@ const assert = require("node:assert/strict");
    assert.ok(longNames.length&&longNames.every(n=>n==="小民參政歐巴桑聯盟"),"the row header keeps the plain party name as its accessible name: "+longNames.join("｜"));
    await pp.setViewportSize({width:1280,height:800});await pp.goto("http://127.0.0.1:8765/results.html?county=11&office=council&district=1",{waitUntil:"networkidle"});await pp.locator("#council-map svg").waitFor();
    assert.ok(await pp.locator(".result-side").evaluate(e=>e.classList.contains("stick")),"map column sticks when it fits the screen");await dp.close()}
+  {// Announcements and failure states: each compare change is announced, a data file that fails says so instead of leaving a blank or a stale 「載入中」, and links laid out as flex keep their plain names.
+   const fx=await browser.newContext({viewport:{width:390,height:844}}),fp=await fx.newPage();fp.on("pageerror",e=>errors.push(String(e)));let failing=null;
+   await fp.route("**/*",route=>{const u=route.request().url();if(failing&&failing.test(u))return route.fulfill({status:404,body:""});return u.startsWith("http://127.0.0.1:8765/")?route.continue():route.abort()});
+   await fp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6",{waitUntil:"networkidle"});const tg=fp.locator("#explorer .person-row .person-toggle"),live=fp.locator("#explorer-live");await tg.first().waitFor();
+   await tg.nth(0).click();assert.match(await live.textContent(),/^已加入比較：\S+（已選 1／3 人）$/,"adding a candidate is announced");
+   await tg.nth(1).click();await tg.nth(2).click();assert.match(await live.textContent(),/^已加入比較：\S+（已選 3／3 人，已達上限）$/,"reaching the limit is announced");
+   assert.ok(await tg.nth(3).isDisabled()&&(await tg.nth(3).getAttribute("aria-label")).endsWith("（最多比較 3 人）"),"a disabled toggle says why");
+   await tg.nth(0).click();assert.match(await live.textContent(),/^已移出比較：\S+（已選 2／3 人）$/,"removing a candidate is announced");
+   await fp.locator(".compare-bar .cb-clear").click();assert.equal(await live.textContent(),"已清除比較名單");
+   assert.ok(await fp.evaluate(()=>document.activeElement.classList.contains("person-toggle")),"focus moves to a visible toggle once the bar is gone");
+   failing=/\/data\/election-media\.json/;await fp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6",{waitUntil:"networkidle"});await tg.first().waitFor();
+   await fp.locator('#explorer-nav button[data-view="video"]').click();await fp.getByText("影音資料載入失敗；請重新整理，或查閱下方中選會影音專區。",{exact:true}).waitFor();
+   failing=/\/data\/results-map\.json/;await fp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});await fp.locator("#rm-status").getByText(/開票資料暫時無法載入/).waitFor();
+   assert.equal(await fp.locator("#rm-status a").count(),1,"the failure message keeps its link to the official site");
+   failing=/\/data\/council-maps\/(?!index)/;await fp.goto("http://127.0.0.1:8765/results.html?county=11&office=council&district=1",{waitUntil:"networkidle"});
+   await fp.locator("#council-map .note").getByText("選區地圖未能載入；請由上方「議員選區」選單切換選區。",{exact:true}).waitFor();assert.ok(await fp.locator("#council-map").isVisible());
+   failing=/\/data\/party-summary\.json/;await fp.goto("http://127.0.0.1:8765/results.html",{waitUntil:"networkidle"});await fp.locator("#party-status").getByText("政黨統計未能載入；不影響上方各選區結果。",{exact:true}).waitFor();
+   assert.ok(await fp.locator("#party-rows").evaluate(b=>b.closest(".result-table-wrap").hidden),"the empty party table is hidden");failing=null;
+   // A <wbr> inside an element whose text becomes its accessible name (a link, button, summary, header cell, heading,
+   // caption or legend) adds a space to that name (「開啟 原始 PDF ↗」, 「資料 來源」); word spans (.pw, .zb) are used there instead.
+   const Q="a,button,summary,label,th,h1,h2,h3,h4,h5,h6,caption,legend";
+   for(const u of ["?county=05&office=chief&candidate=05-chief-1","?county=02&office=council&district=6","results.html?county=02&office=council&district=3","districts.html?county=02","gazettes.html?county=17&office=council","history-2024.html?county=02#regional","404.html"]){
+    await fp.goto("http://127.0.0.1:8765/"+u,{waitUntil:"networkidle"});await fp.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=700){scrollTo(0,y);await new Promise(r=>setTimeout(r,40))}document.querySelectorAll("details").forEach(d=>d.open=true)});await fp.waitForTimeout(400);
+    assert.deepEqual(await fp.evaluate(Q=>[...document.querySelectorAll("wbr")].map(w=>w.closest(Q)).filter(n=>n&&!n.hasAttribute("aria-label")&&!n.hasAttribute("aria-labelledby")).map(n=>n.textContent.trim()),Q),[],"no <wbr> inside a named element on "+u);
+    // A descendant rule such as 「.explorer-head span」 would restyle the word spans of a heading (the title shrank to 12px).
+    assert.deepEqual(await fp.evaluate(()=>[...document.querySelectorAll(".pw")].filter(s=>{const a=getComputedStyle(s),b=getComputedStyle(s.parentElement);return a.display!=="inline"||a.fontSize!==b.fontSize||a.color!==b.color||a.fontWeight!==b.fontWeight}).map(s=>s.parentElement.tagName+"#"+s.parentElement.id+":"+s.textContent)),[],"word spans keep their parent's type on "+u);
+    if(u.startsWith("gazettes")||u.startsWith("history")){const ax=(await(await fx.newCDPSession(fp)).send("Accessibility.getFullAXTree")).nodes.filter(n=>n.name&&n.name.value).map(n=>n.name.value);
+     assert.ok(u.startsWith("gazettes")?ax.includes("113年（2024）總統副總統及立法委員選舉公報 →")&&ax.includes("開啟原始 PDF ↗"):ax.includes("資料來源")&&ax.some(n=>/^開票結果 ↗/.test(n)),"names read as written on "+u)}}
+   await fx.close()}
   const rp=await ctx.newPage();await rp.clock.install({time:new Date("2026-11-28T20:00:00+08:00")});
   await rp.route("**/*",route=>{const u=route.request().url();if(u.includes("/data/results-snapshot.json"))return route.fulfill({contentType:"application/json",body:JSON.stringify({version:"0.1.22",races:{"22-chief":{status:"final",source:"https://info.cec.gov.tw/vote2026/test",published_at:"2026-11-28T19:00:00+08:00",valid_votes:3000,candidates:[{id:"22-chief-1",name:"王忠銘",number:1,votes:1000,elected:false},{id:"22-chief-2",name:"曹爾元",number:2,votes:2000,elected:true}]}}})});return u.startsWith("http://127.0.0.1:8765/")?route.continue():route.abort()});
   rp.on("pageerror",e=>errors.push(String(e)));

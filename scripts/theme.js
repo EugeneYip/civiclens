@@ -39,6 +39,8 @@
   // pale grey on white paper. Only the resolved mode changes for the print run; the stored choice is untouched.
   const print=on=>{if(on===printing)return;printing=on;const mode=on?"light":resolve(root.dataset.themeSetting||"auto");root.dataset.theme=mode;meta(mode)};
   addEventListener("beforeprint",()=>print(true));addEventListener("afterprint",()=>print(false));
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render();
+  // On a slow connection the header arrives long before the end of the page: draw (and arm) each switch as soon as the
+  // parser creates it, instead of leaving an empty, inert box until DOMContentLoaded.
+  if(document.readyState==="loading"){const mo=new MutationObserver(()=>{if(document.querySelector("[data-theme-toggle]:not([data-ready]),[data-theme-choice]:not([data-ready])"))render()});mo.observe(root,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",()=>{mo.disconnect();render()})}else render();
   window.civiclensTheme={get:()=>({setting:root.dataset.themeSetting,mode:root.dataset.theme}),set:v=>{if(LABEL[v]){write(v);apply(v)}}};
 })();

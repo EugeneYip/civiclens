@@ -12,18 +12,21 @@
   // In links, buttons, summaries, labels and header cells the text becomes an accessible name, and a <wbr> there
   // made names read as 「本 選區 官方 …」. Their words are wrapped in <span class="pw"> instead; CSS puts a zero-width
   // space with empty alternative text between two such spans, so lines break between words and the name is unchanged.
-  const NAMED=new Set(["A","BUTTON","SUMMARY","LABEL","TH"]);
+  // Headings, captions and legends name their sections, tables and groups the same way.
+  const NAMED=new Set(["A","BUTTON","SUMMARY","LABEL","TH","H1","H2","H3","H4","H5","H6","CAPTION","LEGEND"]),CONTROL=new Set(["A","BUTTON","SUMMARY","LABEL","TH"]);
   const done=new WeakSet();
   const LAT=/[A-Za-z]/;
   const breakable=(a,b)=>!CLOSE.test(b)&&!OPEN.test(a)&&(HAN.test(a)||CLOSE.test(a)||(LAT.test(a)&&HAN.test(b)))&&(HAN.test(b)||OPEN.test(b)||(LAT.test(b)&&HAN.test(a)));
   function skipped(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(SKIP.has(p.nodeName)||p.isContentEditable)return true;return false}
-  function named(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(NAMED.has(p.nodeName))return true;return false}
+  function named(n,set=NAMED){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(set.has(p.nodeName))return true;return false}
   // Split a text node into word-sized runs separated by <wbr>. Inside a flex or grid container each
   // child would become its own item, so the runs are then kept together in one inline <span>. Text
   // styled not to wrap is left alone, because <wbr> would still add a break opportunity there.
   function pieces(t){
     if(done.has(t))return null;done.add(t);
     const s=t.nodeValue;if(!s||s.length<4||!HAN.test(s)||!t.parentNode||skipped(t))return null;
+    // Text already set in word spans by the page (<span class="pw">) breaks only between those spans.
+    if(t.parentNode.classList&&t.parentNode.classList.contains("pw"))return null;
     // A short quotation (up to six characters between 「 and 」, such as 「不同意」 or 「在本頁載入」) stays on one
     // line: the segmenter's dictionary lacks some words (載入 comes back as 載|入), and a split quoted term reads badly.
     const guard=new Set();for(const m of s.matchAll(/「[^「」\s]{2,6}」/g))for(let i=m.index+2;i<m.index+m[0].length-1;i++)guard.add(i);
@@ -42,10 +45,10 @@
   function process(nodes){
     const jobs=[],flex=new Map();
     for(const t of nodes){const parts=pieces(t);if(!parts)continue;const p=t.parentNode;
-      if(!flex.has(p)){const cs=getComputedStyle(p),ws=cs.textWrapMode||cs.whiteSpace||"";flex.set(p,/nowrap|^pre$/.test(ws)?null:/flex|grid/.test(cs.display))}
+      if(!flex.has(p)){const cs=getComputedStyle(p),ws=cs.textWrapMode||cs.whiteSpace||"";let d=cs.display;if(d==="none"&&p.hidden){p.hidden=false;d=getComputedStyle(p).display;p.hidden=true}flex.set(p,/nowrap|^pre$/.test(ws)?null:/flex|grid/.test(d))}
       // A flex or grid link or button keeps its text as is: a wrapping span would become a flex item, and copied
       // text and innerText would gain line breaks around it.
-      const boxed=flex.get(p);if(boxed!==null&&!(boxed&&named(t)))jobs.push([t,parts,boxed])}
+      const boxed=flex.get(p);if(boxed!==null&&!(boxed&&named(t,CONTROL)))jobs.push([t,parts,boxed])}
     for(const [t,parts,boxed] of jobs)apply(t,parts,boxed);
   }
   function collect(root,list){
