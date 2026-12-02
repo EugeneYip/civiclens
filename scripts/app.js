@@ -21,6 +21,10 @@ if(data&&cards.length===22&&cards.every(c=>Array.isArray(data.counties?.[c.datas
  for(const card of cards){const a=card.querySelector('a'),url=a.href;const b=document.createElement('button');b.type='button';b.textContent=card.dataset.name;b.setAttribute('aria-pressed','false');b.setAttribute('aria-controls','county-panel');card.replaceChildren(b);b.addEventListener('click',()=>selectCounty(card,b,url));}
  office.addEventListener('change',show);byId('clear-county').addEventListener('click',()=>clearSelection(true));
 }
+;// A video thumbnail that fails to load (YouTube images blocked or offline) is removed, so the dark play button shows
+// instead of a broken-image frame. Error events do not bubble, so this listens in the capture phase; thumbnails that
+// failed before this script ran are checked once.
+document.addEventListener('error',e=>{const t=e.target;if(t instanceof HTMLImageElement&&t.classList.contains('video-thumb'))t.remove()},true);for(const t of document.querySelectorAll('img.video-thumb'))if(t.complete&&!t.naturalWidth&&t.getAttribute('src'))t.remove()
 ;document.addEventListener('click',e=>{const b=e.target.closest('.ref-play');if(!b)return;const id=b.dataset.video||'';if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const f=document.createElement('iframe');f.className='video-frame';f.title=b.dataset.title||'意見發表會';f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';const h=b.closest('.ref-hearing');if(h)h.classList.add('playing');b.parentElement.replaceChildren(f);f.focus();});
 // Official referendum count (data/referendum-result.json, built from the CEC count site).
 (()=>{const box=document.getElementById('ref-live');if(!box)return;let refDone=false;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW');

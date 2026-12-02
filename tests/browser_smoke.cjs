@@ -173,6 +173,10 @@ const assert = require("node:assert/strict");
   await wh.locator(".bp-heading",{hasText:"安居幸福 親子前行"}).waitFor();
   await wh.getByText("加速劉厝、湖子內等新徵收區公共建設推展",{exact:true}).waitFor();
   await page.goto("http://127.0.0.1:8765/#referendum",{waitUntil:"networkidle"});
+  {// external images are blocked in this test, so every hearing thumbnail fails: each is removed and the dark play button stays
+   const hb=page.locator("#referendum details",{hasText:"意見發表會"}).first();await hb.locator("summary").click();await page.locator(".ref-play").first().scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>document.querySelectorAll(".ref-play img.video-thumb").length===0,null,{timeout:5000});
+   assert.equal(await page.locator(".ref-play .video-play-icon").count(),5,"five play buttons remain");await hb.locator("summary").click()}
   const ref=page.locator("#referendum");
   await ref.locator(".ref-question",{hasText:"你是否支持政府使用「核電」振興經濟，以廢除「非核家園」的能源政策？"}).waitFor();
   assert.equal(await page.locator("#bring").isVisible(),Date.now()<Date.parse("2026-11-28T16:00:00+08:00"),"voting-items reminder shows only until polls close");
