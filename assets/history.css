@@ -418,7 +418,7 @@
 .bp-sl .tag{font-weight:650}
 .bp-what{flex:none;font-size:13px;font-weight:650;color:var(--accent);white-space:nowrap}
 .pres-bul{display:grid;gap:8px;margin:6px 0 18px}
-.bp-party .bp-what{max-width:50%;white-space:normal;text-align:right}
+.bp-party .bp-what{max-width:58%;white-space:normal;word-break:keep-all;text-align:right}
 .bp[open]>.bp-s{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
 .bp-body{padding:2px 12px 10px;color:var(--ink);line-height:1.65;overflow-wrap:anywhere;min-width:0}
 .result-card .bp-body p{margin:4px 0}

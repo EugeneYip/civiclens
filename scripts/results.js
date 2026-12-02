@@ -74,6 +74,8 @@ if(typeof document!=="undefined")(()=>{
  function isArchived(){const now=Date.now();return now>=opening&&data.groups.every(g=>validateRace(data.snapshot.races[g.id],g,seatsFor(g),now)?.status==="final")}
  async function refresh(){if(!data||refreshing||archived||Date.now()<opening)return;refreshing=true;try{const s=await load("results-snapshot",true);if(s?.version==="0.1.22"&&s.election_date==="2026-11-28"&&s.races&&typeof s.races==="object"&&!Array.isArray(s.races)){const valid={};for(const [k,r] of Object.entries(s.races)){const g=data.groups.find(x=>x.id===k);if(!g)continue;const seats=g.office==="chief"?1:data.districts.counties.find(x=>x.code===g.county)?.districts.find(d=>d.id===k)?.seats;if(validateRace(r,g,seats,Date.now()))valid[k]=r}const previous=data.snapshot.races;for(const [k,r] of Object.entries(previous)){if(!valid[k]||Date.parse(valid[k].published_at)<Date.parse(r.published_at)||r.status==="final"&&valid[k].status!=="final")valid[k]=r}data.snapshot={...s,races:valid};render();$("result-refresh-status").textContent="已檢查本站快照："+new Date().toLocaleTimeString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})+"（臺灣時間）"}else throw Error("snapshot")}catch{$("result-refresh-status").textContent="更新未成功，保留先前有效資料。"}finally{refreshing=false}}
  function el(tag,txt){const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x}
+ // A card heading with its scope on a second line (a hidden 「｜」 keeps the text one phrase for screen readers and tests).
+ function subHead(h,main,sub){const sep=document.createElement("span"),em=document.createElement("span");sep.className="sr";sep.textContent="｜";em.className="hsub";em.textContent=sub;h.replaceChildren(main,sep,em)}
  // Number–unit and date–time pairs stay on one line; their spaces stay ordinary ones for copying and searching.
  function nw(t){const x=el("span",t);x.className="nw";return x}
  // Party names of up to five characters stay whole (「民主／進步黨」 would read as two names); longer ones may wrap.
@@ -89,7 +91,7 @@ if(typeof document!=="undefined")(()=>{
   const groups=data.groups.filter(g=>g.office===role&&(scope==="all"||g.county===c.code));
   const s=partySeats(groups,data.snapshot.races,seatsFor,data.parties.candidates,Date.now());
   const where=scope==="all"?"全國":c.name,label=where+"｜"+(role==="chief"?"縣市長":"縣市議員"),office=scope==="all"?(role==="chief"?"縣市長":"縣市議員"):(role==="chief"?"長":"議員");
-  $("party-heading").textContent="政黨提名與當選席次｜"+label;
+  subHead($("party-heading"),"政黨提名與當選席次",label);
   $("party-caption").textContent=where+office+"政黨提名與當選席次";
   st.replaceChildren(nw(fmt.format(t.candidates)+" 位候選人")," · 應選 ",nw(fmt.format(s.seats)+" 席")," · ",...(s.finalRaces?["已開票完成並標示當選 ",nw(s.finalRaces+"／"+s.races+" 個"+(role==="chief"?"縣市":"選區")),nw("（"+s.finalSeats+" 席）")]:["尚無開票完成之選區，當選席次不推估"]));
   for(const r of partyRows(t,s,priorSeats(data.history,scope,role,c.code))){
@@ -126,7 +128,7 @@ if(typeof document!=="undefined")(()=>{
   legislatorNote(c,role);
   const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.textContent="113年（2024）總統副總統及立法委員選舉："+c.name+"結果 →"}
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
-  const h=data.history?.counties[c.code];$("history-heading").textContent="前屆結果參考｜111年"+c.name+(role==="chief"?"長":"議員（全縣市）");
+  const h=data.history?.counties[c.code];subHead($("history-heading"),"前屆結果參考","111年"+c.name+(role==="chief"?"長":"議員（全縣市）"));
   $("history-caption").textContent="111年"+c.name+(role==="chief"?"長"+(c.code==="20"?"重行":"")+"選舉各候選人結果":"議員各政黨結果");
   $("history-note").hidden=!(c.code==="20"&&role==="chief");
   if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}

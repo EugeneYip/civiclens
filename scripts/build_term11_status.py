@@ -98,6 +98,10 @@ def main():
            "changes": changes, "elected_2026": sorted(elected, key=lambda x: x["race"]), "excluded_same_name": excluded,
            "law": LAW, "by_elections": BY_ELECTIONS,
            "notice": "依立法院資料開放平臺及中選會計票網站之當選標示整理；立委職務異動以立法院公告為準，補選以中選會公告為準，本站不預估日期。"}
+    for b in BY_ELECTIONS:  # entered by hand from a CEC announcement; every page reads these three fields
+        if set(b) != {"district", "date", "source"} or not b["district"] or not re.fullmatch(r"\d{4}-\d\d-\d\d", b["date"]) \
+                or not re.match(r"^https://([a-z0-9-]+\.)*cec\.gov\.tw/", b["source"]):
+            sys.exit(f"by-election entry needs district, date (YYYY-MM-DD) and a cec.gov.tw source: {b}")
     if len(current) != 113:
         sys.exit(f"expected 113 current members, found {len(current)}")
     text = json.dumps(out, ensure_ascii=False, indent=1) + "\n"

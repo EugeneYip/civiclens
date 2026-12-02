@@ -232,8 +232,8 @@
    br.append(el("span","nw","區域 "+num(r.regional)),"・",el("span","nw","原住民 "+num(r.indigenous)),"・",el("span","nw","不分區 "+num(r.party_list)));li.append(hd,n,br);
    const chair=CHAIRS[r.party];if(chair){const c=el("p","pcard-chair");c.append(el("span","pcard-cl","選舉時黨主席"));if(PHOTOS.chair)c.append(photo(chair,true,"sm"));c.append(el("span","pcard-cn",chair));li.append(c)}
    cards.append(li)}
-  const note=el("p","note pcard-src"),wl=el("a",null,"https://zh.wikipedia.org/wiki/2024年中華民國立法委員選舉");wl.href="https://zh.wikipedia.org/wiki/2024%E5%B9%B4%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%81%B8%E8%88%89";wl.target="_blank";wl.rel="noopener noreferrer";
-  note.append("黨主席資料取自維基百科「2024年中華民國立法委員選舉」條目（",wl,"），非中選會資料。");
+  const note=el("p","note pcard-src"),wl=el("a",null,"「2024年中華民國立法委員選舉」條目 ↗");wl.href="https://zh.wikipedia.org/wiki/2024%E5%B9%B4%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%AB%8B%E6%B3%95%E5%A7%94%E5%93%A1%E9%81%B8%E8%88%89";wl.target="_blank";wl.rel="noopener noreferrer";
+  note.append("黨主席資料取自維基百科",wl,"，非中選會資料。");
   const sub=el("p","seat-sub","區域 73 席・原住民 6 席・不分區 34 席");sub.append(sr("；過半數為 "+num(Math.floor(total/2)+1)+" 席"));
   const vis=el("div","comp-vis");vis.append(hemicycle(comp),cards);
   box.replaceChildren(el("p","seat-title",num(total)+" 席當選人推薦政黨"),sub,vis,note);
@@ -460,7 +460,8 @@
  // A closed panel; its body says it is loading until the data arrive.
  function shell(cls){const d=el("details","bp"+(cls?" "+cls:"")),s=el("summary","bp-s"),b=el("div","bp-body");d.append(s,b);return {d,s,b}}
  const wait=b=>b.replaceChildren(el("p","bp-wait","讀取公報資料…"));
- const what=(t,who)=>{const w=el("span","bp-what",t);return who?[sr(who+"："),w]:[w]};
+ // An optional tail (a count) is kept whole and may only move to its own line.
+ const what=(t,who,tail)=>{const w=el("span","bp-what",t);if(tail)w.append(document.createElement("wbr"),tail);return who?[sr(who+"："),w]:[w]};
  function candSummary(s,c){const l=el("span","bp-sl");l.append(el("span","bp-no",c.number+"號"),sr(" "),cname(c.name,"bp-name"));if(c.elected)l.append(sr("，"),el("span","tag","當選"));s.append(l,sr("，"),...what("政見、學歷、經歷"))}
  // One candidate's panel body: 政見, 學歷, 經歷, 政績與政見履行, then the source.
  function candBody(b,rec,o){const people=o.people||[rec];
@@ -511,7 +512,7 @@
  // the same party.
  function partyBulletins(pl){const ul=$("pl-bul");ul.replaceChildren();
   const panels=pl.parties.map(x=>{const li=el("li"),p=shell("bp-party"),l=el("span","bp-sl"),size=pl.list_size&&count(pl.list_size[x.party])?pl.list_size[x.party]:null;
-   l.append(el("span","bp-no",x.number+"號"),sr(" "),pn(x.party));p.s.append(l,sr("："),...what("政見與登記名單"+(size!==null?"（"+num(size)+"\u00a0人）":"")));li.append(p.d);ul.append(li);return {...p,x}});
+   l.append(el("span","bp-no",x.number+"號"),sr(" "),pn(x.party));p.s.append(l,sr("："),...what("政見與登記名單",null,size!==null?"（"+num(size)+"\u00a0人）":""));li.append(p.d);ul.append(li);return {...p,x}});
   lazy(panels,()=>Promise.all([load("data/bulletins-2024/party-list.json"),members()]),(p,[j,ms])=>{
    if(j===null)return missing(p.b,"公報資料尚未收錄");
    const x=p.x,rec=j&&okSource(j.source)&&okFile(j.source.file)&&Array.isArray(j.parties)&&j.parties.find(r=>okPolicy(r)&&r.number===x.number&&r.party===x.party&&Array.isArray(r.pages)&&r.pages.length>0&&r.pages.every(n=>count(n)&&n>0)&&Array.isArray(r.nominees)&&r.nominees.every(n=>okPerson(n)&&count(n.rank)));

@@ -150,9 +150,11 @@ def render_2024():
         o.append('</tbody></table>')
         law=S['law'];assert '三個月內完成補選投票' in law['text'] and '不足一年時，不予補選' in law['text'] and law['url'].startswith('https://law.moj.gov.tw/')
         o.append('<p>如其立委職務出缺，依公職人員選舉罷免法第73條，區域立委應於出缺之日起三個月內完成補選；所遺任期不足一年時不予補選。補選日期以中選會公告為準，本站將於公告後更新。</p>')
-        o.append('<blockquote class="t11-law" cite="'+esc(law['url'],quote=True)+'"><p>'+E(law['text'])+'</p><p class="small"><a href="'+esc(law['url'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+E(law['name'])+'（全國法規資料庫）↗</a></p></blockquote>')
-    for b in S['by_elections']:  # filled only from a CEC announcement
-        o.append('<p>'+E(b.get('title') or b.get('area') or '補選')+(('：'+E(b['date'])) if b.get('date') else '')+' <a href="'+esc(b['source'],quote=True)+'" target="_blank" rel="noopener noreferrer">中選會公告 ↗</a></p>')
+        # The article itself folds away on the home page (the 2024 page shows the same text); the summary above states the rule.
+        o.append('<details class="t11-law-d"><summary>'+E(law['name'])+'條文</summary><blockquote class="t11-law" cite="'+esc(law['url'],quote=True)+'"><p>'+E(law['text'])+'</p><p class="small"><a href="'+esc(law['url'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+E(law['name'])+'（全國法規資料庫）↗</a></p></blockquote></details>')
+    for b in S['by_elections']:  # filled only from a CEC announcement (district, date, source; checked by build_term11_status.py)
+        y,m,d=(int(x) for x in b['date'].split('-'))
+        o.append('<p class="t11-by"><b>'+E(b['district'])+'</b>：<time datetime="'+E(b['date'])+'">'+f'{y}年{m}月{d}日'+'</time> 投票（<a href="'+esc(b['source'],quote=True)+'" target="_blank" rel="noopener noreferrer">中選會公告 ↗</a>）</p>')
     o.append('<p class="small">'+E(S['notice'])+'</p></div>')
     o.append('<p class="y24-links"><span>歷屆紀錄頁：</span><a href="history-2024.html#president">總統副總統</a><a href="history-2024.html#regional">區域立委</a><a href="history-2024.html#indigenous">原住民立委</a><a href="history-2024.html#party-list">全國不分區</a><a href="history-2024.html#term11">立委現況</a><a href="history-2024.html#media">影音與公投</a></p>')
     return ''.join(o)

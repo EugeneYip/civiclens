@@ -291,7 +291,7 @@ const assert = require("node:assert/strict");
   {const firstRow=await page.locator("#result-rows tr").first().boundingBox(),map=await page.locator("#council-map").boundingBox();assert.ok(firstRow.y<map.y,"on a phone the district table comes before the county map")}assert.equal((await page.locator("#district-seats .seat-n").allTextContents()).reduce((a,x)=>a+parseInt(x),0),12,"district seat panel sums to its seats");
   const seatCol=(await page.locator("#party-rows tr").evaluateAll(rs=>rs.filter(r=>!/無推薦政黨|政黨欄位待核/.test(r.cells[0].textContent)&&r.cells[1].textContent!=="0").map(r=>Number(r.cells[3].textContent.replace(/,/g,"")))));
   assert.ok(seatCol.every((n,i)=>i===0||seatCol[i-1]>=n),"party table ordered by seats once every race is marked");
-  assert.equal(await page.locator("#party-scope").inputValue(),"county");assert.ok((await page.locator("#party-heading").textContent()).includes("臺北市｜縣市議員"),"party table follows the selected county and office");
+  assert.equal(await page.locator("#party-scope").inputValue(),"county");assert.ok((await page.locator("#party-heading").textContent()).includes("臺北市｜縣市議員"),"party table follows the selected county and office");assert.equal(await page.locator("#party-heading .hsub").textContent(),"臺北市｜縣市議員","scope on its own line");assert.equal(await page.locator("#history-heading .hsub").textContent(),"111年臺北市議員（全縣市）");assert.ok(await page.locator("#party-heading").evaluate(h=>{const s=h.querySelector(".hsub").getBoundingClientRect(),f=document.createRange();f.selectNodeContents(h.firstChild);return s.top>=f.getBoundingClientRect().bottom-1}),"subtitle sits below the title");
   await page.locator("#result-office").selectOption("chief");assert.equal(await page.locator("#party-office").inputValue(),"chief");assert.equal(await page.locator("#history-rows tr").first().locator("td,th").count(),5,"prior mayoral table fits five columns");
   assert.equal(errors.length,0,errors.join("\n"));
     // Election-night rehearsal with a fixture snapshot served by interception (the real file is untouched).
@@ -303,6 +303,11 @@ const assert = require("node:assert/strict");
    assert.equal(rq.filter(u=>/chief-policy-sources|policy-review-baseline|chief-bulletin-policies/.test(u)).length,0,"chief policy data waits for an expanded profile");
    await lp.locator(".person-open").first().click();await lp.locator(".person-row .profile-fields, .person-row .person-close").first().waitFor();for(let i=0;i<20&&!rq.some(u=>u.includes("chief-bulletin-policies"));i++)await lp.waitForTimeout(150);
    assert.ok(rq.some(u=>u.includes("chief-bulletin-policies")),"expanding a profile loads the policy text");await lp.close()}
+  {// An unknown county code (an old or mistyped link) falls back to the default county instead of leaving the reserved space empty
+   const ux=await browser.newContext({viewport:{width:360,height:740}}),up=await ux.newPage();up.on("pageerror",e=>errors.push(String(e)));await up.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await up.goto("http://127.0.0.1:8765/?county=63000",{waitUntil:"networkidle"});await up.locator("#directory").scrollIntoViewIfNeeded();await up.locator("#explorer .person-row").first().waitFor();
+   assert.ok(await up.locator("#directory").evaluate(d=>d.classList.contains("ready")),"reserved height released");assert.equal(new URL(up.url()).searchParams.get("county"),"01","URL shows the county now displayed");
+   await ux.close()}
   {// Home: both elections summarised at build time (no fetch), most recent first; stacked on phones, side by side from tablets
    const hx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),hp=await hx.newPage(),hq=[];hp.on("pageerror",e=>errors.push(String(e)));hp.on("request",r=>hq.push(r.url()));await hp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await hp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});
@@ -316,6 +321,7 @@ const assert = require("node:assert/strict");
    assert.ok(await hp.locator("header nav").evaluate(n=>[...n.children].every(a=>a.getBoundingClientRect().right<=innerWidth+.5)),"six navigation links fit at 320px");
    const y=hp.locator("#y2024");assert.equal(await y.locator(".y24-tickets li").count(),3);assert.equal(await y.locator(".t11-table tbody tr").count(),8,"eight district legislators marked elected in 2026");
    assert.ok((await y.locator(".t11").innerText()).includes("補選日期以中選會公告為準"),"by-election rule quoted, no date");
+   {const d=y.locator("details.t11-law-d");assert.equal(await d.count(),1,"article text folds on the home page");assert.equal(await d.evaluate(x=>x.open),false);assert.ok((await d.locator("summary").innerText()).includes("第73條"));const box=await d.locator("summary").boundingBox();assert.ok(box.height>=44,"article toggle is a full-size target");await d.locator("summary").click();assert.ok((await d.innerText()).includes("三個月內完成補選投票"),"opening shows the article")}
    assert.ok(await y.locator('a[href^="history-2024.html#"]').count()>=4,"2024 block links to the history page sections");
    assert.equal(await hp.locator('#directory .dir-tile a[href^="history-2024.html#"]').count(),3,"2024 candidates entry links into the history page");
    assert.equal(await hp.locator(".history-card").count(),0);

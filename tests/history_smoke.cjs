@@ -118,7 +118,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#comp-seats .pcard-cl",{hasText:"選舉時黨主席"}).count(),3);
    assert.equal(await page.locator("#comp-seats .pcard-chair img.ph").count(),3,"three chair photos");
    assert.equal(await page.locator("#comp-seats .pcard").nth(3).locator(".pcard-chair").count(),0,"no chair for 無推薦政黨");
-   assert.equal(await page.locator("#comp-seats .pcard-src").innerText(),"黨主席資料取自維基百科「2024年中華民國立法委員選舉」條目（https://zh.wikipedia.org/wiki/2024年中華民國立法委員選舉），非中選會資料。");
+   assert.equal(await page.locator("#comp-seats .pcard-src").innerText(),"黨主席資料取自維基百科「2024年中華民國立法委員選舉」條目 ↗，非中選會資料。");
    assert.ok((await page.locator("#comp-seats .pcard-src a").getAttribute("href")).startsWith("https://zh.wikipedia.org/wiki/2024%E5%B9%B4"));
    const seatFont=await page.locator("#comp-seats .seat-n b").evaluateAll(a=>[...new Set(a.map(b=>getComputedStyle(b).fontSize))]);assert.equal(seatFont.length,1,"seat counts equally prominent");
    // Party cards: the seat breakdown on every card, the four cards of equal height in each row
@@ -322,6 +322,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok(await page.locator("#high-bul details.bp").first().locator(".bp-sec").count()>0,"the highland panels are filled from the same file");
    // Party list: the parties' platforms and registered lists
    assert.equal(await page.locator("#pl-bul details.bp").count(),16,"one panel per party");
+   assert.ok(await page.locator("#pl-bul .bp-what").evaluateAll(ws=>ws.every(w=>{const t=w.textContent;if(!/（\d+\u00a0人）$/.test(t))return false;const r=document.createRange();r.selectNodeContents(w.firstChild);const lines=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));return lines.size===1})),"「政見與登記名單」 stays whole; only the count may move to the next line");
    const dpp=page.locator("#pl-bul details.bp",{hasText:"民主進步黨"});await dpp.locator("summary").click();await dpp.locator(".bp-nom").first().waitFor();
    assert.equal(await dpp.locator(".bp-nom").count(),34,"民主進步黨 registered 34 nominees");
    assert.equal(await dpp.locator(".bp-nom .tag",{hasText:/^當選$/}).count(),13,"13 elected");

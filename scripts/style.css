@@ -262,7 +262,7 @@ html.phrase :is(a,button,summary,label,th){word-break:normal}
 .t11-table th,.t11-table td{padding:7px 10px 7px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .t11-table thead th{font-size:12.5px;font-weight:650;color:var(--muted)}
 .t11-table .t11-n{font-weight:700;white-space:nowrap}
-.t11-law{margin:8px 0;padding:8px 12px;border-left:3px solid #b8c8c7;background:var(--paper);border-radius:0 8px 8px 0}
+.t11-law-d{margin:8px 0;padding:0 12px;background:var(--paper)}.t11-law-d>summary{min-height:44px;font-size:13.5px;font-weight:650}.t11-law-d .t11-law{margin:0 0 10px}.t11-law{margin:8px 0;padding:8px 12px;border-left:3px solid #b8c8c7;background:var(--paper);border-radius:0 8px 8px 0}
 .t11 .t11-law p{margin:0;font-size:13.5px;line-height:1.7}
 .t11 .t11-law .small{margin:2px 0 0;font-size:12.5px}
 .t11-law .small a{display:inline-flex;align-items:center;min-height:36px}
