@@ -133,7 +133,7 @@ html.phrase :is(p,li,dd,figcaption,td){text-wrap:pretty}
 .clause{display:inline-block}
 .ref-sources ul{margin:2px 0 0;padding:0;list-style:none}
 .ref-sources li{font-size:13px;line-height:1.5}
-.ref-sources a{display:inline-flex;align-items:center;min-height:40px}
+.ref-sources a{display:inline-flex;align-items:center;min-height:32px}@media(pointer:coarse){.ref-sources a{min-height:40px}}
 details>summary{list-style:none;display:flex;align-items:center;gap:8px}
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s}

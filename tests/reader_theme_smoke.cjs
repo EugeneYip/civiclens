@@ -163,6 +163,10 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    for(const w of [390,1280]){const p=await ctx.newPage();await p.setViewportSize({width:w,height:844});await p.route("**/*",local);await p.goto(BASE+"gazettes.html",{waitUntil:"load"});
     assert.ok(await p.locator("#pdf-hint").isHidden()&&await p.locator("#viewer").isHidden(),"gazettes at "+w+": no PDF hint or empty viewer without JavaScript");await p.close()}
    await ctx.close()}
+  // On tablets the 2024 page's eight jump links sit in two rows of four, so none is left alone on a row of its own.
+  {const ctx=await browser.newContext({viewport:{width:768,height:900}});const p=await open(ctx,"history-2024.html");
+   const rows=await p.evaluate(()=>{const m=new Map();for(const a of document.querySelectorAll(".toc a")){const t=Math.round(a.getBoundingClientRect().top);m.set(t,(m.get(t)||0)+1)}return [...m.values()]});
+   assert.deepEqual(rows,[4,4],"2024 jump links at 768px: two rows of four");await ctx.close()}
   // Map shapes (links inside the SVG maps) show their own states, so the browser's tap flash is turned off on them.
   {const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    for(const [path,sel] of [["","#results-map svg a"],["results.html?county=01&office=council&district=1","#council-map svg a"],["history-2024.html","#president svg a"]]){const p=await open(ctx,path);await p.locator(sel).first().waitFor();
