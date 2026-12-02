@@ -611,6 +611,11 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#key .hc").count(),0);assert.equal(await page.locator("main img").count(),0);assert.ok(await page.locator("#pl-alloc").isHidden());
    assert.ok(!(await page.locator("main").getAttribute("class")||"").includes("loading"),"reserved heights released on failure");
    await ctx.close()}
+  // ---- Forced colours: party swatches and the seat bar keep their colours (they key the coloured figures) ----
+  {const {ctx,page}=await open(390,844,true,PAGE,null,{forcedColors:"active"});await page.locator("#pres-tickets .ticket").first().waitFor();
+   const n=await page.locator(".sw,.hc-bar>span").evaluateAll(es=>new Set(es.filter(e=>e.offsetParent).map(e=>getComputedStyle(e).backgroundColor)).size);
+   assert.ok(n>=3,"swatches keep distinct colours in forced colours");
+   await ctx.close()}
   console.log("history smoke ok");
  }catch(e){console.error(e);process.exitCode=1}finally{await browser.close()}
 })();

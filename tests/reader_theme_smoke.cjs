@@ -103,6 +103,17 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    await p.goto(BASE+"results.html?county=10&office=chief",{waitUntil:"networkidle"});
    assert.match(await p.locator("p",{hasText:"111年縣市長選舉"}).first().innerText(),/（2022年11月26日）/,"prior-term date in Chinese form");
    await ctx.close()}
+  // Forced colours (Windows 對比佈景主題): the party swatches and seat bars keep their colours, since the map they key keeps
+  // its colours; a selected county button takes the system highlight instead of looking like the others.
+  {const ctx=await browser.newContext({viewport:{width:390,height:844},forcedColors:"active"});const p=await open(ctx,"results.html?county=01&office=council&district=1");
+   await p.locator(".seat-sw").first().waitFor();
+   const sw=await p.locator(".seat-sw,.seat-bar span").evaluateAll(es=>[...new Set(es.map(e=>getComputedStyle(e).backgroundColor))]);
+   assert.ok(sw.length>=3,"seat swatches keep distinct party colours in forced colours: "+sw);
+   await p.goto(BASE+"index.html?county=01&office=council",{waitUntil:"networkidle"});await p.locator(".county button[aria-pressed=true]").first().scrollIntoViewIfNeeded();
+   const [on,off]=await p.evaluate(()=>[getComputedStyle(document.querySelector(".county button[aria-pressed=true]")).backgroundColor,getComputedStyle(document.querySelector(".county button:not([aria-pressed=true])")).backgroundColor]);
+   assert.notEqual(on,off,"the selected county stands out in forced colours");
+   assert.ok((await p.locator(".rm-sw").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"map legend swatches keep their colours");
+   await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}

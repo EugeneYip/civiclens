@@ -117,6 +117,9 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - 斷詞字典缺少部分詞語（如「載入」切為「載｜入」），`scripts/phrase.js` 因此不在「」內二至六字之詞語中插入換行點。
   - 連結或數值之間的「·」分隔，請用 `.seps` 清單（每項包在 `span`，項間留一般空格），勿寫成文字「 · 」，以免分隔點懸在行尾。
   - 不要對含拉丁字之文字使用 `word-break:break-all`，以免拆成「.pd／f」；網址清單除外。
+- **列印與強制色彩**：
+  - 列印一律以淺色配色輸出（`scripts/theme.js` 於 `beforeprint` 切換、`afterprint` 恢復）；延後載入的預留高度須於 `@media print` 取消，以免印出空白頁。
+  - Windows 對比佈景主題（`forced-colors:active`）會清除背景色，但保留 SVG 地圖顏色。新增政黨色塊或比例條時，須加入各樣式表末尾 `forced-color-adjust:none` 規則；新增以背景色表示「已選取」之按鈕時，須加入同一區之 `Highlight` 規則。
 - **改列前查重**：把政見改列為「非政見」之前，先確認同一文字未在其他段落出現。
 
 ## 8. 交接時的待辦
