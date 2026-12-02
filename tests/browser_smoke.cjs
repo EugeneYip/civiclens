@@ -391,6 +391,14 @@ const assert = require("node:assert/strict");
    await bp.goto("http://127.0.0.1:8765/?county=01&office=council&district=1",{waitUntil:"networkidle"});await bp.locator(".person-row").nth(3).waitFor();await bp.locator(".person-row").nth(3).evaluate(e=>e.scrollIntoView({block:"start"}));await bp.waitForTimeout(300);
    const y0=await bp.evaluate(()=>scrollY);await bp.locator("#council-sum a").evaluate(a=>a.click());await bp.waitForURL(/results\.html/);await bp.goBack({waitUntil:"networkidle"});
    for(let i=0;i<30&&Math.abs((await bp.evaluate(()=>scrollY))-y0)>40;i++)await bp.waitForTimeout(100);const y1=await bp.evaluate(()=>scrollY);assert.ok(Math.abs(y1-y0)<=40,"back button returns to the same candidate row: "+y0+" vs "+y1);await bctx.close()}
+  {// Compare cards share rows: with one candidate not elected, votes, shares and facts still line up across the cards (phone and desktop layouts).
+   const cx=await browser.newContext({viewport:{width:360,height:780}}),cp=await cx.newPage();cp.on("pageerror",e=>errors.push(String(e)));await cp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await cp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6",{waitUntil:"networkidle"});const tg=cp.locator("#explorer .person-row .person-toggle");await tg.first().waitFor();for(let i=0;i<3;i++)await tg.nth(i).click();
+   await cp.locator('#explorer-nav button[data-view="compare"]').click();await cp.locator(".compare-chip .votes").nth(2).waitFor();
+   const tops=()=>cp.evaluate(()=>[...document.querySelectorAll(".compare-chip")].map(c=>["person-name","votes","pct","person-facts"].map(k=>Math.round(c.querySelector("."+k).getBoundingClientRect().top))));
+   for(const w of [360,1280]){await cp.setViewportSize({width:w,height:780});await cp.waitForTimeout(150);const t=await tops(),tags=await cp.locator(".compare-chip .elected-tag").count();
+    assert.ok(tags>0&&tags<3,"the comparison mixes elected and not elected candidates");for(const r of t)assert.deepEqual(r,t[0],"compare cards line up at "+w+"px: "+JSON.stringify(t))}
+   await cx.close()}
   {const dp=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),pp=await dp.newPage();await pp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=chief",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
    assert.ok(await pp.locator("#result-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth<=w.clientWidth}),"results table fits a 320px phone without sideways scroll");
