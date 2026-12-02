@@ -8,13 +8,16 @@
   if(typeof Intl==="undefined"||typeof Intl.Segmenter!=="function"||!window.MutationObserver)return;
   const seg=new Intl.Segmenter("zh-Hant",{granularity:"word"});
   const HAN=/[㐀-鿿豈-﫿]/, OPEN=/[「『（〔【《〈(“‘]/, CLOSE=/[，。、；：」』）〕】》〉！？…,.;:!?)”’]/;
-  // Links, buttons, summaries, labels and header cells are also skipped: their text becomes an accessible
-  // name, and the extra text nodes made names read as 「本 選區 官方 …」.
-  const SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","OPTION","OPTGROUP","SELECT","INPUT","CODE","PRE","svg","TITLE","NOSCRIPT","A","BUTTON","SUMMARY","LABEL","TH"]);
+  const SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","OPTION","OPTGROUP","SELECT","INPUT","CODE","PRE","svg","TITLE","NOSCRIPT"]);
+  // In links, buttons, summaries, labels and header cells the text becomes an accessible name, and a <wbr> there
+  // made names read as 「本 選區 官方 …」. Their words are wrapped in <span class="pw"> instead; CSS puts a zero-width
+  // space with empty alternative text between two such spans, so lines break between words and the name is unchanged.
+  const NAMED=new Set(["A","BUTTON","SUMMARY","LABEL","TH"]);
   const done=new WeakSet();
   const LAT=/[A-Za-z]/;
   const breakable=(a,b)=>!CLOSE.test(b)&&!OPEN.test(a)&&(HAN.test(a)||CLOSE.test(a)||(LAT.test(a)&&HAN.test(b)))&&(HAN.test(b)||OPEN.test(b)||(LAT.test(b)&&HAN.test(a)));
   function skipped(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(SKIP.has(p.nodeName)||p.isContentEditable)return true;return false}
+  function named(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(NAMED.has(p.nodeName))return true;return false}
   // Split a text node into word-sized runs separated by <wbr>. Inside a flex or grid container each
   // child would become its own item, so the runs are then kept together in one inline <span>. Text
   // styled not to wrap is left alone, because <wbr> would still add a break opportunity there.
@@ -27,15 +30,19 @@
   }
   function apply(t,parts,boxed){
     if(!t.parentNode)return;
-    const f=boxed?document.createElement("span"):document.createDocumentFragment();
-    parts.forEach((p,i)=>{if(i)f.appendChild(document.createElement("wbr"));const n=document.createTextNode(p);done.add(n);f.appendChild(n)});
+    const f=boxed?document.createElement("span"):document.createDocumentFragment(),words=named(t);
+    parts.forEach((p,i)=>{const n=document.createTextNode(p);done.add(n);
+      if(words){const w=document.createElement("span");w.className="pw";w.appendChild(n);f.appendChild(w)}
+      else{if(i)f.appendChild(document.createElement("wbr"));f.appendChild(n)}});
     t.parentNode.replaceChild(f,t);
   }
   function process(nodes){
     const jobs=[],flex=new Map();
     for(const t of nodes){const parts=pieces(t);if(!parts)continue;const p=t.parentNode;
       if(!flex.has(p)){const cs=getComputedStyle(p),ws=cs.textWrapMode||cs.whiteSpace||"";flex.set(p,/nowrap|^pre$/.test(ws)?null:/flex|grid/.test(cs.display))}
-      const boxed=flex.get(p);if(boxed!==null)jobs.push([t,parts,boxed])}
+      // A flex or grid link or button keeps its text as is: a wrapping span would become a flex item, and copied
+      // text and innerText would gain line breaks around it.
+      const boxed=flex.get(p);if(boxed!==null&&!(boxed&&named(t)))jobs.push([t,parts,boxed])}
     for(const [t,parts,boxed] of jobs)apply(t,parts,boxed);
   }
   function collect(root,list){

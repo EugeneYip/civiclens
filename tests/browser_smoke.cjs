@@ -384,6 +384,12 @@ const assert = require("node:assert/strict");
   {const dp=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),pp=await dp.newPage();await pp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=chief",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
    assert.ok(await pp.locator("#result-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth<=w.clientWidth}),"results table fits a 320px phone without sideways scroll");
+   // A long party name in a row header wraps only between words (no 「聯｜盟」), and its accessible name has no gap or hidden character.
+   await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=council&district=3",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
+   const longTh=pp.locator("th",{hasText:"小民參政歐巴桑聯盟"}).first();await longTh.waitFor();
+   assert.ok(await longTh.locator(".pw").count()>=2,"the party name is split into word spans");
+   assert.ok(await longTh.evaluate(t=>t.getClientRects()[0].height>30&&[...t.querySelectorAll(".pw")].every(s=>[...s.getClientRects()].filter(r=>r.width>2).length===1)),"the name wraps at 320px, and only between words");
+   assert.ok(await pp.getByRole("rowheader",{name:"小民參政歐巴桑聯盟",exact:true}).count()>=1,"the row header keeps the plain party name as its accessible name");
    await pp.setViewportSize({width:1280,height:800});await pp.goto("http://127.0.0.1:8765/results.html?county=11&office=council&district=1",{waitUntil:"networkidle"});await pp.locator("#council-map svg").waitFor();
    assert.ok(await pp.locator(".result-side").evaluate(e=>e.classList.contains("stick")),"map column sticks when it fits the screen");await dp.close()}
   const rp=await ctx.newPage();await rp.clock.install({time:new Date("2026-11-28T20:00:00+08:00")});

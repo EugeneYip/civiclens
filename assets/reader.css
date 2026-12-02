@@ -15,6 +15,7 @@
 .party-sub{display:block;font-size:12px;line-height:1.4;color:var(--muted)}tr.elected td,tr.elected th{font-weight:650}
 html.phrase body{word-break:keep-all;overflow-wrap:break-word}
 html.phrase :is(a,button,summary,label,th){word-break:normal}
+html.phrase .pw{word-break:keep-all}.pw+.pw::before{content:"\200b";content:"\200b"/""}
 .result-table thead th{word-break:keep-all}
 html.phrase :is(p,li,dd,td,figcaption){text-wrap:pretty}
 :is(h1,h2,h3,h4,summary){text-wrap:balance}

@@ -20,13 +20,14 @@
  const sr=t=>el("span","sr",t);
  function sw(p){const s=el("span","sw");s.style.background=col(p);s.setAttribute("aria-hidden","true");return s}
  // Swatch and party name stay on one line; names of six or more characters may break once, at the word boundary
- // nearest the middle (台灣團結｜聯盟), never inside a word or between the swatch and the name.
+ // nearest the middle (台灣團結｜聯盟), never inside a word or between the swatch and the name. The break is a CSS zero-width
+ // space with empty alternative text (span.zb), so the accessible name has no gap, as a <wbr> would add.
  const SEG=typeof Intl!=="undefined"&&typeof Intl.Segmenter==="function"?new Intl.Segmenter("zh-Hant",{granularity:"word"}):null;
  function halves(n){const a=[...n];if(a.length<6||!SEG)return [n];let at=0,best=Infinity,i=0;
   for(const {segment} of SEG.segment(n)){i+=[...segment].length;const d=Math.abs(i-a.length/2);if(i>=2&&i<=a.length-2&&d<=best){best=d;at=i}}
   return at?[a.slice(0,at).join(""),a.slice(at).join("")]:[n]}
  function pn(p,swatch=true){const s=el("span","pn"),[a,b]=halves(pname(p)),first=el("span","nw");if(swatch)first.append(sw(p));first.append(a);s.append(first);
-  if(b)s.append(el("wbr"),el("span","nw",b));return s}
+  if(b)s.append(el("span","zb"),el("span","nw",b));return s}
  function party(p){const s=el("span","pty");s.append(pn(p));return s}
  // Candidate names: names with a separator (米甘幹．理佛克, 鄭天財 Sra‧Kacaw) break only after the separator or at
  // a space, never inside a word; other names keep the table's normal wrapping.

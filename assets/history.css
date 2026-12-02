@@ -70,7 +70,7 @@
 .hc-foot{margin:auto 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .hc-seats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
 .hc-seats li{display:flex;flex-direction:column;min-width:0;padding:2px 0 4px;border-bottom:1px solid var(--line)}
-.hc-seats .pn{font-size:13.5px;font-weight:650;color:var(--ink)}
+.hc-seats .pn{font-size:13.5px;font-weight:650;color:var(--ink)}.pn .zb::before{content:"\200b";content:"\200b"/""}
 .hc-s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.15}
 .hc-s b{font-size:26px;font-weight:800;color:var(--ink)}
 
