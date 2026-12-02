@@ -287,7 +287,9 @@
 .rk{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em}
 .pl-name{font-weight:650;overflow-wrap:anywhere}
 @media(min-width:760px){.pl-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:740px){.dists,.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dists>.dist:has(>details[open]){grid-column:1/-1}}
+/* The two indigenous tables sit side by side only where each gets about 450px; on tablets they stack, so long names do not wrap to five lines. */
+@media(min-width:960px){.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:740px){.dists{grid-template-columns:repeat(2,minmax(0,1fr))}.dists>.dist:has(>details[open]){grid-column:1/-1}}
 /* Share bars: a light track the width of the cell's content with the share drawn from the left, under the
    right-aligned figure (history.js leaves out shares below 1%, which would be under a pixel). */
 .result-table td.share{background:linear-gradient(var(--accent),var(--accent)) left 0 bottom -8px/var(--w,0) 4px no-repeat content-box border-box,linear-gradient(var(--h-share),var(--h-share)) left 0 bottom -8px/100% 4px no-repeat content-box border-box}

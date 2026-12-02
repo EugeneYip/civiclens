@@ -456,6 +456,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    const {ctx,page,errors}=await open(w,h,mobile,PAGE+"?county=09#president",null,{reducedMotion:"reduce"});
    await page.locator("#pc-09.pc-sel").waitFor();
    assert.equal(await page.locator("#pc-rows tr.pc-sel").count(),1,w+": one county row selected");
+   {await page.locator(".ind-grid>section").nth(1).waitFor({state:"attached"});const [a,b]=await page.locator(".ind-grid>section").evaluateAll(x=>x.map(e=>e.getBoundingClientRect().toJSON()));assert.ok(w<960?b.top>=a.bottom-1:Math.abs(a.top-b.top)<1&&b.left>a.right,w+": indigenous tables stack below 960px and sit side by side above")}
    assert.equal(await page.locator("#pc-map a.pm-sel").getAttribute("data-code"),"09",w+": 彰化縣 outlined on the map");
    assert.ok(await inView(page,"#pc-09"),w+": the 彰化縣 row is in view");
    assert.ok(await inView(page,"#pc-summary"),w+": the county summary is in view");
