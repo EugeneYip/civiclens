@@ -169,9 +169,14 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     assert.equal(await p.locator(sel).first().evaluate(a=>getComputedStyle(a).webkitTapHighlightColor),"rgba(0, 0, 0, 0)",(path||"home")+": no tap flash on map shapes");await p.close()}
    // Standalone controls (folds, menus, the display buttons, source links, jump links) are at least 44 px tall; the
    // folds keep their closed height by trading padding for it. The county panel is drawn once #directory nears view.
-   for(const [path,sels] of [["",["footer [data-theme-choice] button",".stats-details>summary","#sources details>summary"]],["?county=63000",["#cs-scope",".county-doc-links a","#elector-source"]],["results.html",["main>details>summary","main>details>a","#result-rows th a","[data-theme-choice] button"]],["history-2024.html",[".toc a",".pm-views button","#pl-alloc>summary",".ref-links a"]]]){const p=await open(ctx,path);if(path.startsWith("?"))await p.evaluate(()=>document.getElementById("directory").scrollIntoView());if(path==="results.html")await p.evaluate(()=>{document.querySelector("main>details").open=true});
+   for(const [path,sels] of [["",["footer [data-theme-choice] button",".stats-details>summary","#sources details>summary"]],["?county=63000",["#cs-scope",".county-doc-links a","#elector-source"]],["results.html",["main>details>summary","main>details>a","#result-rows th a","[data-theme-choice] button"]],["history-2024.html",[".toc a",".pm-views button","#pl-alloc>summary",".ref-links a"]],["districts.html?county=63000",[]]]){const p=await open(ctx,path);if(path.startsWith("?"))await p.evaluate(()=>document.getElementById("directory").scrollIntoView());if(path==="results.html")await p.evaluate(()=>{document.querySelector("main>details").open=true});
     for(const sel of sels){const l=p.locator(sel).first();await l.waitFor();const h=await l.evaluate(e=>e.getBoundingClientRect().height);assert.ok(h>=44,(path||"home")+" "+sel+": target "+h+"px tall")}
     if(!path)assert.equal(await p.locator(".stats-details").first().evaluate(e=>Math.round(e.getBoundingClientRect().height)),50,"home: closed statistics fold keeps its height");
+    // Word spans (span.pw from phrase.js) must look exactly like the text around them: a descendant rule such as
+    // 「.footer span」 or 「.district-heading span」 would restyle them (here it greyed the pressed display button).
+    if(path.startsWith("districts"))await p.locator(".district-heading h2 .pw").first().waitFor();
+    const odd=await p.evaluate(()=>[...document.querySelectorAll("span.pw")].filter(e=>{const a=getComputedStyle(e),b=getComputedStyle(e.parentElement);return a.color!==b.color||a.fontSize!==b.fontSize||a.fontWeight!==b.fontWeight||a.marginTop!=="0px"}).map(e=>e.parentElement.tagName+":"+e.textContent));
+    assert.deepEqual(odd,[],(path||"home")+": word spans styled unlike their parent");
     await p.close()}
    await ctx.close()}
   // Gazette reader loading: until the index arrives the page holds the space the default 縣市長 gazette takes (phones:
