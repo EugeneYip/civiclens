@@ -159,6 +159,33 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     assert.equal(r.empty,0,path+": no empty filters without JavaScript");assert.ok(r.h<=max,path+": no tall blank area without JavaScript ("+r.h+")");assert.equal(r.sx,0);
     if(path!=="404.html")assert.ok(r.text.includes("JavaScript"),path+" says what needs JavaScript");
     await p.close()}
+   // The space the gazette reader holds until its index loads (the phone hint, the desktop viewer) is not left behind.
+   for(const w of [390,1280]){const p=await ctx.newPage();await p.setViewportSize({width:w,height:844});await p.route("**/*",local);await p.goto(BASE+"gazettes.html",{waitUntil:"load"});
+    assert.ok(await p.locator("#pdf-hint").isHidden()&&await p.locator("#viewer").isHidden(),"gazettes at "+w+": no PDF hint or empty viewer without JavaScript");await p.close()}
+   await ctx.close()}
+  // Map shapes (links inside the SVG maps) show their own states, so the browser's tap flash is turned off on them.
+  {const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   for(const [path,sel] of [["","#results-map svg a"],["results.html?county=01&office=council&district=1","#council-map svg a"],["history-2024.html","#president svg a"]]){const p=await open(ctx,path);await p.locator(sel).first().waitFor();
+    assert.equal(await p.locator(sel).first().evaluate(a=>getComputedStyle(a).webkitTapHighlightColor),"rgba(0, 0, 0, 0)",(path||"home")+": no tap flash on map shapes");await p.close()}
+   await ctx.close()}
+  // Gazette reader loading: until the index arrives the page holds the space the default 縣市長 gazette takes (phones:
+  // the second row of links and the PDF hint; desktops with a PDF viewer: the viewer), so nothing below jumps; links to
+  // other offices hold nothing. The index is held back 600 ms to make the load observable.
+  for(const [w,pdf,path,held] of [[390,false,"gazettes.html",true],[390,false,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html",true],[1280,true,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html?county=01&office=village",false]]){
+   const ctx=await browser.newContext({viewport:{width:w,height:844},isMobile:w<700,hasTouch:w<700});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   if(pdf)await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>true}));
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   let release;const gate=new Promise(f=>release=f);
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(u.includes("data/gazettes.json"))await gate;return r.continue()});
+   await p.goto(BASE+path,{waitUntil:"domcontentloaded"});await p.waitForTimeout(300);
+   assert.equal(await p.locator("main[data-pending]").count(),held?1:0,path+" at "+w+": space held only for a 縣市長 or 議員 gazette");
+   const top=()=>p.locator("p.h24").evaluate(e=>Math.round(e.getBoundingClientRect().top));const before=await top();
+   setTimeout(release,300);await p.waitForLoadState("networkidle");await p.locator("#county:not([disabled])").waitFor();await p.waitForTimeout(300);
+   assert.equal(await p.locator("main[data-pending]").count(),0,path+" at "+w+": space released once the index is in");
+   // (On a desktop the held viewer reaches just past the bottom of the screen, so the link starts out of view.)
+   if(held){const after=await top();assert.ok(Math.abs(after-before)<=30||before>=844,path+" at "+w+": the 2024 link does not move on screen ("+before+" → "+after+")")}
+   const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the reader loads ("+ls+")");
+   if(pdf&&held)assert.ok(await p.locator("#viewer").isVisible()&&await p.locator("#pdf").evaluate(f=>getComputedStyle(f).visibility==="visible"&&f.hasAttribute("src")),path+": the viewer opens in the held space");
    await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");

@@ -22,6 +22,13 @@ function fitViewer(){if(!viewer.hidden)viewer.style.setProperty('--pdf-top',Math
 addEventListener('resize',fitViewer);document.fonts?.ready.then(fitViewer);
 function openPDF(){if(load.disabled||!current)return;const u=pdfURL(current.url);if(!u)return;viewer.hidden=false;load.textContent='重新載入';$('pdf-hint').hidden=true;frame.title='中選會原始選舉公報：'+current.label;clearTimeout(loadTimer);frame.src=u+'#view=FitH';readerStatus.textContent=current.status==='fetch_limit'?'大型官方 PDF 載入中；尚未完整查核。':'官方 PDF 載入中…';fitViewer();loadTimer=setTimeout(()=>{if(!viewer.hidden){readerStatus.textContent='若畫面空白或無法翻頁，請開啟原始 PDF。';fitViewer()}},8000)}
 frame.addEventListener('load',()=>{if(!viewer.hidden&&frame.hasAttribute('src')){clearTimeout(loadTimer);readerStatus.textContent=current?.status==='fetch_limit'?'大型官方 PDF；內容尚未完整查核，若無法閱讀請開啟原件。':current?.usingFallback?'中選會備援 PDF；若無法翻頁，請開啟原件。':'官方 PDF；若無法翻頁，請開啟原件。';fitViewer()}});load.addEventListener('click',openPDF);county.addEventListener('change',()=>selectCounty());office.addEventListener('change',()=>selectOffice());doc.addEventListener('change',()=>selectDocument());
+// Until the index arrives, the page holds the space a 縣市長 or 議員 gazette will take, so the 2024 link and notes below
+// do not jump when it loads: on phones the second row of links and the hint about opening the PDF, on desktops the
+// in-page viewer (its empty frame unpainted), and for 議員 also the 公報／選區 menu and a line for the district's area.
+// An inline script at the top of <main> decides before the first paint (main[data-pending] = chief or council; none
+// for other offices, most of which have no gazette of their own, or for a desktop without a PDF viewer). Here the
+// space is only released, in the same task in which selectDocument() shows or hides each part for the real document.
+const settled=()=>{delete $('main').dataset.pending};
 fetch('data/gazettes.json').then(r=>{if(!r.ok)throw Error('catalog HTTP '+r.status);return r.json()}).then(d=>{
  if(!Array.isArray(d.counties)||d.counties.length!==22||new Set(d.counties.map(c=>c.code)).size!==22)throw Error('catalog identity');
  data={...d,counties:d.counties.map(c=>{
@@ -32,6 +39,6 @@ fetch('data/gazettes.json').then(r=>{if(!r.ok)throw Error('catalog HTTP '+r.stat
    return {...o,documents};
   })};
  })};
- options(county,data.counties,'code','name');const p=new URLSearchParams(location.search),c=p.get('county');if(data.counties.some(x=>x.code===c))county.value=c;selectCounty(p.get('office'),p.get('doc'),true);
-}).catch(e=>{console.error('Gazette reader:',e);readerStatus.textContent='公報索引讀取失敗，請使用中選會官方目錄。';county.disabled=office.disabled=doc.disabled=load.disabled=true});
+ options(county,data.counties,'code','name');const p=new URLSearchParams(location.search),c=p.get('county');if(data.counties.some(x=>x.code===c))county.value=c;selectCounty(p.get('office'),p.get('doc'),true);settled();
+}).catch(e=>{console.error('Gazette reader:',e);settled();$('pdf-hint').hidden=$('doc-row').hidden=$('district-scope').hidden=viewer.hidden=true;readerStatus.textContent='公報索引讀取失敗，請使用中選會官方目錄。';county.disabled=office.disabled=doc.disabled=load.disabled=true});
 })();

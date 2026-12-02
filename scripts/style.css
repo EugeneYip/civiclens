@@ -315,6 +315,7 @@ html.phrase .pw{word-break:keep-all}.pw+.pw::before{content:"\200b";content:"\20
 /* Print: the 淺色／深色 switches do nothing on paper (theme.js already prints in the light palette), and the space held
    for the candidate list until it loads would print as a blank page when the list was never scrolled to. */
 @media print{[data-theme-toggle],[data-theme-choice]{display:none!important}.print-url{font-size:10px;color:var(--muted);word-break:break-all}#directory:not(.ready){min-height:0}}
+/* Map shapes are links that show their own hover, focus and selected states; the browser's tap flash (a box over the shape's bounding rectangle, covering its neighbours) adds nothing. */svg a{-webkit-tap-highlight-color:transparent}
 /* Forced colours (Windows 對比佈景主題): the browser keeps the map colours, so the party swatches and bars that key them keep
    theirs too (otherwise they vanish); a selected button would look like the others, so it takes the system highlight. */
 @media(forced-colors:active){.rm-sw,.rm-dot,.seat-sw,.cs-bar span{forced-color-adjust:none}.county button[aria-pressed=true],.district-options button[aria-pressed=true],.explorer-nav button[aria-pressed=true],.person-toggle[aria-pressed=true],[data-theme-choice] button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.district-options button[aria-pressed=true] span{color:HighlightText}}
