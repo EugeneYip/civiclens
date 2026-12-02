@@ -317,6 +317,10 @@ const assert = require("node:assert/strict");
    await lp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});
    assert.equal(rq.filter(u=>/\/data\/county\/|chief-policy-sources|policy-review-baseline|chief-bulletin-policies/.test(u)).length,0,"top of the home page loads no candidate data");
    // Printing before the list loads must not print the reserved space as a blank page; the mode switches are hidden.
+   // Reader text spacing at 320: the referendum result line wraps between the vote count and the percentage.
+   {const sp=await lp.context().newPage();await sp.setViewportSize({width:320,height:700});await sp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());await sp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});
+    await sp.addStyleTag({content:"*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}"});
+    assert.ok(await sp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"home at 320 has no sideways scroll with text spacing");await sp.close()}
    await lp.emulateMedia({media:"print"});assert.deepEqual(await lp.evaluate(()=>[getComputedStyle(document.querySelector("#directory")).minHeight,getComputedStyle(document.querySelector("[data-theme-toggle]")).display]),["0px","none"],"print drops the reserved height and the mode switch");await lp.emulateMedia({media:"screen"});
    {const win=new Set(JSON.parse(require("fs").readFileSync(require("path").join(__dirname,"../data/results-map.json"),"utf8")).counties.map(c=>c.leader?.photo).filter(Boolean));assert.ok(rq.filter(u=>u.includes("candidate-photos")).every(u=>win.has(u.split("/").pop().replace(".webp",""))),"only the 22 winners' photos load at the top of the home page")}
    await lp.locator("#directory").scrollIntoViewIfNeeded();await lp.locator("#explorer-title",{hasText:"臺北市"}).waitFor();await lp.locator(".person-row").first().waitFor();

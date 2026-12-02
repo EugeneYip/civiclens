@@ -25,7 +25,7 @@ def render_ref(r):
     if x.get('status')=='complete' and x.get('cec_result') in ('通過','不通過') and x['agree']+x['disagree']==x['valid']>0:
         pct=lambda n:f"{n/x['valid']*100:.2f}%"
         t=x['published_at'][5:16].replace('-','/').replace('T',' ')
-        o.append('<p class="ref-outcome"><strong>投票結果：'+E(x['cec_result'])+'</strong><span class="nw">同意 '+f"{x['agree']:,}"+' 票（'+pct(x['agree'])+'）</span><span class="nw">不同意 '+f"{x['disagree']:,}"+' 票（'+pct(x['disagree'])+'）</span><span class="small">中選會計票網站標示（資料時間 '+E(t)+'）；開票明細見<a href="#results">本頁「'+E(r['vote']['date'][:3])+'年地方選舉結果」</a>。</span></p>')
+        o.append('<p class="ref-outcome"><strong>投票結果：'+E(x['cec_result'])+'</strong><span><span class="nw">同意 '+f"{x['agree']:,}"+' 票</span><span class="nw">（'+pct(x['agree'])+'）</span></span><span><span class="nw">不同意 '+f"{x['disagree']:,}"+' 票</span><span class="nw">（'+pct(x['disagree'])+'）</span></span><span class="small">中選會計票網站標示（資料時間 '+E(t)+'）；開票明細見<a href="#results">本頁「'+E(r['vote']['date'][:3])+'年地方選舉結果」</a>。</span></p>')
     o.append('<div class="ref-main"><p class="eyebrow">主文</p><p class="ref-question">'+C(r['question'])+'</p>')
     o.append('<dl class="ref-facts">')
     facts=[('投票日',r['vote']['date']+' '+r['vote']['time']),('公投票',r['vote']['ballot_color']+'，於「同意」或「不同意」上方圈選欄擇一圈選'),('提案',r['proposer']['body']+'（'+r['proposer']['basis']+'）'),('投票權人',f"{r['electorate']['count']:,}\u00a0人"),('通過門檻',f"有效同意票多於不同意票，且達 {r['threshold']['votes_needed']:,}\u00a0票以上")]

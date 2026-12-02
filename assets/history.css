@@ -108,7 +108,7 @@
 /* County map, its view buttons and the county table */
 /* The county summary comes first in the page order (after a link to #president, Tab reaches its link first) but
    shows under the map on phones and above the table beside the map on wider screens. */
-.pc-grid{display:grid;gap:12px}
+.pc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .pc-grid>.pc-map{order:-1}
 .pc-map{margin:0}
 .pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:10px}

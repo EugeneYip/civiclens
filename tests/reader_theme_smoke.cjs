@@ -114,6 +114,23 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.notEqual(on,off,"the selected county stands out in forced colours");
    assert.ok((await p.locator(".rm-sw").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"map legend swatches keep their colours");
    await ctx.close()}
+  // Districts search: no match in this county names the counties that do match, and a tap switches county, keeps the
+  // query and returns focus to the search box.
+  {const ctx=await browser.newContext({viewport:{width:390,height:800}});const p=await open(ctx,"districts.html?county=02");await p.locator("#query:not([disabled])").waitFor();
+   await p.locator("#query").fill("大安");await p.locator(".district-other button").first().waitFor();
+   assert.deepEqual(await p.locator(".district-other button").allTextContents(),["臺北市（1 區）","臺中市（2 區）"],"other counties that match");
+   await p.locator(".district-other button",{hasText:"臺北市"}).click();
+   assert.equal(await p.locator("#county").inputValue(),"01");assert.equal(await p.locator("#query").inputValue(),"大安");
+   assert.deepEqual(await p.locator(".district-card h2").allTextContents(),["第6選舉區"]);assert.equal(await p.evaluate(()=>document.activeElement.id),"query");
+   await p.locator("#query").fill("xyz");assert.equal(await p.locator(".district-other").count(),0,"no list when nothing matches anywhere");
+   await ctx.close()}
+  // Reader text spacing (WCAG 1.4.12: line height 1.5, letter spacing .12em, word spacing .16em): the header title and
+  // external link wrap instead of pushing the display switch off screen, and the 2024 map grid stays inside the page.
+  {const SP="*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}";
+   for(const [path,w] of [["results.html",360],["history-2024.html",360],["history-2024.html",390],["districts.html",390]]){
+    const ctx=await browser.newContext({viewport:{width:w,height:800}});const p=await open(ctx,path);await p.addStyleTag({content:SP});await p.waitForTimeout(100);
+    assert.ok(await p.evaluate(()=>document.querySelector("header .theme-toggle").getBoundingClientRect().right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth),path+" at "+w+": no sideways scroll with text spacing");
+    await ctx.close()}}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}
