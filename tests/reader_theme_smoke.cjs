@@ -136,6 +136,18 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     const ctx=await browser.newContext({viewport:{width:w,height:800}});const p=await open(ctx,path);await p.addStyleTag({content:SP});await p.waitForTimeout(100);
     assert.ok(await p.evaluate(()=>document.querySelector("header .theme-toggle").getBoundingClientRect().right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth),path+" at "+w+": no sideways scroll with text spacing");
     await ctx.close()}}
+  // Districts page loading: the list is drawn once, already with its winners (the third file is fetched alongside the
+  // others, so cards do not grow a moment later), the source line sits above the list, and nothing on screen shifts.
+  {const ctx=await browser.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();p.on("pageerror",e=>errors.push("districts load: "+String(e)));
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/council-districts|results-snapshot/.test(u))await new Promise(f=>setTimeout(f,u.includes("snapshot")?900:300));return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;window.__first=null;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__ls+=e.value}).observe({type:"layout-shift",buffered:true});
+     new MutationObserver(()=>{const c=document.querySelector(".district-card");if(c&&__first===null)__first=!!c.querySelector(".district-won")}).observe(document,{childList:true,subtree:true})});
+   await p.goto(BASE+"districts.html?county=02",{waitUntil:"networkidle"});await p.locator(".district-won").first().waitFor();await p.waitForTimeout(300);
+   assert.equal(await p.evaluate(()=>__first),true,"the first drawing of the list already shows the winners");
+   const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,"no layout shift while the districts page loads ("+ls+")");
+   assert.equal(await p.locator("main[data-loading]").count(),0,"space held for the list is released once it is drawn");
+   assert.ok(await p.evaluate(()=>document.querySelector("main>p.district-source").compareDocumentPosition(document.getElementById("districts"))&Node.DOCUMENT_POSITION_FOLLOWING),"source line above the list");
+   await ctx.close()}
   // Without JavaScript: the mode switch (which needs it) is hidden, no 「讀取…」 placeholder or empty filter is left on
   // screen, the page says what needs JavaScript and links the official source, and no tall blank area is reserved.
   {const ctx=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
