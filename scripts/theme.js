@@ -7,6 +7,7 @@
 //  - Any element with data-theme-toggle becomes a one-tap 淺色／深色 switch (for headers); any element with
 //    data-theme-choice gets the three-way 自動／淺色／深色 group (for footers). Changes fire "civiclens-theme" on window.
 (()=>{
+  let printing=false;
   const KEY="civiclens-theme",root=document.documentElement,media=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
   const COLOR={light:"#f6f7f5",dark:"#121719"},LABEL={auto:"自動",light:"淺色",dark:"深色"};
   // The icon shows the mode a tap switches to: a moon in light mode, a sun in dark mode.
@@ -16,7 +17,7 @@
   const write=v=>{try{v==="auto"?localStorage.removeItem(KEY):localStorage.setItem(KEY,v)}catch{}};
   const resolve=s=>s==="auto"?(media&&media.matches?"dark":"light"):s;
   function meta(mode){let m=document.querySelector('meta[name="theme-color"]');if(!m&&document.head){m=document.createElement("meta");m.name="theme-color";document.head.append(m)}if(m)m.content=COLOR[mode]}
-  function apply(setting){const mode=resolve(setting);root.dataset.theme=mode;root.dataset.themeSetting=setting;meta(mode);render();window.dispatchEvent(new CustomEvent("civiclens-theme",{detail:{setting,mode}}))}
+  function apply(setting){const mode=printing?"light":resolve(setting);root.dataset.theme=mode;root.dataset.themeSetting=setting;meta(mode);render();window.dispatchEvent(new CustomEvent("civiclens-theme",{detail:{setting,mode}}))}
   function render(){
     if(!document.body)return;
     const setting=root.dataset.themeSetting||"auto",mode=root.dataset.theme||"light";
@@ -34,6 +35,10 @@
   }
   apply(read());
   if(media){const on=()=>{if((root.dataset.themeSetting||"auto")==="auto")apply("auto")};media.addEventListener?media.addEventListener("change",on):media.addListener(on)}
+  // Printing always uses the light palette: dark-mode text and fills are meant for a dark screen and would come out
+  // pale grey on white paper. Only the resolved mode changes for the print run; the stored choice is untouched.
+  const print=on=>{if(on===printing)return;printing=on;const mode=on?"light":resolve(root.dataset.themeSetting||"auto");root.dataset.theme=mode;meta(mode)};
+  addEventListener("beforeprint",()=>print(true));addEventListener("afterprint",()=>print(false));
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render();
   window.civiclensTheme={get:()=>({setting:root.dataset.themeSetting,mode:root.dataset.theme}),set:v=>{if(LABEL[v]){write(v);apply(v)}}};
 })();

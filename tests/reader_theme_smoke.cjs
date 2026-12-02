@@ -51,6 +51,13 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.equal(await p.locator("#result-rows tr.elected .res").first().evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(214, 226, 229)","當選 tag uses the dark tag colours");
    {const tie=p.locator("#council-map path.cm-tie");if(await tie.count()){assert.ok(await tie.evaluateAll(ps=>ps.every(x=>x.style.fill==="var(--cm-tie)")),"tied districts take the theme's grey");assert.equal(await tie.first().evaluate(e=>getComputedStyle(e).fill),"rgb(170, 180, 184)")}}
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"no sideways scroll in dark mode");
+   // Printing uses the light palette (pale dark-mode text would vanish on paper) and hides the mode switches; the
+   // stored choice is untouched and the screen returns to dark afterwards. page.pdf fires beforeprint/afterprint.
+   await p.evaluate(()=>{window.__printed=[];
+     matchMedia("print").addEventListener("change",e=>{if(e.matches)__printed.push([document.documentElement.dataset.theme,getComputedStyle(document.querySelector(".result-card")).backgroundColor,getComputedStyle(document.querySelector("[data-theme-toggle]")).display])})});
+   await p.pdf({format:"A4"});
+   assert.deepEqual(await p.evaluate(()=>__printed),[["light","rgb(255, 255, 255)","none"]],"printed in the light palette without the mode switch");
+   assert.deepEqual(await theme(p),{mode:"dark",setting:"auto"},"back to dark after printing");
    await p.close();await ctx.close()}
   // axe in dark mode (optional: AXE_PATH).
   if(process.env.AXE_PATH){const axe=fs.readFileSync(process.env.AXE_PATH,"utf8");
