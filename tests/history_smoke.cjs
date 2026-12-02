@@ -323,6 +323,8 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    // Party list: the parties' platforms and registered lists
    assert.equal(await page.locator("#pl-bul details.bp").count(),16,"one panel per party");
    assert.ok(await page.locator("#pl-bul .bp-what").evaluateAll(ws=>ws.every(w=>{const t=w.textContent;if(!/（\d+\u00a0人）$/.test(t))return false;const r=document.createRange();r.selectNodeContents(w.firstChild);const lines=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));return lines.size===1})),"「政見與登記名單」 stays whole; only the count may move to the next line");
+   // A long party or candidate name wraps beside its number (「1號 小民參政／歐巴桑聯盟」), never leaving 「1號」 alone on a line.
+   assert.ok(await page.locator(".bp-sl").evaluateAll(ls=>ls.filter(l=>l.getClientRects().length).every(l=>{const no=l.querySelector(".bp-no"),name=no.nextElementSibling.nextElementSibling;return Math.abs(no.getBoundingClientRect().top-name.getClientRects()[0].top)<=6})),"each summary keeps its number on the name's first line at 390px");
    const dpp=page.locator("#pl-bul details.bp",{hasText:"民主進步黨"});await dpp.locator("summary").click();await dpp.locator(".bp-nom").first().waitFor();
    assert.equal(await dpp.locator(".bp-nom").count(),34,"民主進步黨 registered 34 nominees");
    assert.equal(await dpp.locator(".bp-nom .tag",{hasText:/^當選$/}).count(),13,"13 elected");
