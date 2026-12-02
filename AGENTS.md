@@ -77,7 +77,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main �
 2. 版本號：`VERSION`、`CHANGELOG.md` 新增一節、`README.md` 第 5 行。
    - 建議用 `scripts/ops/bump_version.sh X.Y.Z` 一次更新 `VERSION`、`README.md` 並重建 `index.html`（版本號會寫入首頁；漏建會使 CI 的 `git diff --exit-code -- index.html` 失敗，V0.1.108 曾發生）。
    - `explorer.js?v=` 由 build 自動帶入。
-   - `results.html`、`districts.html`、`gazettes.html` 內的 `reader.css?v=`、`results.js?v=` 需手動遞增，以避免瀏覽器快取。
+   - `results.html`、`districts.html`、`gazettes.html`、`history-2024.html`、`404.html` 內的 `reader.css?v=`、`results.js?v=`、`districts.js?v=` 需手動遞增，以避免瀏覽器快取（`tests/test_not_found_page.py` 核對 404 頁與結果頁之 `reader.css` 版本一致）。
 3. 新增或調整功能時同步增修 `tests/`：Python 單元測試與 `tests/browser_smoke.cjs`。瀏覽器測試會擋下所有外部連線。
 4. 在手機寬度 360/390/430 與桌面 1280 截圖檢視，確認無橫向溢出、無主控台錯誤，並以 axe 檢測無障礙。
 5. 提交訊息使用英文祈使句，說明原因；分支依專案設定（2026 年為 `claude/gallant-newton-t611xj`），CI 通過後才快轉 main。
@@ -87,7 +87,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI → 快轉 main �
 | 區塊 | 檔案 |
 |---|---|
 | 首頁 | `scripts/template.html` → `index.html`；`scripts/app.js`（倒數、開票地圖、公投開票）、`scripts/explorer.js`（候選人、比較、公報）、`scripts/phrase.js`（依詞斷行）、`scripts/style.css` |
-| 其他頁 | `results.html` + `scripts/results.js`（結果、議員選區地圖）、`districts.html`、`gazettes.html`、`assets/reader.css` |
+| 其他頁 | `results.html` + `scripts/results.js`（結果、議員選區地圖）、`districts.html` + `scripts/districts.js`（選區與當選人）、`gazettes.html`、`404.html`（找不到頁面；GitHub Pages 於任何不存在之網址提供，故一律使用以 `/` 開頭之路徑）、`assets/reader.css` |
 | 候選人資料 | `data/published-roster.json`、`data/national-roster-supplement.json`、`data/county/*.json`（分片） |
 | 政見 | `data/chief-bulletin-policies.json`、`data/council-bulletin-policies.json`、`data/reviewed-council-policies.json`；工具 `scripts/transcription/`；指令範本 `docs/playbook/transcription-prompt.md` |
 | 公投 | `data/referendum.json`（`scripts/build.py` 的 `render_ref`）、`data/referendum-result.json` |
