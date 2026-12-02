@@ -222,6 +222,14 @@ const assert = require("node:assert/strict");
   await page.goto("http://127.0.0.1:8765/districts.html?county=04",{waitUntil:"networkidle"});
   assert.equal(await page.locator("a[href^=\"gazettes.html?county=04&office=council&doc=\"]").count(),13);
   assert.equal(await page.locator("a[href^=\"results.html?county=04&office=council&district=\"]").count(),await page.locator(".district-card").count(),"every district links to its results");
+  {// elected councillors per district, from the snapshot the results page also reads; counts equal each district's seats
+   await page.locator(".district-won").first().waitFor();assert.ok(await page.locator("#won-note").isVisible());
+   const snap=JSON.parse(require("fs").readFileSync(__dirname+"/../data/results-snapshot.json","utf8")).races,dist=JSON.parse(require("fs").readFileSync(__dirname+"/../data/council-districts.json","utf8")).counties.find(c=>c.code==="04").districts;
+   const shown=await page.locator(".district-card").evaluateAll(cs=>cs.map(c=>[...c.querySelectorAll(".district-won .nw")].map(n=>n.textContent)));
+   assert.deepEqual(shown,dist.map(d=>snap["04-council-"+d.number].candidates.filter(c=>c.elected).sort((a,b)=>b.votes-a.votes).map(c=>c.name+(c.mark==="●"?"（婦女保障）":""))),"names, order and quota marks follow the snapshot");
+   assert.ok(shown.every((n,i)=>n.length===dist[i].seats));
+   await page.goto("http://127.0.0.1:8765/districts.html?county=11",{waitUntil:"networkidle"});await page.locator(".district-won").first().waitFor();
+   assert.ok((await page.locator(".district-card").first().locator(".district-won").innerText()).includes("廖郁賢（婦女保障）"),"women's quota seat is labelled");}
   await page.goto("http://127.0.0.1:8765/?county=06&office=chief&view=video",{waitUntil:"networkidle"});
   await page.getByText("桃園市長公辦政見發表會",{exact:true}).waitFor();
   assert.ok(await page.locator("a[href=\"https://www.youtube.com/watch?v=fEEFbC13-U0\"]").count());
