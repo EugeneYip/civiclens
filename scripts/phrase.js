@@ -24,8 +24,11 @@
   function pieces(t){
     if(done.has(t))return null;done.add(t);
     const s=t.nodeValue;if(!s||s.length<4||!HAN.test(s)||!t.parentNode||skipped(t))return null;
-    const parts=[];let cur="";
-    for(const {segment} of seg.segment(s)){if(cur&&breakable(cur[cur.length-1],segment[0])){parts.push(cur);cur=segment}else cur+=segment}
+    // A short quotation (up to six characters between 「 and 」, such as 「不同意」 or 「在本頁載入」) stays on one
+    // line: the segmenter's dictionary lacks some words (載入 comes back as 載|入), and a split quoted term reads badly.
+    const guard=new Set();for(const m of s.matchAll(/「[^「」\s]{2,6}」/g))for(let i=m.index+2;i<m.index+m[0].length-1;i++)guard.add(i);
+    const parts=[];let cur="",pos=0;
+    for(const {segment} of seg.segment(s)){if(cur&&!guard.has(pos)&&breakable(cur[cur.length-1],segment[0])){parts.push(cur);cur=segment}else cur+=segment;pos+=segment.length}
     parts.push(cur);return parts.length<2?null:parts;
   }
   function apply(t,parts,boxed){

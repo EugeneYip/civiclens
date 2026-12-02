@@ -70,6 +70,17 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
      assert.ok(r,path+" header fits at "+w+"px")}
     await p.close()}
    await ctx.close()}
+  // A short quotation (up to six characters, e.g. 「在本頁載入」) never splits across lines, even where the segmenter
+  // knows no word there (載入 segments as 載|入). The gazette reader's phone hint names two buttons in quotes.
+  {const ctx=await browser.newContext({viewport:{width:320,height:700}});const p=await open(ctx,"gazettes.html?county=63000&office=council");
+   await p.locator("#pdf-hint").waitFor();
+   const split=async()=>p.evaluate(()=>{const out=[];for(const blk of document.querySelectorAll("main p,main li,main figcaption")){if(!blk.getClientRects().length)continue;
+     const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT),ch=[];while(w.nextNode()){const t=w.currentNode;for(let i=0;i<t.length;i++){const r=document.createRange();r.setStart(t,i);r.setEnd(t,i+1);const c=r.getClientRects()[0];ch.push([t.data[i],c?c.top:null])}}
+     const s=ch.map(c=>c[0]).join("");for(const m of s.matchAll(/「[^「」\s]{2,6}」/g))for(let i=m.index+1;i<m.index+m[0].length-2;i++)if(ch[i][1]!=null&&ch[i+1][1]!=null&&ch[i+1][1]>ch[i][1]+4)out.push(m[0])}
+     return out});
+   for(const w of [320,340,360,390]){await p.setViewportSize({width:w,height:700});await p.waitForTimeout(100);assert.deepEqual(await split(),[],"no short quotation splits at "+w+"px")}
+   assert.equal(await p.locator("#pdf-hint").evaluate(e=>e.textContent),"手機瀏覽器多無法在頁內翻閱 PDF，請點「開啟原始 PDF」，以裝置的檢視器閱讀；仍可按「在本頁載入」嘗試。","the hint text is unchanged");
+   await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}
