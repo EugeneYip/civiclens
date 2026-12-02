@@ -37,7 +37,14 @@
   if(media){const on=()=>{if((root.dataset.themeSetting||"auto")==="auto")apply("auto")};media.addEventListener?media.addEventListener("change",on):media.addListener(on)}
   // Printing always uses the light palette: dark-mode text and fills are meant for a dark screen and would come out
   // pale grey on white paper. Only the resolved mode changes for the print run; the stored choice is untouched.
-  const print=on=>{if(on===printing)return;printing=on;const mode=on?"light":resolve(root.dataset.themeSetting||"auto");root.dataset.theme=mode;meta(mode)};
+  // On paper a link cannot be followed, so each outside source also prints its address after the link (decoded, so a
+  // Chinese path reads as text, not %E9%81%B8…). The address goes beside the link, not inside it, so link names and
+  // layouts stay as they are; links in tables, menus and maps are left out, where addresses would crowd names and numbers.
+  const urls=on=>{for(const s of document.querySelectorAll(".print-url"))s.remove();if(!on)return;
+    for(const a of document.querySelectorAll('main a[href^="http"]')){if(a.closest("table,nav,svg,.toc")||!a.getClientRects().length)continue;
+      let u=a.href;try{u=decodeURI(u)}catch{}u=u.replace(/^https?:\/\//,"").replace(/\/$/,"");if(a.textContent.includes(u))continue;
+      const s=document.createElement("span");s.className="print-url";s.textContent="（"+u+"）";a.after(s)}};
+  const print=on=>{if(on===printing)return;printing=on;const mode=on?"light":resolve(root.dataset.themeSetting||"auto");root.dataset.theme=mode;meta(mode);urls(on)};
   addEventListener("beforeprint",()=>print(true));addEventListener("afterprint",()=>print(false));
   // On a slow connection the header arrives long before the end of the page: draw (and arm) each switch as soon as the
   // parser creates it, instead of leaving an empty, inert box until DOMContentLoaded.

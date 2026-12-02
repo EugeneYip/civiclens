@@ -54,9 +54,14 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    // Printing uses the light palette (pale dark-mode text would vanish on paper) and hides the mode switches; the
    // stored choice is untouched and the screen returns to dark afterwards. page.pdf fires beforeprint/afterprint.
    await p.evaluate(()=>{window.__printed=[];
-     matchMedia("print").addEventListener("change",e=>{if(e.matches)__printed.push([document.documentElement.dataset.theme,getComputedStyle(document.querySelector(".result-card")).backgroundColor,getComputedStyle(document.querySelector("[data-theme-toggle]")).display])})});
+     matchMedia("print").addEventListener("change",e=>{if(e.matches)__printed.push([document.documentElement.dataset.theme,getComputedStyle(document.querySelector(".result-card")).backgroundColor,getComputedStyle(document.querySelector("[data-theme-toggle]")).display,
+       [...document.querySelectorAll(".print-url")].map(s=>s.textContent).find(t=>t.startsWith("（db.cec.gov.tw"))||""])})});
    await p.pdf({format:"A4"});
-   assert.deepEqual(await p.evaluate(()=>__printed),[["light","rgb(255, 255, 255)","none"]],"printed in the light palette without the mode switch");
+   // Paper cannot follow a link, so each outside link in the text is followed by its address; they go away afterwards.
+   const [printed]=await p.evaluate(()=>__printed);
+   assert.deepEqual(printed.slice(0,3),["light","rgb(255, 255, 255)","none"],"printed in the light palette without the mode switch");
+   assert.match(printed[3],/^（db\.cec\.gov\.tw[^）]*）$/,"printed links show their address");
+   assert.equal(await p.locator(".print-url").count(),0,"addresses removed after printing");
    assert.deepEqual(await theme(p),{mode:"dark",setting:"auto"},"back to dark after printing");
    await p.close();await ctx.close()}
   // axe in dark mode (optional: AXE_PATH).
@@ -131,6 +136,18 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     const ctx=await browser.newContext({viewport:{width:w,height:800}});const p=await open(ctx,path);await p.addStyleTag({content:SP});await p.waitForTimeout(100);
     assert.ok(await p.evaluate(()=>document.querySelector("header .theme-toggle").getBoundingClientRect().right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth),path+" at "+w+": no sideways scroll with text spacing");
     await ctx.close()}}
+  // Without JavaScript: the mode switch (which needs it) is hidden, no 「讀取…」 placeholder or empty filter is left on
+  // screen, the page says what needs JavaScript and links the official source, and no tall blank area is reserved.
+  {const ctx=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
+   for(const [path,max] of [["results.html",1400],["districts.html",1000],["gazettes.html",1000],["history-2024.html",2600],["404.html",1200]]){
+    const p=await ctx.newPage();await p.route("**/*",local);await p.goto(BASE+path,{waitUntil:"load"});
+    const r=await p.evaluate(()=>({toggle:[...document.querySelectorAll("[data-theme-toggle],[data-theme-choice]")].some(e=>e.getClientRects().length),
+      text:document.body.innerText,empty:[...document.querySelectorAll("select")].filter(e=>e.getClientRects().length).length,h:document.documentElement.scrollHeight,sx:document.documentElement.scrollWidth-innerWidth}));
+    assert.ok(!r.toggle,path+": no mode switch without JavaScript");assert.ok(!/讀取|載入中/.test(r.text),path+": no loading placeholder without JavaScript");
+    assert.equal(r.empty,0,path+": no empty filters without JavaScript");assert.ok(r.h<=max,path+": no tall blank area without JavaScript ("+r.h+")");assert.equal(r.sx,0);
+    if(path!=="404.html")assert.ok(r.text.includes("JavaScript"),path+" says what needs JavaScript");
+    await p.close()}
+   await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}
