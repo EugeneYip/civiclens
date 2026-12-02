@@ -483,7 +483,8 @@
 .result-card .ref-box p{color:var(--ink);font-size:14px;line-height:1.65;margin:6px 0}
 .result-card .ref-box .ref-st{font-size:15.5px;font-weight:750}
 .result-card .ref-box p.note{color:var(--muted);font-size:12.5px}
-.result-card .ref-links a{display:inline-flex;align-items:center;min-height:40px;font-weight:650}
+/* Inline-block, not inline-flex: long titles then wrap between words (phrase.js), and the padding keeps the 40px target. */
+.result-card .ref-links a{display:inline-block;padding:10px 0;line-height:20px;font-weight:650}
 .result-card .lede-ref{margin-top:-6px}
 .result-card .lede-ref a,.lede-ref a{margin-left:4px}
 @media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}

@@ -339,7 +339,13 @@ const assert = require("node:assert/strict");
    assert.ok(await hp.locator("header nav").evaluate(n=>[...n.children].every(a=>a.getBoundingClientRect().right<=innerWidth+.5)),"six navigation links fit at 320px");
    const y=hp.locator("#y2024");assert.equal(await y.locator(".y24-tickets li").count(),3);assert.equal(await y.locator(".t11-table tbody tr").count(),8,"eight district legislators marked elected in 2026");
    assert.ok((await y.locator(".t11").innerText()).includes("補選日期以中選會公告為準"),"by-election rule quoted, no date");
-   {const d=y.locator("details.t11-law-d");assert.equal(await d.count(),1,"article text folds on the home page");assert.equal(await d.evaluate(x=>x.open),false);assert.ok((await d.locator("summary").innerText()).includes("第73條"));const box=await d.locator("summary").boundingBox();assert.ok(box.height>=44,"article toggle is a full-size target");await d.locator("summary").click();assert.ok((await d.innerText()).includes("三個月內完成補選投票"),"opening shows the article")}
+   {const d=y.locator("details.t11-law-d");assert.equal(await d.count(),1,"article text folds on the home page");assert.equal(await d.evaluate(x=>x.open),false);assert.ok((await d.locator("summary").innerText()).includes("第73條"));const box=await d.locator("summary").boundingBox();assert.ok(box.height>=44,"article toggle is a full-size target");await d.locator("summary").click();assert.ok((await d.innerText()).includes("三個月內完成補選投票"),"opening shows the article");
+    // The fold title and the law link wrap between words: the title's text sits in an inner span (the summary is a flex box),
+    // the link is inline-block, and 「（全國法規資料庫）↗」 stays on one line.
+    assert.ok(await d.locator("summary .pw").count()>=2,"the fold title is split into word spans");
+    const lawLink=d.locator(".small a").first();assert.ok(await lawLink.locator(".pw").count()>=2,"the law link is split into word spans");
+    assert.equal(await lawLink.locator(".nw").evaluate(e=>[...e.getClientRects()].filter(r=>r.width>1).length),1,"the database name is not broken");
+    assert.equal(await lawLink.evaluate(a=>a.innerText.includes("\n")),false,"the link text has no added line breaks")}
    assert.ok(await y.locator('a[href^="history-2024.html#"]').count()>=4,"2024 block links to the history page sections");
    assert.equal(await hp.locator('#directory .dir-tile a[href^="history-2024.html#"]').count(),3,"2024 candidates entry links into the history page");
    assert.equal(await hp.locator(".history-card").count(),0);

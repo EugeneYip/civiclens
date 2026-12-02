@@ -349,6 +349,8 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    const ref=await page.locator("#ref-body").innerText();
    for(const x of ["113年1月13日未舉行全國性公民投票。","公民投票法第23條","八月第四個星期六"])assert.ok(ref.includes(x),"referendum box shows "+x);
    assert.ok((await page.locator("#ref-body a").first().getAttribute("href")).startsWith("https://law.moj.gov.tw/LawClass/LawOldVer.aspx?pcode=D0020050&lnndate=20190621"));
+   // The long source links wrap between words (inline-block, so phrase.js splits them) and keep a 40px target.
+   assert.ok(await page.locator("#ref-body .ref-links a").evaluateAll(as=>as.length===2&&as.every(a=>a.querySelectorAll(".pw").length>=2&&a.getBoundingClientRect().height>=40&&!a.innerText.includes("\n"))),"referendum source links are split into words and stay full-size targets");
    assert.equal(await page.locator('#ref-body a[href="https://db.cec.gov.tw/static/referendums/list/N.json"]').count(),1);
    for(const x of ["區域立委政見發表會由各直轄市、縣市選舉委員會辦理，本站尚未收錄"])assert.ok((await page.locator("#tv-body").innerText()).includes(x));
    assert.ok((await page.locator("#audio-body").innerText()).startsWith("尚未取得。"));
