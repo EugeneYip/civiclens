@@ -85,7 +85,10 @@ tr.projected td,tr.projected th{font-weight:600;color:var(--projected)}
 
 /* Header and footer with the display controls: the title stays centred between the back link and the external
    link, which keeps the switch beside it; the footer group follows 回首頁, or takes its own line on phones. */
-header strong{margin:0 auto}[data-theme-choice] button{width:auto;flex:none}.foot>a{margin-left:auto}.foot>[data-theme-choice]{margin:4px 0}
+header strong{margin:0 auto}
+/* Below 360px the site name, source link and theme button fill the bar; the small page title repeats the page's own h1, so it is hidden there. */
+@media(max-width:440px){header{gap:5px}header strong{font-size:14px}header .back{font-size:18px}}
+@media(max-width:359px){header strong{display:none}}[data-theme-choice] button{width:auto;flex:none}.foot>a{margin-left:auto}.foot>[data-theme-choice]{margin:4px 0}
 /* Official PDFs keep their own colours in dark mode. */
 iframe{color-scheme:light}
 .nf-lead{color:var(--muted);font-size:15px}.nf-links{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}.nf-links li{border-bottom:1px solid var(--line);padding:4px 0 10px}.nf-links a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:700}.nf-links span{display:block;font-size:13px;color:var(--muted)}

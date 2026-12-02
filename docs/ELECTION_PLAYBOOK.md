@@ -235,9 +235,9 @@
 | 地圖 | `scripts/build_map_geometry.py`、`scripts/build_council_maps.py`；資料 `data/taiwan-counties-map.json`、`data/council-maps/` |
 | 政見 | `data/chief-bulletin-policies.json`、`data/council-bulletin-policies.json`、`data/reviewed-council-policies.json`、`scripts/transcription/`、`docs/playbook/transcription-prompt.md` |
 | 公投 | `data/referendum.json`（`scripts/build.py` 的 `render_ref` 產生頁面） |
-| 維運 | `scripts/ops/deploy.sh`、`scripts/ops/refresh_results.sh` |
-| 測試 | `tests/*.py`（單元測試）、`tests/browser_smoke.cjs`（行動瀏覽器測試，外部連線全擋） |
-| 文件 | `docs/METHODOLOGY.md`（資料與查核規格）、`CHANGELOG.md`（逐版紀錄） |
+| 維運 | `scripts/ops/deploy.sh`、`scripts/ops/ci_status.sh`、`scripts/ops/refresh_results.sh`、`scripts/build_og_image.cjs`（社群預覽圖） |
+| 測試 | `tests/*.py`（單元測試）、`tests/browser_smoke.cjs`、`tests/history_smoke.cjs`、`tests/reader_theme_smoke.cjs`（瀏覽器測試，外部連線全擋） |
+| 文件 | `docs/METHODOLOGY.md`（資料與查核規格）、`docs/RESULTS_IMPORT.md`（人工 CSV 結果匯入備援 `scripts/stage_results.py`、前屆結果匯入）、`docs/BULLETIN_IMPORT.md`（2026 公報批次覆核 `scripts/stage_bulletin.py`、`derive_bulletin.py`、`extend_bulletin.py`）、`CHANGELOG.md`（逐版紀錄） |
 
 ## 九、2026 最終狀態（11/29 00:11 封存時）
 

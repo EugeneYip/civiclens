@@ -24,7 +24,7 @@ class GazetteTests(unittest.TestCase):
   self.assertEqual(sum(d['status']=='fetch_limit' for d in docs),8)
   self.assertEqual(sum(d['status']=='not_found' for d in docs),1)
  def test_title_and_links(self):
-  p=(R/'index.html').read_text();self.assertIn('<title>11.28｜115年地方公職人員選舉</title>',p);self.assertIn('href="gazettes.html"',p);self.assertIn('id="official-directory"',p)
+  p=(R/'index.html').read_text();self.assertIn('<title>選舉資訊整合</title>',p);self.assertIn('href="gazettes.html"',p);self.assertIn('id="official-directory"',p)
   self.assertIn('id="pdf"',(R/'gazettes.html').read_text())
 
  def test_taitung_fallback(self):

@@ -5,7 +5,7 @@
 
 ## 1. 專案是什麼、現在在哪裡
 
-- **CivicLens**（https://civiclens.eugeneyip.net/ ，GitHub `EugeneYip/civiclens`）是中立的選舉資訊靜態網站，部署於 GitHub Pages，main 分支即正式網站。
+- **CivicLens**（https://civiclens.eugeneyip.net/ ，GitHub `EugeneYip/civiclens`）是中立的選舉資訊靜態網站，部署於 GitHub Pages，main 分支即正式網站。網站名稱為「**選舉資訊整合**」（V0.1.128 起；原名「11.28」），用於各頁標題、頁首、頁尾與預覽資訊，`tests/test_identity.py` 核對。
 - **2026-11-28 選舉已結束，網站處於「歷史紀錄」模式**（V0.1.88 起）：
   - 全部 18,248 個投票所已開票完成（中選會 11/29 00:10）。
   - 中選會計票網站已於 00:21 標示全部 941 席當選人，本站依其「註記」顯示當選。
@@ -97,7 +97,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
 | 2024 公報與影音 | `data/bulletins-2024/`（`scripts/import_bulletins_2024.py` 合併逐字轉錄，規則表含不刊登、略去與解析度註記；檢核工具 `scripts/transcription/check_text_layer_2024.py`）、`data/legislators-term11.json`（`scripts/import_ly_term11.py`，立法院資料開放平臺）、`data/history-2024-media.json`；測試 `tests/test_bulletins_2024.py` |
 | 立委現況 | `data/term11-status.json`（`scripts/build_term11_status.py` 由立法院資料、113年結果與115年當選標示產生，`--check` 於單元測試核對；補選公告後人工填入 `BY_ELECTIONS` 並附中選會網址）；首頁 2024 區塊與摘要卡由 `scripts/build.py` 靜態產生 |
 | 顯示模式 | `scripts/theme.js`（各頁 `<head>` 載入；首頁由 `scripts/build.py` 內嵌）設定 `html[data-theme]`；色彩變數在 `scripts/style.css`、`assets/reader.css` 開頭之 `:root` 與 `:root[data-theme="dark"]`，2024 頁另有 `--h-*`；新增顏色一律用變數，並以深色模式跑 axe（`tests/reader_theme_smoke.cjs`） |
-| 預覽圖 | `assets/og-image.png`（1200×630，以 HTML 渲染產生；不含政黨顏色） |
+| 預覽圖 | `assets/og-image.png`（1200×630，不含政黨顏色）由 `scripts/build_og_image.cjs` 以 HTML 渲染產生（需 `CHROME_BIN` 與 Noto Sans TC 字型目錄 `FONT_DIR`，字型不提交）；改名或增減選舉時重新產生 |
 
 ## 7. 已知陷阱（摘要，詳見手冊第六節）
 

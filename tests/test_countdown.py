@@ -4,7 +4,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class CountdownTests(unittest.TestCase):
  def test_markup(self):
   page=(ROOT/'index.html').read_text()
-  self.assertIn('11.28 <span>星期六</span>',page)
+  self.assertIn('<span class="branddate">選舉資訊整合</span>',page)
   self.assertIn('2026 · 115 年地方公職人員選舉',page)
   self.assertIn('距離投票日期還有',page)
   self.assertEqual(len(re.findall(r'id="countdown-clock"',page)),1)

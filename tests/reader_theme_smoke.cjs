@@ -20,7 +20,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     assert.deepEqual(await theme(p),{mode:"light",setting:"auto"},path+" follows a light device");
     const t=p.locator("header [data-theme-toggle]");assert.equal(await t.count(),1,path+" has one header switch");
     assert.equal(await p.locator("footer [data-theme-choice] button").count(),3,path+" footer offers 自動／淺色／深色");
-    assert.ok(await p.evaluate(()=>{const h=document.querySelector("header"),k=[...h.children].map(e=>e.getBoundingClientRect());return document.documentElement.scrollWidth<=innerWidth&&k.every(r=>r.right<=innerWidth&&r.left>=0)&&k.every((r,i)=>!i||r.left>=k[i-1].right-0.5)}),path+" header fits 320px without overlap");
+    assert.ok(await p.evaluate(()=>{const h=document.querySelector("header"),k=[...h.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return document.documentElement.scrollWidth<=innerWidth&&k.every(r=>r.right<=innerWidth&&r.left>=0)&&k.every((r,i)=>!i||r.left>=k[i-1].right-0.5)}),path+" header fits 320px without overlap");
     assert.equal(await bg(p,"header"),"rgb(255, 255, 255)",path+" light header stays white");
     await t.click();
     assert.deepEqual(await theme(p),{mode:"dark",setting:"dark"},path+" switch turns dark");
@@ -61,6 +61,15 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
      assert.deepEqual(r,[],"axe (dark, "+w+"px) "+path);await p.close()}
     await ctx.close()}
   }else console.log("AXE_PATH not set: axe checks skipped");
+  // The header holds the site name 「選舉資訊整合」, the page title, a source link and the switch; at every width from 320px
+  // they fit side by side without overlap or sideways scroll (below 360px the page title, which repeats the h1, is hidden).
+  {const ctx=await browser.newContext({viewport:{width:320,height:600}});
+   for(const path of ["results.html","districts.html","gazettes.html","history-2024.html","404.html"]){const p=await open(ctx,path);
+    for(let w=320;w<=1280;w+=(w<520?10:190)){await p.setViewportSize({width:w,height:600});
+     const r=await p.evaluate(()=>{const h=document.querySelector("header"),k=[...h.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return document.documentElement.scrollWidth<=innerWidth&&k.every(r=>r.right<=innerWidth&&r.left>=0)&&k.every((r,i)=>!i||r.left>=k[i-1].right-0.5)&&h.querySelector(".back").textContent==="← 選舉資訊整合"});
+     assert.ok(r,path+" header fits at "+w+"px")}
+    await p.close()}
+   await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}
