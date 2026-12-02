@@ -380,6 +380,8 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#reg-list .dist").count(),2);
    assert.ok((await page.locator("#d-08-1 .dw").innerText()).includes("陳超明")&&(await page.locator("#d-08-1 .dw").innerText()).includes("無推薦政黨"));
    await noOverflow(page,"320");await regionsOk(page,"320");
+   // The island inset labels of the map stay legible on a 320px phone (they rendered at about 6px).
+   assert.ok(await page.evaluate(()=>{const l=[...document.querySelectorAll(".pm-inset-label")].filter(t=>t.getClientRects().length);return l.length>0&&l.every(t=>parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=8)}),"inset labels render at 8px or more");
    for(const d of await page.locator("details").all())await d.evaluate(x=>{x.open=true});
    await noOverflow(page,"320 all open");await regionsOk(page,"320 all open");
    // Bulletin panels filled and open: long prose and archive paths wrap

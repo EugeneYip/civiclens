@@ -319,6 +319,11 @@ const assert = require("node:assert/strict");
    // Printing before the list loads must not print the reserved space as a blank page; the mode switches are hidden.
    // Reader text spacing at 320: the referendum result line wraps between the vote count and the percentage.
    {const sp=await lp.context().newPage();await sp.setViewportSize({width:320,height:700});await sp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());await sp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});
+    // Footer: 「回到頂端」 sits beside the version link, so focus reaches it before the display switch below them.
+    await sp.locator("footer .footer p a").focus();await sp.keyboard.press("Tab");assert.equal(await sp.evaluate(()=>document.activeElement.getAttribute("href")),"#main","focus moves from the version link to 「回到頂端」");
+    await sp.keyboard.press("Tab");assert.ok(await sp.evaluate(()=>!!document.activeElement.closest("footer [data-theme-choice]")),"then to the display switch");
+    // The island inset labels of the results map stay legible on a 320px phone (they rendered at about 6px).
+    await sp.locator(".rm-inset-label").first().waitFor({state:"attached"});assert.ok(await sp.evaluate(()=>[...document.querySelectorAll(".rm-inset-label")].every(t=>parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=8)),"inset labels render at 8px or more");
     await sp.addStyleTag({content:"*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}"});
     assert.ok(await sp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"home at 320 has no sideways scroll with text spacing");await sp.close()}
    await lp.emulateMedia({media:"print"});assert.deepEqual(await lp.evaluate(()=>[getComputedStyle(document.querySelector("#directory")).minHeight,getComputedStyle(document.querySelector("[data-theme-toggle]")).display]),["0px","none"],"print drops the reserved height and the mode switch");await lp.emulateMedia({media:"screen"});
@@ -418,6 +423,8 @@ const assert = require("node:assert/strict");
   {const dp=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),pp=await dp.newPage();await pp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=chief",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
    assert.ok(await pp.locator("#result-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth<=w.clientWidth}),"results table fits a 320px phone without sideways scroll");
+   // The 111年 table too: 「（時任市長）」 may break once, so 「當選」 and 「未當選」 are not cut off (it was 18px too wide).
+   await pp.locator("#history-rows tr").first().waitFor();assert.ok(await pp.locator("#history-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth<=w.clientWidth}),"previous-term table fits a 320px phone");
    // A long party name in a row header wraps only between words (no 「聯｜盟」), and its accessible name has no gap or hidden character.
    await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=council&district=3",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
    const longTh=pp.locator("th",{hasText:"小民參政歐巴桑聯盟"}).first();await longTh.waitFor();

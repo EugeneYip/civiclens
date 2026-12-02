@@ -119,7 +119,7 @@
 .pm-county{fill-rule:evenodd;stroke:var(--card);stroke-width:1.1;stroke-linejoin:round;transition:opacity .15s}
 .pm-sel .pm-county{stroke:var(--h-strong)!important;stroke-width:2!important}
 .pm-inset{fill:none;stroke:var(--h-inset);stroke-width:.7}
-.pm-inset-label{font-size:8px;fill:var(--muted)}
+.pm-inset-label{font-size:11px;fill:var(--muted)}
 .pm-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linejoin:round;pointer-events:stroke}
 .pm-legend{margin:10px 0 0;min-height:85px}
 .pc-map .pm-lg-t{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}

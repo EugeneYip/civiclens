@@ -170,7 +170,7 @@
   if(!shapes||shapes.length!==22||!shapes.every(([,g])=>by.has(g.name)&&typeof g.d==="string")){views.hidden=true;$("pm-legend").hidden=true;draw.replaceChildren(el("p","note","地圖無法載入；各縣市得票見表格。"));return}
   // The map repeats the table, so it is hidden from assistive technology and its links are out of the tab order.
   const svg=sv("svg",{viewBox:geo.viewBox,"aria-hidden":"true",focusable:"false"}),areas=[];
-  for(const b of geo.insets||[]){const [x,y,w,h]=b.box,g=geo.counties[b.code];svg.append(sv("rect",{x,y,width:w,height:h,rx:3,class:"pm-inset"}));const t=sv("text",{x:x+4,y:y+10,class:"pm-inset-label"});t.textContent=g?g.name:"";svg.append(t)}
+  for(const b of geo.insets||[]){const [x,y,w,h]=b.box,g=geo.counties[b.code];svg.append(sv("rect",{x,y,width:w,height:h,rx:3,class:"pm-inset"}));const t=sv("text",{x:x+5,y:y+14,class:"pm-inset-label"});t.textContent=g?g.name:"";svg.append(t)}
   // Enclosed and tiny counties last, so their edges and the wider tap area of the tiny ones stay on top;
   // the enclosing counties keep their holes (fill-rule evenodd).
   const LAST=["63000","10017","10018","10020"],SMALL=new Set(["10017","10018","10020"]),ISLES=new Set(["09007","09020","10016"]);
