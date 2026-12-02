@@ -1,4 +1,5 @@
 "use strict";
+const zhDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?(+m[1])+"年"+(+m[2])+"月"+(+m[3])+"日":s}; // 「2022-11-26」 → 「2022年11月26日」
 const opening=Date.parse("2026-11-28T16:00:00+08:00");
 const officialHosts=new Set(["www.cec.gov.tw","web.cec.gov.tw","info.cec.gov.tw","db.cec.gov.tw","vote.cec.gov.tw","data.cec.gov.tw"]);
 function resultPhase(now){return now<opening?"投票截止後開放官方開票查詢｜11/28 16:00（臺灣時間）":"票數與當選標示取自中選會計票網站（資料時間\u00a011/29\u00a000:21）；正式當選以中選會審定公告為準。完整說明見頁末。"}
@@ -134,7 +135,7 @@ if(typeof document!=="undefined")(()=>{
   if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}
   const th=(t,s="col")=>{const x=el("th",t);x.scope=s;return x};
   if(role==="chief"){const x=h.chief;head.append(th("號次"),th("候選人"),th("得票"),th("得票率"),th("結果"));
-   st.textContent=x.election+"（"+x.vote_date+"）｜有效票 "+fmt.format(x.valid_votes)+"｜投票率 "+Number(x.turnout_percent).toFixed(2)+"%";
+   st.textContent=x.election+"（"+zhDate(x.vote_date)+"）｜有效票 "+fmt.format(x.valid_votes)+"｜投票率 "+Number(x.turnout_percent).toFixed(2)+"%";
    for(const v of x.candidates){const tr=el("tr"),nm=th(v.name,"row"),ps=shortParty(el("span",partyName(v.party))),rc=el("td"),rt=el("span",v.elected?"當選":"未當選");ps.classList.add("party-sub");if(v.incumbent)nm.append(nw("（時任"+(c.name.endsWith("市")?"市長":"縣長")+"）"));nm.append(ps);rt.className="res";rc.append(rt);tr.append(el("td",String(v.number)),nm,el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),rc);if(v.elected)tr.className="elected";body.append(tr)}}
   else{const x=h.council;head.append(th("政黨"),th("候選人"),th("得票"),th("當選席次"));
    st.replaceChildren("111年議員選舉（含"+x.types.join("、")+"選區）｜",nw(x.districts+" 個選區"),"、",nw(fmt.format(x.candidates)+" 位候選人"),"、",nw(x.seats+" 席"),"；本屆應選 ",nw(data.districts.counties.find(d=>d.code===c.code).seats+" 席"),"，選區劃分可能不同。");

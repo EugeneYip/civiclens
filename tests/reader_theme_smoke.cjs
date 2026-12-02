@@ -87,6 +87,15 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    await p.goto(BASE+"gazettes.html?county=63000&office=council",{waitUntil:"networkidle"});await p.locator("#pdf-hint").waitFor();
    assert.equal(await p.locator("#pdf-hint").evaluate(e=>e.textContent),"手機瀏覽器多無法在頁內翻閱 PDF，請點「開啟原始 PDF」，以裝置的檢視器閱讀；仍可按「在本頁載入」嘗試。","the hint text is unchanged");
    await ctx.close()}
+  // Districts page: wrapped winner names hang under the first name (not under the 當選 label); results page: the prior-term
+  // note shows its date as 「2022年11月26日」.
+  {const ctx=await browser.newContext({viewport:{width:320,height:700}});const p=await open(ctx,"districts.html?county=02");await p.locator("p.district-won").first().waitFor();
+   const bad=await p.locator("p.district-won").evaluateAll(ps=>ps.flatMap(p=>{const n=[...p.querySelectorAll(".nw")].map(e=>{const r=e.getClientRects();return [Math.round(r[0].left),Math.round(r[0].top),r.length]});
+     const tops=[...new Set(n.map(x=>x[1]))];return tops.slice(1).map(t=>n.find(x=>x[1]===t)[0]).filter(x=>x!==n[0][0]).concat(n.some(x=>x[2]>1)?["split"]:[])}));
+   assert.deepEqual(bad,[],"wrapped winner names line up with the first name");
+   await p.goto(BASE+"results.html?county=10&office=chief",{waitUntil:"networkidle"});
+   assert.match(await p.locator("p",{hasText:"111年縣市長選舉"}).first().innerText(),/（2022年11月26日）/,"prior-term date in Chinese form");
+   await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}

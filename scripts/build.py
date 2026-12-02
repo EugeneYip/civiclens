@@ -59,7 +59,7 @@ def render_ref(r):
     o.append('<div><p class="ref-label">下列情形之一者，公投票無效：</p><ul class="profile-list">'+''.join('<li>'+E(x)+'</li>' for x in r['invalid'])+'</ul></div></div>')
     o.append('<h3 class="ref-h">投票所內注意事項</h3><ul class="profile-list">'+''.join(note(x) for x in r['notes'])+'</ul>')
     o.append('<h3 class="ref-h">罰則摘錄</h3><ul class="profile-list">'+''.join('<li><strong>'+E(x['law'])+'</strong>：'+E(x['text'])+'</li>' for x in r['penalties'])+'</ul><p class="small">'+E(r['penalties_note'])+'</p></details>')
-    o.append('<div class="ref-sources"><p class="small">資料來源（'+E(r['checked_on'])+' 核對）</p><ul>'+''.join('<li><a href="'+esc(s['url'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+E(s['title'])+'\u00a0↗</a></li>' for s in r['sources'])+'</ul></div>')
+    o.append('<div class="ref-sources"><p class="small">資料來源（'+'{}年{}月{}日'.format(*(int(x) for x in r['checked_on'][:10].split('-')))+'核對）</p><ul>'+''.join('<li><a href="'+esc(s['url'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+E(s['title'])+'\u00a0↗</a></li>' for s in r['sources'])+'</ul></div>')
     return ''.join(o)
 referendum_html=render_ref(ref)
 
