@@ -40,6 +40,8 @@ const assert = require("node:assert/strict");
   await page.goto("http://127.0.0.1:8765/gazettes.html?county=17&office=chief",{waitUntil:"networkidle"});
   console.log("reader status",await page.locator("#status").textContent());
   await page.locator("#original").waitFor({timeout:10000});
+  assert.ok(await page.evaluate(()=>{const st=document.getElementById("status"),h=document.querySelector("p.h24");return !!(h&&st.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING)&&h.querySelector("a").textContent==="113年（2024）總統副總統及立法委員選舉公報 →"}),"the 2024 link follows the reader status, so the status is not read as its caption");
+  assert.equal(await page.locator("p.h24 a wbr").count(),2,"the 2024 link breaks only between words");
   assert.equal(await page.locator("#county").inputValue(),"17");
   assert.equal(decodeURIComponent(await page.locator("#original").getAttribute("href")),"https://bulletin.cec.gov.tw/01選舉公報/04縣市長/115年/澎湖縣縣長.pdf");
   await page.goto("http://127.0.0.1:8765/?county=01&office=chief&candidate=01-chief-5",{waitUntil:"networkidle"});

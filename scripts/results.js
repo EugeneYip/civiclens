@@ -126,7 +126,7 @@ if(typeof document!=="undefined")(()=>{
    p.append(document.createElement("br"),more);p.hidden=false})}
  function renderHistory(c,role){
   legislatorNote(c,role);
-  const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.textContent="113年（2024）總統副總統及立法委員選舉："+c.name+"結果 →"}
+  const h24=$("history-2024-link");if(h24){h24.href="history-2024.html?county="+c.code+(role==="council"?"#regional":"#president");h24.replaceChildren("113年（2024）",document.createElement("wbr"),"總統副總統及立法委員選舉：",document.createElement("wbr"),c.name+"結果 →")}
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();body.closest("table").className="result-table history-table "+role;
   const h=data.history?.counties[c.code];subHead($("history-heading"),"前屆結果參考","111年"+c.name+(role==="chief"?"長":"議員（全縣市）"));
   $("history-caption").textContent="111年"+c.name+(role==="chief"?"長"+(c.code==="20"?"重行":"")+"選舉各候選人結果":"議員各政黨結果");

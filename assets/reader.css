@@ -78,7 +78,7 @@ tr.projected td,tr.projected th{font-weight:600;color:var(--projected)}
 .doc-filters #doc-row{grid-column:1/-1;margin-top:0}
 @media(min-width:700px){.doc-filters:has(#doc-row:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}.doc-filters:has(#doc-row:not([hidden])) #doc-row{grid-column:auto}}
 .ly-note{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--note-line);background:var(--note-bg);border-radius:0 8px 8px 0;font-size:14px;line-height:1.6}.ly-note a{font-weight:650;display:inline;min-height:0}
-.h24{margin:10px 0 0}.h24 a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:14px}
+.h24{margin:10px 0 0}.h24 a{display:inline-flex;flex-wrap:wrap;align-items:center;min-height:44px;font-weight:650;font-size:14px}:root .h24 a{word-break:keep-all}.h24-sub{display:block;font-size:13px;color:var(--muted)}
 /* Display mode controls (scripts/theme.js): a one-tap switch in the header, 自動／淺色／深色 in the footer. */
 .theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}.theme-toggle:hover{border-color:var(--ink)}[data-theme-choice]{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--card)}[data-theme-choice] .theme-label{padding:0 6px 0 8px;font-size:12px;color:var(--muted)}[data-theme-choice] button{min-height:36px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}[data-theme-choice] button[aria-pressed=true]{background:var(--tag-bg);color:var(--tag-ink);font-weight:650}
 
