@@ -645,7 +645,7 @@
    const at=[...new Set(E.map(e=>e.published_at))];
    kids.push(el("p","note","當選依中選會計票網站之當選標示"+(at.length===1?"（"+when(at[0])+"）":"")+"；正式當選以中選會審定公告為準。"))}
   const law=el("p");law.append("如其立委職務出缺，依",lawLink(t.law.url),"，區域及原住民立委應於出缺之日起三個月內完成補選投票；但所遺任期不足一年時，不予補選。補選日期以中選會公告為準，本站將於公告後更新。");
-  const full=el("details","t11-law"),fs=el("summary",null,t.law.name+"條文");full.append(fs,el("p",null,"「"+t.law.text+"」"));
+  const full=el("details","t11-law"),fs=el("summary");fs.append(el("span",null,t.law.name+"條文"));full.append(fs,el("p",null,"「"+t.law.text+"」"));
   kids.push(law,full);
   if(!t.by_elections.length){const p=el("p","t11-by");p.append(el("b",null,"中選會尚未公告補選。"));kids.push(p)}
   else{const ul=el("ul","t11-by-list");for(const b of t.by_elections){const li=el("li"),tm=el("time",null,ymd(b.date));tm.dateTime=b.date;li.append(el("b",null,b.district),"：",tm," 投票（",out(b.source,"中選會公告 ↗"),"）");ul.append(li)}
