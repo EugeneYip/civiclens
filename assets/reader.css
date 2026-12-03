@@ -69,6 +69,10 @@ tr.projected td,tr.projected th{font-weight:600;color:var(--projected)}
 @media(min-width:960px){.result-body.council{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"controls main" "side main";column-gap:24px;align-items:start}.result-body.council>.result-controls{grid-area:controls;min-width:0}.result-body.council>.result-main{grid-area:main;min-width:0}.result-body.council>.result-side{grid-area:side;min-width:0}.result-body.council>.result-side.stick{position:sticky;top:12px}.result-body.council #district-seats{margin-top:0}.result-body.council .cm-fig svg{max-width:460px;max-height:70vh}}
 /* Districts: two columns of cards on wide screens. */
 @media(min-width:760px){#districts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}#districts>p{grid-column:1/-1}}
+/* Two columns: the heading, areas, winners and links of the two cards in a row each share a row track (subgrid), so a
+   two-line list of areas or winners no longer staggers the 閱讀公報／開票結果 links. Grid items keep their margins, so the
+   4px spacing the paragraphs had by collapsing is set once, above each part. */
+@supports(grid-template-rows:subgrid){@media(min-width:760px){#districts>.district-card{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}#districts>.district-card>p{margin:4px 0 0}#districts>.district-card>.district-links{grid-row:4;margin-top:4px}}}
 /* Hover feedback on pointer devices, as on the home page; the selected district and chip keep their colours. */
 @media(hover:hover){#load:not(:disabled):hover,.cm-chip:not(.cm-chip-sel):hover,details>summary:hover{background:var(--hover)}details>summary{border-radius:5px}a:hover{text-decoration-thickness:2px}.cm-d:not(.cm-sel):hover path{opacity:.78}}
 /* Map keyboard focus: results.js draws the ring along the district edge, above its neighbours; the link's own

@@ -210,12 +210,19 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     const hs=await p.locator("details .seps a").evaluateAll(a=>a.map(e=>e.getBoundingClientRect().height));assert.ok(hs.length>=2&&hs.every(h=>h>=44),(path||"home")+": fold link lists are 44px "+JSON.stringify(hs));await p.close()}
    await ctx.close()}
   // A district card's area never splits a place name over two lines (each place is one unbreakable span).
-  for(const w of [600,768,834]){const ctx=await browser.newContext({viewport:{width:w,height:900}});
+  for(const w of [600,768,834,1180]){const ctx=await browser.newContext({viewport:{width:w,height:900}});
    for(const code of ["05","16"]){const p=await open(ctx,"districts.html?county="+code);await p.locator(".district-card").first().waitFor();
     const split=await p.evaluate(()=>{const out=[];for(const para of document.querySelectorAll(".district-card>p:first-of-type")){const nodes=[];const tw=document.createTreeWalker(para,NodeFilter.SHOW_TEXT);let t,off=0;while(t=tw.nextNode()){nodes.push([t,off]);off+=t.nodeValue.length}
      const at=i=>{for(let k=nodes.length-1;k>=0;k--)if(nodes[k][1]<=i){const g=document.createRange();g.setStart(nodes[k][0],i-nodes[k][1]);g.setEnd(nodes[k][0],i-nodes[k][1]+1);return Math.round(g.getBoundingClientRect().top)}};
      let pos=0;for(const place of para.textContent.split("、")){if(place.length>1&&at(pos)!==at(pos+place.length-1))out.push(place);pos+=place.length+1}}return out});
-    assert.deepEqual(split,[],"districts "+code+" at "+w+"px: place names kept whole");await p.close()}
+    assert.deepEqual(split,[],"districts "+code+" at "+w+"px: place names kept whole");
+    // Two columns from 760px: the two cards of a row line up part by part (heading, areas, winners, links), so a two-line
+    // list in one card no longer staggers the links of the other; a card keeps its own 4px spacing between parts.
+    if(w>=760){const rows=await p.evaluate(()=>{const m=new Map();for(const c of document.querySelectorAll(".district-card")){const k=Math.round(c.getBoundingClientRect().top);m.set(k,(m.get(k)||[]).concat([[...c.children].map(x=>Math.round(x.getBoundingClientRect().top))]))}return [...m.values()].filter(r=>r.length===2)});
+     assert.ok(rows.length>=3&&rows.every(([a,b])=>a.length===4&&a.join()===b.join()),"districts "+code+" at "+w+"px: parts aligned across a row "+JSON.stringify(rows.slice(0,2)));
+     const gaps=await p.locator(".district-card").first().evaluate(c=>{const k=[...c.children].map(x=>x.getBoundingClientRect());return [1,2,3].map(i=>Math.round(k[i].top-k[i-1].bottom))});
+     assert.ok(gaps.every(g=>g>=4),"districts "+code+" at "+w+"px: 4px or more between parts "+JSON.stringify(gaps))}
+    await p.close()}
    await ctx.close()}
   // The 2024 seat chart scales with its column; on phones its 「過半 57 席」 label is still drawn at 12px or more and
   // stays clear of the line of text above the chart.
