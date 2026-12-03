@@ -255,6 +255,21 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.ok(at.top>-2&&(at.top<80||at.end),path+" at "+w+": lands on the fragment (or the end of the page) "+JSON.stringify(at));
    const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the 2024 page loads ("+ls.toFixed(4)+")");
    await ctx.close()}
+  // Home page entered at a later section: the page stays hidden (main.pre-jump) until the referendum count and the county
+  // map above the target are drawn, then appears with the target at the top; their growth (about 990px at 390px) had
+  // moved the target, and even with the re-anchoring Chrome recorded a shift of about 0.93.
+  for(const [w,path,id] of [[390,"?county=13&office=council&district=3#directory","directory"],[390,"#referendum","referendum"],[1280,"?county=01&office=chief&candidate=01-chief-1#directory","directory"]]){
+   const ctx=await browser.newContext({viewport:{width:w,height:800},isMobile:w<800,hasTouch:w<800});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   let release;const gate=new Promise(f=>release=f);
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/\/data\/[^?]*\.json/.test(u))await gate;return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.goto(BASE+path,{waitUntil:"domcontentloaded"});await p.waitForTimeout(400);
+   const held=await p.evaluate(id=>({jump:document.getElementById("main").classList.contains("pre-jump"),target:getComputedStyle(document.getElementById(id)).visibility,footer:getComputedStyle(document.querySelector("footer")).visibility,line:getComputedStyle(document.getElementById("main"),"::after").content}),id);
+   assert.ok(held.jump&&held.target==="hidden"&&held.footer==="hidden"&&held.line.includes("讀取"),"home "+path+" at "+w+": page held while the results load "+JSON.stringify(held));
+   release();await p.waitForFunction(()=>!document.getElementById("main").classList.contains("pre-jump"),null,{timeout:8000});await p.waitForLoadState("networkidle");await p.waitForTimeout(800);
+   const top=await p.evaluate(id=>document.getElementById(id).getBoundingClientRect().top,id);assert.ok(top>-2&&top<80,"home "+path+" at "+w+": lands on the target ("+top+")");
+   const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,"home "+path+" at "+w+": no layout shift ("+ls.toFixed(4)+")");
+   await ctx.close()}
   // Text is segmented (scripts/phrase.js) before the first paint: on the reader pages the script is render-blocking, so
   // its line breaks do not change after the page is drawn (at 430px the 2024 page's opening paragraph gained a line and
   // moved everything below it by 0.016). The script is held back for half a second to make a late start show.
