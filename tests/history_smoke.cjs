@@ -619,6 +619,10 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
   {const {ctx,page}=await open(390,844,true,PAGE,null,{forcedColors:"active"});await page.locator("#pres-tickets .ticket").first().waitFor();
    const n=await page.locator(".sw,.hc-bar>span").evaluateAll(es=>new Set(es.filter(e=>e.offsetParent).map(e=>getComputedStyle(e).backgroundColor)).size);
    assert.ok(n>=3,"swatches keep distinct colours in forced colours");
+   // The ticket vote bars and seat tiles are party-coloured figures too; the share bars are redrawn in system colours.
+   assert.ok((await page.locator(".tk-bar span").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"ticket bars keep their colours");
+   assert.ok((await page.locator(".tile").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"seat tiles keep their colours");
+   assert.ok((await page.locator("td.share").evaluateAll(es=>es.every(e=>/^linear-gradient.*linear-gradient/.test(getComputedStyle(e).backgroundImage)))),"share bars are drawn in forced colours");
    await ctx.close()}
   console.log("history smoke ok");
  }catch(e){console.error(e);process.exitCode=1}finally{await browser.close()}

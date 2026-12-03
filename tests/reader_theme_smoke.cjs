@@ -64,6 +64,13 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.equal(await p.locator(".print-url").count(),0,"addresses removed after printing");
    assert.deepEqual(await theme(p),{mode:"dark",setting:"auto"},"back to dark after printing");
    await p.close();await ctx.close()}
+  // A printed address in a row of links (the county panel's 首長名單／官方目錄) sits on the same line as its link's text,
+  // not at the top of the row's 44px touch height.
+  {const ctx=await browser.newContext({viewport:{width:794,height:1000}});const p=await open(ctx,"index.html?county=01");await p.locator("#chief-notice[href]").waitFor();
+   await p.emulateMedia({media:"print"});await p.evaluate(()=>dispatchEvent(new Event("beforeprint")));
+   const off=await p.evaluate(()=>[...document.querySelectorAll(".county-doc-links .print-url")].map(s=>{const mid=e=>{const r=document.createRange();r.selectNodeContents(e);const b=[...r.getClientRects()].filter(x=>x.width).pop();return (b.top+b.bottom)/2};return Math.abs(mid(s)-mid(s.previousElementSibling))}));
+   assert.equal(off.length,2,"both county links print their address");assert.ok(off.every(d=>d<=3),"printed addresses line up with their links: "+off);
+   await p.evaluate(()=>dispatchEvent(new Event("afterprint")));await ctx.close()}
   // axe in dark mode (optional: AXE_PATH).
   if(process.env.AXE_PATH){const axe=fs.readFileSync(process.env.AXE_PATH,"utf8");
    for(const [w,h] of [[390,844],[1280,900]]){const ctx=await browser.newContext({viewport:{width:w,height:h},colorScheme:"dark",isMobile:w<700,hasTouch:w<700});
@@ -118,10 +125,21 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    await p.locator(".seat-sw").first().waitFor();
    const sw=await p.locator(".seat-sw,.seat-bar span").evaluateAll(es=>[...new Set(es.map(e=>getComputedStyle(e).backgroundColor))]);
    assert.ok(sw.length>=3,"seat swatches keep distinct party colours in forced colours: "+sw);
+   // The share bar under each percentage is a background gradient, which forced colours would drop; it is redrawn
+   // in the system text colour, and the text keeps the system colours. A selected indigenous-district chip takes the
+   // system highlight (in forced colours its own background would be cleared and it would look like the others).
+   const share=await p.locator("td.share").first().evaluate(e=>{const s=getComputedStyle(e),n=getComputedStyle(e.previousElementSibling);return {img:s.backgroundImage,color:s.color,other:n.color}});
+   assert.match(share.img,/^linear-gradient/,"the share bar is still drawn in forced colours");assert.equal(share.color,share.other,"share text keeps the system text colour");
+   await p.goto(BASE+"results.html?county=01&office=council&district=7",{waitUntil:"networkidle"});await p.locator(".cm-chip-sel").waitFor();
+   const [chipOn,chipOff]=await p.evaluate(()=>[getComputedStyle(document.querySelector(".cm-chip-sel")).backgroundColor,getComputedStyle(document.querySelector(".cm-chip:not(.cm-chip-sel)")).backgroundColor]);
+   assert.notEqual(chipOn,chipOff,"the selected indigenous-district chip stands out in forced colours");
    await p.goto(BASE+"index.html?county=01&office=council",{waitUntil:"networkidle"});await p.locator(".county button[aria-pressed=true]").first().scrollIntoViewIfNeeded();
    const [on,off]=await p.evaluate(()=>[getComputedStyle(document.querySelector(".county button[aria-pressed=true]")).backgroundColor,getComputedStyle(document.querySelector(".county button:not([aria-pressed=true])")).backgroundColor]);
    assert.notEqual(on,off,"the selected county stands out in forced colours");
    assert.ok((await p.locator(".rm-sw").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"map legend swatches keep their colours");
+   // The referendum bars are painted in the system text colour on an outlined track rather than vanishing.
+   const rl=await p.locator(".rl-fill").evaluateAll(es=>es.map(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e.parentElement).backgroundColor,getComputedStyle(e.parentElement).outlineStyle]));
+   assert.ok(rl.length>=3&&rl.every(([f,t,o])=>f!==t&&o==="solid"),"referendum bars stay visible in forced colours: "+JSON.stringify(rl));
    await ctx.close()}
   // Districts search: no match in this county names the counties that do match, and a tap switches county, keeps the
   // query and returns focus to the search box.
