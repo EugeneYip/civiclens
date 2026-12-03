@@ -529,3 +529,5 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 /* Forced colours (Windows 對比佈景主題): the browser keeps the map colours, so the party swatches and bars that key them keep
    theirs too (otherwise they vanish); a selected button would look like the others, so it takes the system highlight. */
 @media(forced-colors:active){.sw,.hc-bar>span,.tk-bar span,.tile{forced-color-adjust:none}.hc-bar,.tk-bar{outline:1px solid CanvasText}.tile-go:hover{outline-color:CanvasText}.result-table td.share{forced-color-adjust:none;color:CanvasText;border-color:CanvasText;background-color:transparent;background-image:linear-gradient(CanvasText,CanvasText),linear-gradient(GrayText,GrayText)}.pm-views button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}}
+/* Printing: a section whose data have not arrived keeps no reserved height, so it cannot leave a blank page (V0.1.161). */
+@media print{#term11.t11-wait{min-height:0}main.loading .pc-side,main.loading [id]{min-height:0!important}}

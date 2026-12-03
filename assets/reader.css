@@ -110,7 +110,7 @@ iframe{color-scheme:light}
 /* A list of links inside a fold stands on its own, so each link is a full-size tap target. */
 details .seps a{display:inline-flex;align-items:center;min-height:44px}.seps>span::before{content:"·";content:"·"/"";display:inline-block;width:1.1em;margin-left:-.25em;text-indent:0;text-align:center;color:var(--muted)}
 /* Print: the 淺色／深色 switches do nothing on paper (theme.js already prints in the light palette). */
-@media print{[data-theme-toggle],[data-theme-choice],#load{display:none!important}.print-url{font-size:10px;color:var(--muted);word-break:break-all;align-self:center}}
+@media print{[data-theme-toggle],[data-theme-choice],#load{display:none!important}figure,svg,.seat-block,.council-map,.result-table tr,.hc,.pm-legend{break-inside:avoid}h2,h3,caption{break-after:avoid}.print-url{font-size:10px;color:var(--muted);word-break:break-all;align-self:center}}
 /* Map shapes are links that show their own hover, focus and selected states; the browser's tap flash (a box over the shape's bounding rectangle, covering its neighbours) adds nothing. */svg a{-webkit-tap-highlight-color:transparent}
 /* Forced colours (Windows 對比佈景主題): the browser keeps the map colours, so the party swatches and bars that key them keep
    theirs too (otherwise they vanish); a selected button would look like the others, so it takes the system highlight. */

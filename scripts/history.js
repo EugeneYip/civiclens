@@ -671,7 +671,10 @@
    Promise.all([load("data/term11-status.json"),members(),load("data/legislators-term11.json").then(j=>j&&j.source||null).catch(()=>null)])
     .then(([t,ms,src])=>term11(t,L,ms,src)).catch(e=>{console.warn(e);t11fail("立委現況資料讀取失敗，請重新整理。")})};
   if(typeof IntersectionObserver!=="function"){go();return}
-  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"1500px 0px"});io.observe(sec)}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"1500px 0px"});io.observe(sec);
+  // Also fetched once the browser is idle, so a page printed from the top includes it rather than its reserved blank
+  // (about 44 KB; V0.1.161).
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{io.disconnect();go()},{timeout:5000})}
 
  // Photo credits, in the order the photos appear on the page.
  function photoCredits(j){const box=$("ph-credits"),list=$("ph-list");list.replaceChildren();

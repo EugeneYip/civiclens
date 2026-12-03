@@ -270,7 +270,8 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
   // ---- Election bulletins (選舉公報): closed panels, loaded when opened; 影音與公投 ----
   {const {ctx,page,errors,external}=await open(390,844,true);
    await page.locator("#pres-tickets .ticket").nth(2).waitFor();
-   const loaded=()=>page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>/bulletins-2024|legislators-term11/.test(e.name)).length);
+   // legislators-term11.json is not counted: since V0.1.161 the 立委現況 section fetches it once the browser is idle.
+   const loaded=()=>page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>/bulletins-2024/.test(e.name)).length);
    assert.equal(await loaded(),0,"no bulletin data before a panel opens");
    assert.equal(await page.locator("details.bp").count(),3+9+10+16,"panels for the tickets, the indigenous candidates and the parties");
    assert.equal(await page.locator("details.bp[open]").count(),0,"panels closed by default");
@@ -557,14 +558,11 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok(Math.abs(top1-top0)<3,"1280: the clicked summary stays in place ("+top0+" -> "+top1+")");
    await s.click();await page.waitForTimeout(200);assert.ok(Math.abs(await page.locator("#d-01-2").evaluate(e=>e.getBoundingClientRect().width)-w0)<2,"closing restores the column");
    await noOverflow(page,"1280 open district");assert.deepEqual(errors,[]);await ctx.close()}
-  // ---- 第11屆立法委員現況: loaded near the window; seats now, changes since the election, sitting legislators elected
+  // ---- 第11屆立法委員現況: loaded near the window or once the browser is idle (V0.1.161); seats now, changes since the election, sitting legislators elected
   // in 2026, the law and by-elections (none announced) ----
   for(const [w,h,mobile] of [[320,640,true],[1280,900,false]]){
    const {ctx,page,errors,external}=await open(w,h,mobile);
    await page.locator("#pres-tickets .ticket").nth(2).waitFor();
-   const t11req=()=>page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>/term11-status|legislators-term11/.test(e.name)).length);
-   assert.equal(await t11req(),0,w+": the section's data wait until it comes near the window");
-   assert.ok(await page.locator("#term11").evaluate(e=>e.classList.contains("t11-wait")),w+": reserved height while waiting");
    assert.equal(await page.locator('.toc a[href="#term11"]').innerText(),"立委現況","chip in the page navigation");
    const T=await page.evaluate(()=>fetch("data/term11-status.json").then(r=>r.json()));
    await page.locator("#term11").scrollIntoViewIfNeeded();await page.locator("#t11-src .src-list").waitFor({state:"attached"});
@@ -648,6 +646,14 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok((await page.locator(".tk-bar span").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"ticket bars keep their colours");
    assert.ok((await page.locator(".tile").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"seat tiles keep their colours");
    assert.ok((await page.locator("td.share").evaluateAll(es=>es.every(e=>/^linear-gradient.*linear-gradient/.test(getComputedStyle(e).backgroundImage)))),"share bars are drawn in forced colours");
+   await ctx.close()}
+  // Printing (V0.1.161): the 立委現況 section loads once the browser is idle, so a page printed from the top includes it
+  // instead of its reserved blank (it had printed 「讀取資料…」 and a blank page); reserved heights do not print.
+  {const ctx=await browser.newContext({viewport:{width:1280,height:900}}),page=await ctx.newPage();await page.route("**/*",r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
+   await page.goto(PAGE,{waitUntil:"networkidle"});await page.waitForFunction(()=>!document.getElementById("term11").classList.contains("t11-wait")&&document.querySelectorAll("#term11 table").length>0,null,{timeout:15000});
+   assert.equal(await page.evaluate(()=>Math.round(scrollY)),0,"loaded without scrolling");
+   await page.evaluate(()=>{document.getElementById("main").classList.add("loading");document.getElementById("term11").classList.add("t11-wait")});await page.emulateMedia({media:"print"});
+   assert.deepEqual(await page.evaluate(()=>[getComputedStyle(document.getElementById("term11")).minHeight,getComputedStyle(document.querySelector(".pc-side")).minHeight]),["0px","0px"],"reserved heights do not print");
    await ctx.close()}
   console.log("history smoke ok");
  }catch(e){console.error(e);process.exitCode=1}finally{await browser.close()}

@@ -124,7 +124,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - 不要對含拉丁字之文字使用 `word-break:break-all`，以免拆成「.pd／f」；網址清單除外。
 - **觸控目標**：單獨之連結、按鈕、收合標題與選單高度至少 44 像素（段落內文字連結除外）。收合區塊以縮減上下內距維持原外框高度；表格內連結以負邊界擴大點選範圍而不增加列高。`tests/reader_theme_smoke.cjs` 核對。
 - **列印與強制色彩**：
-  - 列印一律以淺色配色輸出（`scripts/theme.js` 於 `beforeprint` 切換、`afterprint` 恢復）；延後載入的預留高度須於 `@media print` 取消，以免印出空白頁。
+  - 列印一律以淺色配色輸出（`scripts/theme.js` 於 `beforeprint` 切換、`afterprint` 恢復）；延後載入的預留高度須於 `@media print` 取消，以免印出空白頁。延後下載之區塊（如 2024 紀錄頁立委現況）另於瀏覽器閒置時下載，以免自頁首列印時缺漏（V0.1.161）；地圖、圖表與表格列於列印時不跨頁（`assets/reader.css`）。
   - Windows 對比佈景主題（`forced-colors:active`）會清除背景色，但保留 SVG 地圖顏色。新增政黨色塊或比例條時，須加入各樣式表末尾 `forced-color-adjust:none` 規則；新增以背景色表示「已選取」之按鈕時，須加入同一區之 `Highlight` 規則。
 - **政黨色**：寫於 `scripts/app.js`、`scripts/explorer.js`、`scripts/history.js`、`scripts/results.js`、`scripts/build.py` 五處，須一致；地圖、色塊與席次條直接置於卡片上，故每色對淺色與深色卡片均須達 3:1（`tests/test_party_colours.py` 核對；V0.1.158 國民黨藍由 #2f5ea8 改為 #3f6fc9）。選單外框等僅以框線辨識之元件亦同（`tests/test_contrast_tokens.py`）。
 - **載入時之版面跳動**：各頁腳本以 `defer` 載入，常於首次繪製之後才執行；若由腳本保留空間，保留本身即造成跳動。須於首次繪製前保留：
