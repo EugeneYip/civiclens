@@ -321,7 +321,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   // entry is summed, since phone emulation marks early shifts as following input.
   for(const [w,pdf,path,held] of [[390,false,"gazettes.html",true],[390,false,"gazettes.html?county=17&office=council",true],[360,false,"gazettes.html?county=13&office=council&doc=13-council-8",true],[390,false,"gazettes.html?county=21&office=chief",true],[390,false,"gazettes.html?county=17&office=chief",true],[1280,true,"gazettes.html",true],[1280,true,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html?county=01&office=village",false],[768,false,"gazettes.html?county=21",true],[1024,false,"gazettes.html",true],[1280,false,"gazettes.html?county=13&office=council&doc=13-council-8",true]]){
    const ctx=await browser.newContext({viewport:{width:w,height:844},isMobile:w<700,hasTouch:w<700});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
-   if(pdf)await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>true}));
+   await p.addInitScript(v=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>v}),pdf);
    await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
    let release;const gate=new Promise(f=>release=f);
    await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(u.includes("data/gazettes.json"))await gate;return r.continue()});
