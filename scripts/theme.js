@@ -40,11 +40,16 @@
   // On paper a link cannot be followed, so each outside source also prints its address after the link (decoded, so a
   // Chinese path reads as text, not %E9%81%B8…, and a slash in a query as 「/」, not %2F, which is the same query). The
   // address goes beside the link, not inside it, so link names and layouts stay as they are; links in tables, menus and
-  // maps are left out, where addresses would crowd names and numbers.
-  const urls=on=>{for(const s of document.querySelectorAll(".print-url"))s.remove();if(!on)return;
-    for(const a of document.querySelectorAll('main a[href^="http"]')){if(a.closest("table,nav,svg,.toc")||!a.getClientRects().length)continue;
+  // maps are left out, where addresses would crowd names and numbers. In a row of links laid out as flex items (the home
+  // page's source list, the gazette reader's tools) an address on its own would be an item of its own and could wrap to
+  // the next line, away from its link and next to another; there the link and its address are held together in one
+  // span.print-pair for the print run, and the link is put back where it was afterwards.
+  const urls=on=>{for(const g of document.querySelectorAll(".print-pair"))g.replaceWith(g.firstChild);for(const s of document.querySelectorAll(".print-url"))s.remove();if(!on)return;
+    // A link inside a closed fold is not printed; current Chromium still gives it client rects, so the fold is checked too.
+    for(const a of document.querySelectorAll('main a[href^="http"]')){const shut=a.closest("details:not([open])");if(a.closest("table,nav,svg,.toc")||!a.getClientRects().length||shut&&a.closest("summary")?.parentElement!==shut)continue;
       let u=a.href;try{u=decodeURI(u)}catch{}u=u.replace(/^https?:\/\//,"").replace(/\/$/,"").replace(/\?[^#]*/,q=>q.replace(/%2F/gi,"/"));if(a.textContent.includes(u))continue;
-      const s=document.createElement("span");s.className="print-url";s.textContent="（"+u+"）";a.after(s)}};
+      const s=document.createElement("span");s.className="print-url";s.textContent="（"+u+"）";
+      if(/flex|grid/.test(getComputedStyle(a.parentElement).display)){const g=document.createElement("span");g.className="print-pair";a.before(g);g.append(a,s)}else a.after(s)}};
   // Short notes on method, sources and limits (details[data-print-open]) print open, as a reader would want them on
   // paper; each closes again afterwards unless the reader had opened it.
   const folds=on=>{for(const d of document.querySelectorAll(on?"details[data-print-open]:not([open])":"details[data-print-opened]")){d.open=on;if(on)d.dataset.printOpened="";else delete d.dataset.printOpened}};

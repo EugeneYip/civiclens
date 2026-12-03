@@ -70,6 +70,13 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    await p.emulateMedia({media:"print"});await p.evaluate(()=>dispatchEvent(new Event("beforeprint")));
    const off=await p.evaluate(()=>[...document.querySelectorAll(".county-doc-links .print-url")].map(s=>{const mid=e=>{const r=document.createRange();r.selectNodeContents(e);const b=[...r.getClientRects()].filter(x=>x.width).pop();return (b.top+b.bottom)/2};return Math.abs(mid(s)-mid(s.previousElementSibling))}));
    assert.equal(off.length,2,"both county links print their address");assert.ok(off.every(d=>d<=3),"printed addresses line up with their links: "+off);
+   // In a row of links laid out as flex items, an address starts on its link's line rather than wrapping on its own to the
+   // next line, beside the next link (the home page's source list, V0.1.169). The source folds print only if the reader
+   // opened them; a closed fold gets no addresses.
+   assert.equal(await p.locator(".resource-links .print-url").count(),0,"no addresses are added inside a closed fold");
+   await p.evaluate(()=>{dispatchEvent(new Event("afterprint"));for(const d of document.querySelectorAll("details"))if(d.querySelector(".source,.resource-links"))d.open=true;dispatchEvent(new Event("beforeprint"))});
+   const apart=await p.evaluate(()=>[...document.querySelectorAll(".resource-links .print-url,.source .print-url")].map(s=>{const rs=e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].filter(x=>x.width)};const a=rs(s.previousElementSibling).pop(),u=rs(s)[0];return Math.round(Math.abs((a.top+a.bottom)/2-(u.top+u.bottom)/2))}));
+   assert.ok(apart.length>=4&&apart.every(d=>d<=3),"home: printed source addresses start on their links' lines: "+apart);
    await p.evaluate(()=>dispatchEvent(new Event("afterprint")));await ctx.close()}
   // The gazette reader's 「在本頁載入」 button does nothing on paper, so it is left out of the printout.
   {const ctx=await browser.newContext({viewport:{width:794,height:1000}});const p=await open(ctx,"gazettes.html?county=01");await p.locator("#load").waitFor();
@@ -78,12 +85,13 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   // An embedded PDF does not print, so its empty frame is left out (it took a second page of its own); where 「開啟原始 PDF」
   // is the main action, it prints as a link (its white text would come out pale grey once the browser drops the dark fill);
   // and a printed address keeps the slashes of its query readable (「?dir=115/13屏東縣/02縣議員」, not %2F).
-  for(const [w,pdf] of [[1280,true],[390,false]]){const ctx=await browser.newContext({viewport:{width:w,height:900},colorScheme:"dark"});await ctx.addInitScript(v=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>v}),pdf);
+  for(const [w,pdf] of [[1280,true],[794,false],[390,false]]){const ctx=await browser.newContext({viewport:{width:w,height:900},colorScheme:"dark"});await ctx.addInitScript(v=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>v}),pdf);
    const p=await open(ctx,"gazettes.html?county=13&office=council");await p.locator("#county:not([disabled])").waitFor();await p.waitForTimeout(200);
    await p.evaluate(()=>dispatchEvent(new Event("beforeprint")));await p.emulateMedia({media:"print"});
    const r=await p.evaluate(()=>{const o=getComputedStyle(document.getElementById("original"));return {viewer:getComputedStyle(document.getElementById("viewer")).display,bg:o.backgroundColor,color:o.color,urls:[...document.querySelectorAll(".print-url")].map(s=>s.textContent)}});
    assert.equal(r.viewer,"none",w+": the PDF frame is not printed");assert.ok(r.bg==="rgba(0, 0, 0, 0)"&&r.color==="rgb(39, 75, 89)",w+": 開啟原始 PDF prints as a link ("+r.bg+", "+r.color+")");
    assert.ok(r.urls.includes("（eebulletin.cec.gov.tw/?dir=115/13屏東縣/02縣議員）")&&!r.urls.some(u=>/%2F/i.test(u)),w+": printed addresses read as text: "+r.urls.join(" "));
+   assert.ok(await p.evaluate(()=>[...document.querySelectorAll(".tools .print-url")].every(s=>{const rs=e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].filter(x=>x.width)};const a=rs(s.previousElementSibling).pop(),u=rs(s)[0];return Math.abs((a.top+a.bottom)/2-(u.top+u.bottom)/2)<=3})),w+": each printed address starts on its link's line");
    // The short note on limits (資料與閱讀限制) prints open, and closes again afterwards (V0.1.166).
    assert.ok(await p.locator("details[data-print-open]").evaluate(d=>d.open&&d.getBoundingClientRect().height>100),w+": the notes fold prints open");
    const pages=(await p.pdf({format:"A4"})).toString("latin1").match(/\/Type\s*\/Page\b/g).length;assert.equal(pages,1,w+": the reader prints on one page");
