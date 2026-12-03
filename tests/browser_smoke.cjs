@@ -267,7 +267,10 @@ const assert = require("node:assert/strict");
   // V0.1.167: with a registration photo, its note comes first and the other portraits read as fallbacks.
   {const t=await portrait.locator(".profile-sources").innerText();assert.ok(/顯示照片已逐張比對中選會登記照。\s*登記照無法顯示時改用：/.test(t)&&/登記照無法顯示時改用：[^\n]*非本屆登記照）；姓名與縣市配對/.test(t),"registration photo note first, the reference portrait marked as a fallback: "+t.slice(0,400))}
   // The portrait loads lazily once the candidate is scrolled into view (two frames after it is drawn), so the request
-  // is checked after the slot reports its result.
+  // is checked after the slot reports its result. Each fallback is itself a lazy image, and opening the sources above
+  // scrolls the slot about 1,570px out of view, past the browser's lazy-load distance; the slot is brought back into
+  // view first, as a reader would, so the last fallback is requested whatever the timing (V0.1.178).
+  await portrait.locator(".portrait-slot").scrollIntoViewIfNeeded();
   await portrait.locator(".portrait-slot").getByText("未能載入",{exact:true}).waitFor();
   assert.ok(requests.includes("https://ws.moi.gov.tw/001/Upload/localofficial/urllink/6601518f-d5f4-473d-b5bf-ad1889929a9e.jpg"));
   assert.ok(requests.some(u=>/^https:\/\/gazette2026\.taiwangogo\.tw\/candidate-photos\/[0-9a-f]{64}\.webp$/.test(u)),"official registration photo requested first");
