@@ -63,7 +63,14 @@ class TextSizeTests(unittest.TestCase):
         self.assertIn(".cs-p{flex:1;min-width:0;overflow-wrap:break-word}", css)
         self.assertIn(".cs-body{container-type:inline-size}.cs-body>.cs-bar{margin-top:0}@container (max-width:17.5em){.cs-list{grid-template-columns:minmax(0,1fr)}}", css)
         self.assertIn(".explorer-nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.6em),1fr))}", css)
-        self.assertIn(".reader-link{white-space:normal}.county-grid{grid-template-columns:repeat(3,minmax(0,1fr))}", css)
+        narrow = css[css.index("@media(max-width:240px){.sectionhead"):]
+        narrow = narrow[:narrow.index("}}") + 2]
+        for rule in (".county-grid{grid-template-columns:repeat(3,minmax(0,1fr))}", ".source{flex-wrap:wrap}",
+                     # The candidate row: the number above the photo, 比較 on its own line (the name column was 4px wide).
+                     ".person-open{flex-basis:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;",
+                     ".person-open>.portrait-slot{grid-column:1;grid-row:2}"):
+            self.assertIn(rule, narrow)
+        self.assertIn(".county-panel #clear-county{width:44px;flex:none;", css)
         self.assertIn("@media(max-width:240px){[data-theme-choice]{flex-wrap:wrap}", read("assets/reader.css"))
         # The vote count stays with its unit (「票」 alone on the last line at 195px).
         self.assertIn("""f"{t['votes']:,}"+'\\u00a0票</span>""", read("scripts/build.py"))
