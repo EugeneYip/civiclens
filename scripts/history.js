@@ -700,14 +700,19 @@
   // (about 44 KB; V0.1.161).
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{io.disconnect();go()},{timeout:5000})}
 
+ // A file name breaks after an underscore (span.zb, a zero-width space with no alternative text) and nowhere else in the
+ // part before it, and the person's name in it stays whole: it had no break opportunity of its own (Eric_Chu_Chopped_
+ // 2017.pn｜g at 150%), or broke before an underscore (肖像｜_2.jpg) or inside the name (柯文｜哲2026年照片.jpg at 768px).
+ // The text is unchanged (V0.1.177).
+ function fileName(a,f,person){const parts=f.split(/(?<=_)/);
+  parts.forEach((w,i)=>{if(i<parts.length-1){a.append(el("span","nw",w),el("span","zb"));return}
+   w+="\u00a0↗";const at=person?w.indexOf(person):-1;if(at<0){a.append(w);return}
+   if(at)a.append(w.slice(0,at));a.append(el("span","pw",person),w.slice(at+person.length))})}
  // Photo credits, in the order the photos appear on the page.
  function photoCredits(j){const box=$("ph-credits"),list=$("ph-list");list.replaceChildren();
   if(!PHOTOS.used.length){box.hidden=true;return}
   $("ph-notice").textContent=j.notice;$("ph-sum").replaceChildren(el("span",null,"照片來源（"+PHOTOS.used.length+" 張）"));
-  for(const name of PHOTOS.used){const x=PHOTOS.by.get(name),li=el("li"),a=el("a");
-   // A file name has no break opportunity of its own (Eric_Chu_Chopped_2017.pn｜g at 150%): one after each underscore
-   // (span.zb, a zero-width space with no alternative text), the text unchanged (V0.1.177).
-   x.commons_file.split(/(?<=_)/).forEach((w,i,all)=>{a.append(i===all.length-1?w+"\u00a0↗":w);if(i<all.length-1)a.append(el("span","zb"))});a.href=x.commons_page;a.target="_blank";a.rel="noopener noreferrer";
+  for(const name of PHOTOS.used){const x=PHOTOS.by.get(name),li=el("li"),a=el("a");fileName(a,x.commons_file,x.person);a.href=x.commons_page;a.target="_blank";a.rel="noopener noreferrer";
    li.append(el("b",null,x.person),"：作者 "+x.author+"；授權 ");
    const lic=x.license==="Attribution"?"Attribution（須標示作者）":x.license;
    if(x.license_url){const l=el("a",null,lic+"\u00a0↗");l.href=x.license_url;l.target="_blank";l.rel="noopener noreferrer";li.append(l)}else li.append(lic);
