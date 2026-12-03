@@ -77,7 +77,7 @@ const assert = require("node:assert/strict");
   await page.locator("#person-01-chief-3 .person-toggle").click().catch(()=>{});
   await page.goto("http://127.0.0.1:8765/?county=01&office=council&district=1&candidate=01-council-1-1",{waitUntil:"networkidle"});
   const pr=page.locator("#person-01-council-1-1");await pr.waitFor();if(await pr.locator(".profile-fields").count()===0)await pr.locator(".person-open").click();
-  await pr.getByText("111年參選：臺北市議員第1選舉區（5號，中國國民黨，時任）",{exact:true}).waitFor();
+  await pr.getByText("111年參選：臺北市議員第1選舉區（5號，中國國民黨，時為現任）",{exact:true}).waitFor();
   await pr.locator(".prior-result.seps",{hasText:"得票 18,450（6.70%）"}).waitFor();assert.deepEqual(await pr.locator(".prior-result.seps>span").allTextContents(),["得票 18,450（6.70%）","當選"],"previous run: votes, then outcome, as a .seps row");
   assert.equal(await pr.locator(".bp-heading, .bp-group").count(),0,"excluded low-resolution transcription must fall back to the reviewed summary");
   await page.goto("http://127.0.0.1:8765/?county=01&office=council&district=2&candidate=01-council-2-8",{waitUntil:"networkidle"});
