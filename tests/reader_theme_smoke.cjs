@@ -504,6 +504,33 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     const over=await p.evaluate(()=>{const W=document.documentElement.clientWidth;return document.documentElement.scrollWidth-W>1?[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1).slice(-3).map(e=>e.tagName+"."+e.className):0});
     assert.equal(over,0,path+" at 195px (a phone at 200% zoom) fits the screen: "+JSON.stringify(over));await p.close()}
    await ctx.close()}
+  // The browser's default font size (V0.1.178). Text sizes are in rem, so Chrome's and Firefox's Large (20px) and Very
+  // large (24px) settings enlarge the pages' text (SVG map labels keep their px sizes). At 24px every page fits 1280px and
+  // 390px, and the 2024 map beside the table stays sticky only where the window is tall enough to show it whole (the
+  // media query is in em, which follows this setting: 1140px high at 24px). At 195px (a phone at 200% zoom) the results
+  // heading keeps 「臺北市｜議員」 on one line, so the bar never ends a line.
+  {const os=require("node:os"),path=require("node:path"),dir=fs.mkdtempSync(path.join(os.tmpdir(),"civiclens-deffont-"));
+   const over=()=>{const W=document.documentElement.clientWidth;return document.documentElement.scrollWidth-W>1?[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1).slice(-3).map(e=>e.tagName+"."+e.className):0};
+   try{fs.mkdirSync(path.join(dir,"Default"));fs.writeFileSync(path.join(dir,"Default","Preferences"),JSON.stringify({webkit:{webprefs:{default_font_size:24}}}));
+    const ctx=await chromium.launchPersistentContext(dir,{executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true,args:["--no-sandbox"],viewport:{width:1280,height:800}});
+    try{const probe=await open(ctx,"404.html");const size=await probe.evaluate(()=>parseFloat(getComputedStyle(document.body).fontSize));await probe.close();
+     if(size!==24)console.log("default font size: preference not applied by this browser ("+size+"px), checks skipped");
+     else{for(const path of ["index.html?county=63","results.html","results.html?county=63&office=council&district=1","districts.html","gazettes.html","history-2024.html","404.html"]){
+       const p=await open(ctx,path);if(path.startsWith("index")){await p.evaluate(()=>document.getElementById("directory").scrollIntoView());await p.locator(".person-toggle").first().waitFor();await p.waitForLoadState("networkidle")}
+       for(const w of [1280,390]){await p.setViewportSize({width:w,height:800});await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        const r=await p.evaluate(over);assert.equal(r,0,path+" at "+w+"px with a 24px default font size fits the screen: "+JSON.stringify(r))}
+       if(path==="history-2024.html"){await p.locator(".pc-map svg").first().waitFor();
+        const pos=[];for(const h of [800,1200]){await p.setViewportSize({width:1280,height:h});pos.push(await p.locator(".pc-map").first().evaluate(e=>getComputedStyle(e).position))}
+        assert.deepEqual(pos,["static","sticky"],"2024 map is sticky only in a window tall enough for it at a 24px default font size")}
+       await p.close()}}}
+    finally{await ctx.close()}}
+   finally{fs.rmSync(dir,{recursive:true,force:true})}
+   const ctx=await browser.newContext({viewport:{width:195,height:422},isMobile:true,hasTouch:true});
+   const p=await open(ctx,"results.html?county=63&office=council&district=1");await p.locator("#result-heading .pw").nth(1).waitFor();
+   const h=await p.evaluate(()=>{const [a,b]=document.querySelectorAll("#result-heading .pw");const ta=[...a.getClientRects()].map(q=>Math.round(q.top)),tb=[...b.getClientRects()].map(q=>Math.round(q.top));
+    return {lead:a.textContent,leadLines:new Set(ta).size,district:b.textContent,districtLines:new Set(tb).size,below:Math.min(...tb)>Math.max(...ta)}});
+   assert.deepEqual(h,{lead:"臺北市｜議員",leadLines:1,district:"第1選舉區",districtLines:1,below:true},"results heading at 195px: "+JSON.stringify(h));
+   await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}

@@ -131,7 +131,9 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - 本身為 flex 或 grid 之容器內，文字須另包一層 `span`（如 `partyLabel()` 之政黨名稱），`scripts/phrase.js` 才會依詞斷行，否則「三勢團結促進聯｜盟」；首頁頁首連結為 grid，改以 `white-space:nowrap` 並於放不下時換列。
   - 長句勿整句設為不換行（`span.nw`）：2024 紀錄頁「第11屆立法委員：2024年2月1日就職」改於冒號後分段。
   - 可橫向捲動之表格容器（`.result-table-wrap`、`.tablewrap`）須設 `position:relative`：儲存格內之隱藏文字（`.sr`、`.sr-only`）為絕對定位，容器未定位時，捲出畫面之儲存格會撐寬整頁。
-- **讀者自訂之文字大小**：另以瀏覽器最小字型（16、20 像素）、Android 字型縮放（130%、150%、200%）與頁面縮放（130%、150%、200%；手機 200% 約為 195 像素寬）檢視（V0.1.177）。
+- **讀者自訂之文字大小**：另以瀏覽器最小字型（16、20 像素）、Android 字型縮放（130%、150%、200%）與頁面縮放（130%、150%、200%；手機 200% 約為 195 像素寬）檢視（V0.1.177），並以瀏覽器之預設字型大小（Chrome、Firefox「大」20 像素、「最大」24 像素）檢視（V0.1.178）。
+  - 字級與行高一律以 `rem` 指定（16 像素 = 1rem，如 13 像素寫 `.8125rem`），讀者調整預設字型大小時隨之放大；根元素（`html`、`:root`）不另設字級，腳本亦不以像素設定字級。地圖之 SVG 文字（`.cm-label`、`.rm-inset-label`、`.pm-inset-label`、`.hemi`）依地圖寬度換算，維持像素。`tests/test_font_units.py` 核對。
+  - 版面斷點維持像素，預設 16 像素之版面因此不變；須隨讀者字級改變之斷點改用 `em`（媒體查詢之 `em` 即瀏覽器之預設字型大小，不受頁面樣式影響），如 2024 紀錄頁地圖僅於視窗高 `47.5em` 以上固定於表格旁。預設字型大小以 `Default/Preferences` 之 `{"webkit":{"webprefs":{"default_font_size":24}}}` 測試。
   - 最小字型須以實際偏好設定測試：於暫存設定檔之 `Default/Preferences` 寫入 `{"webkit":{"webprefs":{"minimum_font_size":20,"minimum_logical_font_size":20}}}`，以 `launchPersistentContext` 並指定完整 Chromium（`executablePath`）啟動；預設之 headless shell 不讀取此設定。
   - 最小字型下，`em` 依原指定字級計算（12.5 像素之 `max(20px,1.3em)` 仍為 20 像素），無單位之行高則依實際字級；會折行之連結請用無單位行高（如 `1.54`），勿用固定像素或 `em`，否則各行疊在一起。
   - 本身為 flex 之連結（44 像素觸控目標），文字一律包在單一 `span` 內，否則於 `word-break:normal` 下可於任意兩字間斷開（「中選｜會」）；閱讀頁頁首連結另設 `word-break:keep-all`，頁首標題與連結以 `flex:1 1 0`、`flex:1000 1 0` 加 `max-width:max-content` 分配寬度，放不下最長之詞時整列換行。
