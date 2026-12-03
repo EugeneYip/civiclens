@@ -84,7 +84,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    await ctx.close()}
   // A short quotation (up to six characters, e.g. 「在本頁載入」) never splits across lines, even where the segmenter
   // knows no word there (載入 segments as 載|入). The gazette reader's phone hint names two buttons in quotes.
-  {const ctx=await browser.newContext({viewport:{width:320,height:700}});const p=await open(ctx,"gazettes.html?county=63000&office=council");
+  {const ctx=await browser.newContext({viewport:{width:320,height:700}});const p=await open(ctx,"gazettes.html?county=01&office=council");
    await p.locator("#pdf-hint").waitFor();
    const split=async()=>p.evaluate(()=>{const out=[];for(const blk of document.querySelectorAll("main p,main li,main figcaption")){if(!blk.getClientRects().length)continue;
      const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT),ch=[];while(w.nextNode()){const t=w.currentNode;for(let i=0;i<t.length;i++){const r=document.createRange();r.setStart(t,i);r.setEnd(t,i+1);const c=r.getClientRects()[0];ch.push([t.data[i],c?c.top:null])}}
@@ -96,7 +96,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    for(const w of [320,340,360,390]){await p.setViewportSize({width:w,height:700});await p.waitForTimeout(100);
     const tops=await p.locator(".result-card p .nw").evaluateAll(es=>es.filter(e=>/^[◎●]/.test(e.textContent)).map(e=>e.getClientRects().length));
     assert.ok(tops.length===2&&tops.every(n=>n===1),"marked terms stay on one line at "+w+"px")}
-   await p.goto(BASE+"gazettes.html?county=63000&office=council",{waitUntil:"networkidle"});await p.locator("#pdf-hint").waitFor();
+   await p.goto(BASE+"gazettes.html?county=01&office=council",{waitUntil:"networkidle"});await p.locator("#pdf-hint").waitFor();
    assert.equal(await p.locator("#pdf-hint").evaluate(e=>e.textContent),"手機瀏覽器多無法在頁內翻閱 PDF，請點「開啟原始 PDF」，以裝置的檢視器閱讀；仍可按「在本頁載入」嘗試。","the hint text is unchanged");
    // A wide window whose browser has no PDF viewer is a desktop browser, not a phone, and the hint says so.
    {const dx=await browser.newContext({viewport:{width:1280,height:900}}),q=await dx.newPage();await q.addInitScript(()=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>false}));await q.route("**/*",local);
@@ -175,7 +175,26 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   // in its row, at phone and desktop widths.
   for(const w of [390,1280]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"results.html?county=01&office=council&district=1");await p.locator(".party-table td.share").first().waitFor();
    const off=await p.evaluate(()=>{const mid=e=>{const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect();return (q.top+q.bottom)/2};return [...document.querySelectorAll(".party-table tbody tr")].filter(tr=>tr.querySelector("td.share")).map(tr=>Math.abs(mid(tr.querySelector("td.share"))-mid(tr.cells[1])))});
-   assert.ok(off.length>0&&off.every(x=>x<=0.5),"party table at "+w+"px: share figures level with the counts "+JSON.stringify(off.filter(x=>x>0.5)));await ctx.close()}
+   assert.ok(off.length>0&&off.every(x=>x<=0.5),"party table at "+w+"px: share figures level with the counts "+JSON.stringify(off.filter(x=>x>0.5)));
+   // The council map's <svg> is not a tab stop of its own (Chromium makes one of an SVG element with focus listeners):
+   // Tab from the control before the map lands on 第1選舉區, which gets the drawn focus ring.
+   await p.evaluate(()=>{const all=[...document.querySelectorAll("a[href],button,select,summary,[tabindex='0']")].filter(e=>e.getBoundingClientRect().width),first=document.querySelector("#council-map a.cm-d");all[all.indexOf(first)-1].focus()});
+   await p.keyboard.press("Tab");
+   assert.deepEqual(await p.evaluate(()=>[document.activeElement.matches("#council-map a.cm-d"),document.activeElement.querySelector("title")?.textContent.split("｜")[0],!!document.querySelector("#council-map .cm-focus-line").getAttribute("d")]),[true,"第1選舉區",true],"council map at "+w+"px: Tab goes straight to the first district");
+   await ctx.close()}
+  // Lists of links inside a fold (home 編輯原則, gazette reader 資料與閱讀限制) are full-size tap targets.
+  {const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   for(const path of ["","gazettes.html?county=01&office=council"]){const p=await open(ctx,path);await p.evaluate(()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+    const hs=await p.locator("details .seps a").evaluateAll(a=>a.map(e=>e.getBoundingClientRect().height));assert.ok(hs.length>=2&&hs.every(h=>h>=44),(path||"home")+": fold link lists are 44px "+JSON.stringify(hs));await p.close()}
+   await ctx.close()}
+  // A district card's area never splits a place name over two lines (each place is one unbreakable span).
+  for(const w of [600,768,834]){const ctx=await browser.newContext({viewport:{width:w,height:900}});
+   for(const code of ["05","16"]){const p=await open(ctx,"districts.html?county="+code);await p.locator(".district-card").first().waitFor();
+    const split=await p.evaluate(()=>{const out=[];for(const para of document.querySelectorAll(".district-card>p:first-of-type")){const nodes=[];const tw=document.createTreeWalker(para,NodeFilter.SHOW_TEXT);let t,off=0;while(t=tw.nextNode()){nodes.push([t,off]);off+=t.nodeValue.length}
+     const at=i=>{for(let k=nodes.length-1;k>=0;k--)if(nodes[k][1]<=i){const g=document.createRange();g.setStart(nodes[k][0],i-nodes[k][1]);g.setEnd(nodes[k][0],i-nodes[k][1]+1);return Math.round(g.getBoundingClientRect().top)}};
+     let pos=0;for(const place of para.textContent.split("、")){if(place.length>1&&at(pos)!==at(pos+place.length-1))out.push(place);pos+=place.length+1}}return out});
+    assert.deepEqual(split,[],"districts "+code+" at "+w+"px: place names kept whole");await p.close()}
+   await ctx.close()}
   // The 2024 seat chart scales with its column; on phones its 「過半 57 席」 label is still drawn at 12px or more and
   // stays clear of the line of text above the chart.
   for(const w of [320,390]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"history-2024.html");const sv=p.locator("svg.hemi").first();await sv.waitFor();
@@ -193,7 +212,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    // Standalone controls (folds, menus, the display buttons, source links, jump links, and on touch screens the council
    // map's 原住民選區 buttons) are at least 44 px tall; the
    // folds keep their closed height by trading padding for it. The county panel is drawn once #directory nears view.
-   for(const [path,sels] of [["",["footer [data-theme-choice] button",".stats-details>summary","#sources details>summary"]],["?county=63000",["#cs-scope",".county-doc-links a","#elector-source"]],["results.html",["main>details>summary","main>details>a","#result-rows th a","[data-theme-choice] button"]],["results.html?county=01&office=council&district=1",[".cm-chip"]],["history-2024.html",[".toc a",".pm-views button","#pl-alloc>summary",".ref-links a"]],["districts.html?county=63000",[]]]){const p=await open(ctx,path);if(path.startsWith("?"))await p.evaluate(()=>document.getElementById("directory").scrollIntoView());if(path==="results.html")await p.evaluate(()=>{document.querySelector("main>details").open=true});
+   for(const [path,sels] of [["",["footer [data-theme-choice] button",".stats-details>summary","#sources details>summary"]],["?county=01",["#cs-scope",".county-doc-links a","#elector-source"]],["results.html",["main>details>summary","main>details>a","#result-rows th a","[data-theme-choice] button"]],["results.html?county=01&office=council&district=1",[".cm-chip"]],["history-2024.html",[".toc a",".pm-views button","#pl-alloc>summary",".ref-links a"]],["districts.html?county=01",[]]]){const p=await open(ctx,path);if(path.startsWith("?"))await p.evaluate(()=>document.getElementById("directory").scrollIntoView());if(path==="results.html")await p.evaluate(()=>{document.querySelector("main>details").open=true});
     for(const sel of sels){const l=p.locator(sel).first();await l.waitFor();const h=await l.evaluate(e=>e.getBoundingClientRect().height);assert.ok(h>=44,(path||"home")+" "+sel+": target "+h+"px tall")}
     if(!path)assert.equal(await p.locator(".stats-details").first().evaluate(e=>Math.round(e.getBoundingClientRect().height)),50,"home: closed statistics fold keeps its height");
     // Word spans (span.pw from phrase.js) must look exactly like the text around them: a descendant rule such as

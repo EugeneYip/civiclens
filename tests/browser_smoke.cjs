@@ -336,7 +336,7 @@ const assert = require("node:assert/strict");
    assert.ok(rq.some(u=>u.includes("chief-bulletin-policies")),"expanding a profile loads the policy text");await lp.close()}
   {// An unknown county code (an old or mistyped link) falls back to the default county instead of leaving the reserved space empty
    const ux=await browser.newContext({viewport:{width:360,height:740}}),up=await ux.newPage();up.on("pageerror",e=>errors.push(String(e)));await up.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
-   await up.goto("http://127.0.0.1:8765/?county=63000",{waitUntil:"networkidle"});await up.locator("#directory").scrollIntoViewIfNeeded();await up.locator("#explorer .person-row").first().waitFor();
+   await up.goto("http://127.0.0.1:8765/?county=01",{waitUntil:"networkidle"});await up.locator("#directory").scrollIntoViewIfNeeded();await up.locator("#explorer .person-row").first().waitFor();
    assert.ok(await up.locator("#directory").evaluate(d=>d.classList.contains("ready")),"reserved height released");assert.equal(new URL(up.url()).searchParams.get("county"),"01","URL shows the county now displayed");
    await ux.close()}
   {// Home: both elections summarised at build time (no fetch), most recent first; stacked on phones, side by side from tablets

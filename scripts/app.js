@@ -62,7 +62,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t instanceof HTMLImage
   const by=new Map(rows.map(c=>[c.cec,c]));svg.setAttribute('aria-hidden','true');
   for(const [code,g] of Object.entries(geo.counties)){const c=by.get(code),a=sv('a',{href:c?'results.html?county='+c.code+'&office=chief':'results.html',tabindex:'-1'}),p=sv('path',{d:g.d,class:'rm-county'});
    if(c&&c.leader){const f=col(c.leader.party);p.style.fill=f;if(c.status==='counting')p.style.fillOpacity='.5';if(['09007','09020','10016'].includes(code)){p.style.stroke=f;p.style.strokeWidth='1.6';p.style.strokeOpacity=c.status==='counting'?'.5':'1'}}
-   const tt=sv('title');tt.textContent=g.name+'：'+(c&&c.leader?c.leader.name+'（'+pname(c.leader.party)+'）'+word(c)+' '+c.leader.share.toFixed(2)+'%':'尚無票數')+(c&&c.stations?.total?'，已送投票所 '+nf.format(c.stations.reported)+'／'+nf.format(c.stations.total):'');a.append(tt,p);if(SMALL.includes(code)){a.append(sv('path',{d:g.d,class:'rm-hit'}));a.dataset.small=code}svg.append(a)}
+   const tt=sv('title');tt.textContent=g.name+'：'+(c&&c.leader?c.leader.name+'（'+pname(c.leader.party)+'）'+word(c)+'，得票率 '+c.leader.share.toFixed(2)+'%':'尚無票數')+(c&&c.stations?.total?'，已送投票所 '+nf.format(c.stations.reported)+'／'+nf.format(c.stations.total):'');a.append(tt,p);if(SMALL.includes(code)){a.append(sv('path',{d:g.d,class:'rm-hit'}));a.dataset.small=code}svg.append(a)}
   for(const a of svg.querySelectorAll('a[data-small]'))svg.append(a);  // tiny counties last, with a wider invisible tap area
   fig.append(svg);
   const counts=new Map();for(const c of rows)if(c.leader){const k=c.leader.party;counts.set(k,(counts.get(k)||0)+1)}

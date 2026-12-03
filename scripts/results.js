@@ -170,9 +170,10 @@ if(typeof document!=="undefined")(()=>{
   // Keyboard focus ring along the focused district's edge, drawn above every district (see reader.css).
   const ring=[sv("path",{class:"cm-focus-halo"}),sv("path",{class:"cm-focus-line"})],rg=sv("g",{class:"cm-focus","aria-hidden":"true"});rg.append(...ring);svg.append(rg);
   const showRing=a=>{let on=!!a;try{on=on&&a.matches(":focus-visible")}catch{}const d=on&&a.querySelector("path")?.getAttribute("d");for(const p of ring)d?p.setAttribute("d",d):p.removeAttribute("d")};
-  svg.addEventListener("focusin",e=>showRing(e.target.closest?.("a.cm-d")));svg.addEventListener("focusout",()=>showRing(null));
   for(const [n,x] of Object.entries(m.districts)){const t=sv("text",{x:x.label[0],y:x.label[1]+4,class:"cm-label"+(Number(n)===sel?" cm-label-sel":""),"aria-hidden":"true"});t.textContent=n;svg.append(t)}
-  const fig=el("figure");fig.className="cm-fig";fig.append(svg);
+  // The focus listeners sit on the figure, not the <svg>: Chromium makes an SVG element with focus listeners a tab
+  // stop of its own, which here added a stop before the first district.
+  const fig=el("figure");fig.className="cm-fig";fig.append(svg);fig.addEventListener("focusin",e=>showRing(e.target.closest?.("a.cm-d")));fig.addEventListener("focusout",()=>showRing(null));
   if(used.size){const lg=el("ul");lg.className="cm-legend";for(const k of [...used.keys()].sort((a,b)=>a==="__tie"?1:b==="__tie"?-1:0)){const li=el("li"),sw=el("span");sw.className="cm-sw"+(k==="__tie"?" cm-sw-tie":"");if(k!=="__tie")sw.style.background=partyCol(k);li.append(sw,document.createTextNode(k==="__tie"?"當選人最多之政黨同數":partyName(k)));lg.append(li)}const sl=el("li"),so=el("span");so.className="cm-sw cm-sw-sel";sl.append(so,document.createTextNode("所選選區"));lg.append(sl);fig.append(lg)}
   if(m.indigenous.length){const lab=el("p","原住民選區（不依地理劃分）");lab.className="cm-chips-label";fig.append(lab);const row=el("div");row.className="cm-chips";for(const d of m.indigenous){const b=el("button","第"+d.number+"選舉區・"+(d.scope.includes("山地")?"山地":"平地"));b.type="button";b.title=d.scope+"（應選 "+d.seats+" 席）";b.className="cm-chip"+(d.number===sel?" cm-chip-sel":"");b.setAttribute("aria-pressed",String(d.number===sel));b.addEventListener("click",e=>pick(d.number,e));row.append(b)}fig.append(row)}
   const cap=el("figcaption",(anyFinal?"各選區依中選會標示之當選人中人數最多之政黨上色（多黨同數以淺灰表示）；":"中選會尚未標示議員當選，選區暫不依政黨上色；")+"點選選區可切換。選區組成依中選會公告，底圖為內政部國土測繪中心界線（經 taiwan-atlas 轉製）"+(m.omitted.length?"；"+m.omitted.join("、")+"未繪出":"")+"。");fig.append(cap);box.append(fig);box.hidden=false;fitSide();
