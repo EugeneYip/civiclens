@@ -204,6 +204,10 @@ if(typeof document!=="undefined")(()=>{
   if(m.indigenous.length){const lab=el("p","原住民選區（範圍與區域選區重疊，地圖未繪出）");lab.className="cm-chips-label";fig.append(lab);const row=el("div");row.className="cm-chips";for(const d of m.indigenous){const b=el("button","第"+d.number+"選舉區・"+(d.scope.includes("山地")?"山地":"平地"));b.type="button";b.title=d.scope+"（應選 "+d.seats+" 席）";b.className="cm-chip"+(d.number===sel?" cm-chip-sel":"");b.setAttribute("aria-pressed",String(d.number===sel));b.addEventListener("click",e=>pick(d.number,e));row.append(b)}fig.append(row)}
   const cap=el("figcaption",(anyFinal?"各選區依中選會標示之當選人中人數最多之政黨上色（多黨同數以淺灰表示）；":"中選會尚未標示議員當選，選區暫不依政黨上色；")+"點選選區可切換。選區組成依中選會公告，底圖為內政部國土測繪中心界線（經 taiwan-atlas 轉製）"+(m.omitted.length?"；"+m.omitted.join("、")+"未繪出":"")+"。");fig.append(cap);box.append(fig);box.hidden=false;fitSide();
   if(refocus)(box.querySelector("a.cm-d[aria-current=true]")||box.querySelector(".cm-chip-sel"))?.focus({preventScroll:true})}
+ // The address keeps the county, office and district, and the party table's range and office where they differ from what
+ // the county and office give (party=all, party_office=…), so a reload or a shared link shows the same tables.
+ function syncURL(){const u=new URL(location.href),q=u.searchParams,role=office.value;q.set("county",county.value);q.set("office",role);if(role==="council")q.set("district",district.value);else q.delete("district");
+  if(partyScope.value==="all")q.set("party","all");else q.delete("party");if(partyOffice.value!==role)q.set("party_office",partyOffice.value);else q.delete("party_office");history.replaceState(null,"",u.pathname+u.search+u.hash)}
  function render(){
   const c=data.election.counties.find(x=>x.code===county.value),role=office.value,number=Number(district.value);
   const group=data.groups.find(g=>g.county===c.code&&g.office===role&&(role==="chief"||g.number===number));
@@ -249,7 +253,7 @@ if(typeof document!=="undefined")(()=>{
   }
   const trs=[...rows.children],nEl=trs.filter(t=>t.classList.contains("elected")).length;if(nEl&&nEl<trs.length&&trs.slice(0,nEl).every(t=>t.classList.contains("elected")))trs[nEl].classList.add("cut");
   seatPanels(c,role,group,number);
-  const u=new URL(location.href);u.searchParams.set("county",county.value);u.searchParams.set("office",role);if(role==="council")u.searchParams.set("district",district.value);else u.searchParams.delete("district");history.replaceState(null,"",u.pathname+u.search+u.hash);renderParty();renderHistory(c,role);councilMap(c,number);fitSide()
+  renderParty();syncURL();renderHistory(c,role);councilMap(c,number);fitSide()
  }
  const load=async (p,fresh=false)=>{const r=await fetch("data/"+p+".json",fresh?{cache:"no-cache"}:{});if(!r.ok)throw Error(p);return r.json()};
  // A council link fetches its county map with the first data, so the map is drawn in the same task as everything else and
@@ -263,8 +267,8 @@ if(typeof document!=="undefined")(()=>{
   const partiesOk=p?.version==="0.1.26"&&p.national&&p.counties&&p.candidates&&groups.every(g=>g.candidates.every(c=>Array.isArray(p.candidates[c.id])));
   const historyOk=h?.version==="0.1.25"&&h.national&&e.counties.every(c=>h.counties?.[c.code]?.chief&&h.counties[c.code].council);
   data={election:e,districts:d,groups,parties:partiesOk?p:null,history:historyOk?h:null,snapshot:s?.version==="0.1.22"&&s.races&&typeof s.races==="object"?s:{races:{},failed:true}};
-  opt(county,e.counties.map(x=>[x.code,x.name]));const q=new URLSearchParams(location.search);if(e.counties.some(c=>c.code===q.get("county")))county.value=q.get("county");office.disabled=false;if(q.get("office")==="council")office.value="council";setDistrict(q.get("district"));partyScope.value="county";partyOffice.value=office.value;archived=isArchived();document.querySelector(".tools").hidden=archived;render();loaded();refresh();
+  opt(county,e.counties.map(x=>[x.code,x.name]));const q=new URLSearchParams(location.search);if(e.counties.some(c=>c.code===q.get("county")))county.value=q.get("county");office.disabled=false;if(q.get("office")==="council")office.value="council";setDistrict(q.get("district"));partyScope.value=q.get("party")==="all"?"all":"county";partyOffice.value=["chief","council"].includes(q.get("party_office"))?q.get("party_office"):office.value;archived=isArchived();document.querySelector(".tools").hidden=archived;render();loaded();refresh();
  }).catch(()=>{status.textContent="名冊未能載入；請使用中選會官方入口。";$("party-status").textContent="政黨統計未能載入。";$("history-status").textContent="前屆結果未能載入；請使用中選會選舉資料庫。";for(const w of document.querySelectorAll(".result-table-wrap"))w.hidden=true;county.disabled=office.disabled=district.disabled=true;loaded()});
- const follow=()=>{partyScope.value="county";partyOffice.value=office.value};county.addEventListener("change",()=>{setDistrict();follow();render()});office.addEventListener("change",()=>{setDistrict(district.value);follow();render()});district.addEventListener("change",render);const partyChanged=()=>{renderParty();announce("已顯示"+$("party-caption").textContent)};partyScope.addEventListener("change",partyChanged);partyOffice.addEventListener("change",partyChanged);
+ const follow=()=>{partyScope.value="county";partyOffice.value=office.value};county.addEventListener("change",()=>{setDistrict();follow();render()});office.addEventListener("change",()=>{setDistrict(district.value);follow();render()});district.addEventListener("change",render);const partyChanged=()=>{renderParty();syncURL();announce("已顯示"+$("party-caption").textContent)};partyScope.addEventListener("change",partyChanged);partyOffice.addEventListener("change",partyChanged);
  $("result-refresh").addEventListener("click",()=>{if(Date.now()<opening){$("result-refresh-status").textContent="尚未達預定開票時間。";return}refresh()});update();setInterval(()=>{if(archived)return;update();if(!document.hidden)refresh()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!archived){update();refresh()}});
 })();

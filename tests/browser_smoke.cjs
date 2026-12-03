@@ -329,6 +329,14 @@ const assert = require("node:assert/strict");
   assert.ok(seatCol.every((n,i)=>i===0||seatCol[i-1]>=n),"party table ordered by seats once every race is marked");
   assert.equal(await page.locator("#party-scope").inputValue(),"county");assert.ok((await page.locator("#party-heading").textContent()).includes("臺北市｜縣市議員"),"party table follows the selected county and office");assert.equal(await page.locator("#party-heading .hsub").textContent(),"臺北市｜縣市議員","scope on its own line");assert.equal(await page.locator("#history-heading .hsub").textContent(),"111年臺北市議員（全市）");assert.ok(await page.locator("#party-heading").evaluate(h=>{const s=h.querySelector(".hsub").getBoundingClientRect(),f=document.createRange();f.selectNodeContents(h.firstChild);return s.top>=f.getBoundingClientRect().bottom-1}),"subtitle sits below the title");
   await page.locator("#result-office").selectOption("chief");assert.equal(await page.locator("#party-office").inputValue(),"chief");assert.equal(await page.locator("#history-rows tr").first().locator("td,th").count(),5,"prior mayoral table fits five columns");
+  // The party table's range and office are kept in the address (party=all, party_office=…) only where they differ from
+  // what the county and office give, and a reload shows the same tables.
+  await page.locator("#party-scope").selectOption("all");await page.locator("#party-office").selectOption("council");
+  {const q=new URL(page.url()).searchParams;assert.deepEqual([q.get("office"),q.get("party"),q.get("party_office")],["chief","all","council"],"party choices in the address")}
+  await page.reload({waitUntil:"networkidle"});await page.locator("#party-rows tr").first().waitFor();
+  assert.deepEqual([await page.locator("#result-office").inputValue(),await page.locator("#party-scope").inputValue(),await page.locator("#party-office").inputValue()],["chief","all","council"],"reload: the same party table");
+  await page.locator("#result-office").selectOption("council");
+  {const q=new URL(page.url()).searchParams;assert.deepEqual([q.get("party"),q.get("party_office")],[null,null],"a new office resets the party table and the address")}
   assert.equal(errors.length,0,errors.join("\n"));
     // Election-night rehearsal with a fixture snapshot served by interception (the real file is untouched).
   {const lp=await ctx.newPage(),rq=[];lp.on("request",r=>rq.push(r.url()));lp.on("pageerror",e=>errors.push(String(e)));await lp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
