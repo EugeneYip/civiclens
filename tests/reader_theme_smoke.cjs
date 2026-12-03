@@ -171,6 +171,16 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   {const ctx=await browser.newContext({viewport:{width:768,height:900}});const p=await open(ctx,"history-2024.html");
    const rows=await p.evaluate(()=>{const m=new Map();for(const a of document.querySelectorAll(".toc a")){const t=Math.round(a.getBoundingClientRect().top);m.set(t,(m.get(t)||0)+1)}return [...m.values()]});
    assert.deepEqual(rows,[4,4],"2024 jump links at 768px: two rows of four");await ctx.close()}
+  // The 2024 seat chart scales with its column; on phones its 「過半 57 席」 label is still drawn at 12px or more and
+  // stays clear of the line of text above the chart.
+  for(const w of [320,390]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"history-2024.html");const sv=p.locator("svg.hemi").first();await sv.waitFor();
+   const [px,gap]=await sv.evaluate(s=>{const t=s.querySelector(".hemi-half-t"),b=s.getBoundingClientRect(),sub=s.closest(".comp-vis").previousElementSibling;if(!sub||!sub.classList.contains("seat-sub"))return [0,0];return [parseFloat(getComputedStyle(t).fontSize)*b.width/s.viewBox.baseVal.width,t.getBoundingClientRect().top-sub.getBoundingClientRect().bottom]});
+   assert.ok(px>=12,"2024 seat chart at "+w+"px: 過半 label is "+px.toFixed(1)+"px");assert.ok(gap>=4,"2024 seat chart at "+w+"px: label clear of the text above ("+gap.toFixed(1)+")");await ctx.close()}
+  // From 480px the 縣市長 list names each winner's party in text as well as by the colour dot, and every row still fits
+  // on one line; below that only the dot and the legend show it (browser_smoke checks the phone side).
+  for(const w of [480,600,767]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"");await p.locator("#results-map .rm-list").waitFor();
+   const r=await p.evaluate(()=>[...document.querySelectorAll(".rm-list .rm-who")].map(e=>{const pt=e.querySelector(".rm-party");return [!!pt&&getComputedStyle(pt).display!=="none",e.getBoundingClientRect().height<parseFloat(getComputedStyle(e).fontSize)*2]}));
+   assert.equal(r.length,22);assert.ok(r.every(([shown,one])=>shown&&one),"縣市長 list at "+w+"px: party named in text, one line per row "+JSON.stringify(r.filter(([s,o])=>!s||!o).length));await ctx.close()}
   // Map shapes (links inside the SVG maps) show their own states, so the browser's tap flash is turned off on them.
   {const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    for(const [path,sel] of [["","#results-map svg a"],["results.html?county=01&office=council&district=1","#council-map svg a"],["history-2024.html","#president svg a"]]){const p=await open(ctx,path);await p.locator(sel).first().waitFor();

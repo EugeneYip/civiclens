@@ -168,6 +168,9 @@
 .hemi{display:block;width:100%;max-width:400px;height:auto;margin:6px auto 2px;overflow:visible}
 .hemi-half{stroke:var(--ink);stroke-width:1;stroke-dasharray:2.4 1.6}
 .hemi-half-t{font-size:8px;font-weight:700;fill:var(--ink);text-anchor:middle}
+/* The chart scales with its column, so on phones the 過半 label is drawn larger (in the chart's own units) to stay at
+   12px or more on screen; it rises into the chart's top margin, not over the text above. */
+@media(max-width:429px){.hemi-half-t{font-size:10px}}
 .hemi-n{font-size:21px;font-weight:800;fill:var(--ink);text-anchor:middle}
 .hemi-u{font-size:10px;font-weight:700}
 .pcards{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

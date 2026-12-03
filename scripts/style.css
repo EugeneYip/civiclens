@@ -218,7 +218,8 @@ html.phrase .pw{word-break:keep-all}.pw+.pw::before{content:"\200b";content:"\20
 .rm-ph{grid-area:ph;align-self:center;width:34px;height:44px;margin-right:4px;border-radius:5px;overflow:hidden;background:var(--soft)}.rm-ph img{display:block;width:34px;height:44px;object-fit:cover}
 
 #results-map{min-height:1300px}@media(max-width:339px){#results-map{min-height:1280px}}@media(min-width:760px){#results-map{min-height:740px}}.rm-cn{white-space:nowrap}@media(max-width:359px){.rm-list a{gap:0 4px}.rm-ph,.rm-ph img{width:28px;height:36px}.rm-st{font-size:12px}.rm-who{font-size:14px}}@media(hover:hover){.rm-list a:hover{background:var(--soft);border-radius:6px}}@media(max-width:759px){.rm-map{display:flex;flex-direction:column}.rm-map .rm-legend{order:-1;margin:0 0 8px}}
-/* party name: shown on tablets and desktops; on phones the colour dot and the legend carry it (the link name always includes it) */@media(max-width:767px){.rm-list .rm-party{display:none}}
+/* party name: shown from 480px, where every 縣市長 row still fits on one line with room to spare (36px or more at
+   480); on narrower phones the colour dot and the legend carry it (the link name always includes it) */@media(max-width:479px){.rm-list .rm-party{display:none}}
 /* Header: the sub-line names both elections; up to 680px the six links take their own row */
 .brand small>span{display:block}
 @media(max-width:680px){.top{display:flex;flex-wrap:wrap;gap:0;justify-content:space-between;padding:7px 0 0}.brand{width:100%;min-height:38px}nav{width:100%;justify-content:space-between}nav a{flex:1;min-height:44px;font-size:14px}}
