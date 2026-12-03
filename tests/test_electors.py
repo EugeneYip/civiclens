@@ -18,7 +18,7 @@ class ElectorTests(unittest.TestCase):
   page=(ROOT/'index.html').read_text()
   self.assertEqual(json.loads(re.search(r'id="elector-data">(.*?)</script>',page,re.S).group(1)),D)
   self.assertIn('id="elector-value"',page);self.assertIn('id="elector-source"',page)
-  self.assertIn('全國性公投 · 第22案',page)
+  self.assertIn('全國性公投\u00a0·\u00a0第22案',page)
  def test_known_rows(self):
   self.assertEqual(D['counties']['臺北市'],[2031431,2026809,0,0,2015296,2072492])
   self.assertEqual(D['counties']['連江縣'],[11679,11667,11662,11662,11633,12078])

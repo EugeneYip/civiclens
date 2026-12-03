@@ -53,9 +53,10 @@
 @media(min-width:640px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.hero #status{grid-column:1/-1}}
 .hc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
 .hc-t{margin:0;font-size:13px;font-weight:750;color:var(--muted);letter-spacing:.03em}
-.hc-main{display:flex;align-items:center;gap:12px;min-width:0}
+/* The names and party move under the photos when they no longer fit beside them (195px; V0.1.177). */
+.hc-main{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0}
 .hc-ph{display:flex;gap:6px;flex:none}
-.hc-info{min-width:0}
+.hc-info{flex:1 1 0}
 .hc-who{margin:0;display:flex;align-items:center;gap:8px}
 .hc-no{font-size:14px;font-weight:750;color:var(--muted)}
 .hc-names{margin:3px 0 0;font-size:20px;font-weight:800;line-height:1.3;color:var(--ink)}
@@ -68,6 +69,8 @@
 .hc-stack>span+span{box-shadow:inset 1px 0 0 var(--card)}
 .hc-bar>.hc-half{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--card)}
 .hc-foot{margin:auto 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+/* The seat counts by kind (history.js): one unit on a line, broken after 「・」 only when wider than the whole line (V0.1.177). */
+.hc-grp{display:inline-block}
 .hc-seats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
 .hc-seats li{display:flex;flex-direction:column;min-width:0;padding:2px 0 4px;border-bottom:1px solid var(--line)}
 .hc-seats .pn{font-size:13.5px;font-weight:650;color:var(--ink)}.zb::before{content:"\200b";content:"\200b"/""}
@@ -114,8 +117,11 @@
 .pc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .pc-grid>.pc-map{order:-1}
 .pc-map{margin:0}
-.pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:10px}
-.pm-views button{min-height:44px;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:13px;line-height:1.25;word-break:keep-all}
+/* Four buttons in a row; two when a button is narrower than its longest word (3em, 「得票率」, plus its padding), one when
+   even two are. Each term below is the narrower of a column width and (shortfall × 999), so it is zero or less, or that
+   width (得票｜率 at 195px or 200% text; V0.1.177). The em is the buttons' own size: they inherit it from the group. */
+.pm-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(25% - 2.75px,min(50% - 2px,(3em + 6px - 25% + 2.75px)*999),min(100%,(3em + 6px - 50% + 2px)*999)),1fr));gap:3px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:10px;font-size:13px}
+.pm-views button{min-height:44px;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:inherit;line-height:1.25;word-break:keep-all}
 .pm-views button[aria-pressed=true]{background:var(--tag-bg);color:var(--tag-ink)}
 .pm-views button:disabled{opacity:1;color:var(--muted)}
 .pc-map svg{display:block;width:100%;max-width:360px;max-height:60vh;margin:0 auto}
@@ -157,8 +163,8 @@
 .pc-t{color:var(--muted)}
 /* Map beside the table from 740px (tablet portrait); the map column widens from 960px. */
 @media(min-width:740px){.pc-grid{grid-template-columns:minmax(260px,300px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"map sum" "map side";gap:0 18px;align-items:start}
- .pc-grid>.pc-map{grid-area:map}.pc-grid>.pc-summary{grid-area:sum;margin:0 0 8px}.pc-grid>.pc-side{grid-area:side}.pm-views{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:960px){.pc-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);column-gap:24px}.pm-views{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ .pc-grid>.pc-map{grid-area:map}.pc-grid>.pc-summary{grid-area:sum;margin:0 0 8px}.pc-grid>.pc-side{grid-area:side}.pm-views{grid-template-columns:repeat(auto-fit,minmax(max(50% - 2px,min(100%,(3em + 6px - 50% + 2px)*999)),1fr))}}
+@media(min-width:960px){.pc-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);column-gap:24px}.pm-views{grid-template-columns:repeat(auto-fit,minmax(max(25% - 2.75px,min(50% - 2px,(3em + 6px - 25% + 2.75px)*999),min(100%,(3em + 6px - 50% + 2px)*999)),1fr))}}
 /* Wide and tall windows: the map stays in view beside the 22-row table. */
 @media(min-width:740px) and (min-height:760px){.pc-map{position:sticky;top:12px}}
 
@@ -190,14 +196,17 @@
 .tg-s{display:flex;flex-wrap:wrap;gap:2px}
 .tg-br{flex-basis:100%;height:1px;background:var(--line)}
 .tg-pl{flex-basis:100%}
-.tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:3px;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+/* The square grows with its text (a minimum font size of 20px made a two-digit number wider than 20px, so neighbours overlapped; V0.1.177). */
+.tile{display:inline-flex;align-items:center;justify-content:center;width:max(20px,1.5em);height:max(20px,1.5em);border-radius:3px;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .tile-go{cursor:pointer}
 .tiles-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding:0;font-size:12.5px;color:var(--ink)}
 .result-card .tiles-note{margin:6px 0 0}
 .pcard .seat-n b{font-size:26px;font-weight:800;color:var(--ink)}
-.result-card .pcard-chair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}@media(max-width:309px){.result-card .pcard-chair{grid-template-columns:minmax(0,1fr)}}
-.pcard-cl{grid-column:1/-1;font-size:12px;line-height:1.35;color:var(--muted)}
-.pcard-cn{font-size:14.5px;font-weight:700;min-width:0}
+/* The chair's name is as wide as itself at least: when it no longer fits beside the photo it moves under it, rather
+   than breaking (朱立｜倫 at 150% on a 360px phone; V0.1.177). */
+.result-card .pcard-chair{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}@media(max-width:309px){.pcard-cn{flex-basis:100%}}
+.pcard-cl{flex-basis:100%;font-size:12px;line-height:1.35;color:var(--muted)}
+.pcard-cn{flex:1 1 0;font-size:14.5px;font-weight:700}
 .result-card .pcard-src{margin:8px 0 0;overflow-wrap:anywhere}
 .comp-table{max-width:560px}
 .comp-table th:not(:first-child),.comp-table td{text-align:right}
@@ -252,12 +261,14 @@
 .dist:focus{outline:3px solid var(--focus);outline-offset:2px}
 .result-card .dist-h{font-size:15px;margin:0;line-height:1.5}
 .dist-one{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
-.result-card .dw{margin:6px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 10px;color:var(--ink);font-size:14px;line-height:1.35}
-.dw-who{display:flex;flex-direction:column;min-width:0}
-.dw-name{font-size:17px;font-weight:750;overflow-wrap:anywhere}
+/* 當選, the winner and the votes on one line while the whole name fits; otherwise the votes, then the name, take the next
+   line instead of running into each other (195px, or 200% text; V0.1.177). */
+.result-card .dw{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--ink);font-size:14px;line-height:1.35}
+.dw-who{display:flex;flex-direction:column;flex:1 1 0}
+.dw-name{font-size:17px;font-weight:750;overflow-wrap:break-word}
 .dw-who .pty{font-size:12.5px;color:var(--muted)}
 .dw-who .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
-.dw-n{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dw-n{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dw-v{font-size:14px;font-weight:650}
 .dw-p{font-size:12.5px;color:var(--muted)}
 .dist>details{border:0;padding:0;margin:4px -12px 0;background:none}
@@ -309,6 +320,9 @@
 .src-list li{overflow-wrap:anywhere;word-break:break-all}
 .result-card .src-list a{display:inline;min-height:0;line-height:2.2}
 .ph-list li{word-break:normal;line-height:1.6;margin:4px 0}
+/* Photo credits are prose, not addresses: they break between words like the rest of the page (word-break:normal
+   broke them between any two characters, 作｜者 or 檔｜案; V0.1.177); history.js adds a break after each underscore in file names. */
+html.phrase .ph-list li{word-break:keep-all}
 .result-card .ph-list a{line-height:1.6}
 #ph-notice{color:var(--ink)}
 
@@ -347,7 +361,7 @@
  .pc-table{font-size:13px}
  .pc-table thead th{font-size:12px}
  .pc-v,.pc-m{font-size:11px}
- .pm-views button{font-size:12.5px}
+ .pm-views{font-size:12.5px}
  .pl-group{padding:8px 10px 4px}
  .pcard{padding:8px}
  .dist{padding:9px 10px 2px}.dist>details{margin:4px -10px 0}.dist>details>summary{padding:0 10px}.dist>details>.stats{margin-left:10px;margin-right:10px}
@@ -429,11 +443,15 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .bp-items{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .bp-items>li{min-width:0}
 .result-card .bp{margin:0;padding:0;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
-.bp-s{min-height:44px;padding:4px 12px;line-height:1.4;color:var(--accent);gap:8px}
+/* The summary wraps only when the number and the longest word of the name no longer fit beside 「政見、學歷、經歷」:
+   that then takes the next line, rather than the name running under it (195px, or 200% text; V0.1.177). The chevron
+   takes no room in that choice (its negative margin cancels its 7px and the 8px gap; the padding gives them back), so
+   it never takes a line of its own, and on one line everything sits where it did. */
+.bp-s{min-height:44px;padding:4px 27px 4px 12px;line-height:1.4;color:var(--accent);gap:2px 8px;flex-wrap:wrap}.bp-s::after{margin-right:-15px}
 /* Inline flow, not a wrapping flex row: a long name then wraps beside its number instead of dropping below it. */
-.bp-sl{display:block;min-width:0;flex:1 1 auto;color:var(--ink)}.bp-sl>.bp-no{margin-right:7px}.bp-sl>.tag{margin-left:7px}
+.bp-sl{display:block;flex:1 1 0;color:var(--ink)}.bp-sl>.bp-no{margin-right:7px}.bp-sl>.tag{margin-left:7px}
 .bp-no{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bp-name{font-weight:700;overflow-wrap:anywhere}
+.bp-name{font-weight:700;overflow-wrap:break-word}
 .bp-sl .tag{font-weight:650}
 .bp-what{flex:none;font-size:13px;font-weight:650;color:var(--accent);white-space:nowrap}
 .pres-bul{display:grid;gap:8px;margin:6px 0 18px}
@@ -500,11 +518,12 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .result-card .ref-box p{color:var(--ink);font-size:14px;line-height:1.65;margin:6px 0}
 .result-card .ref-box .ref-st{font-size:15.5px;font-weight:750}
 .result-card .ref-box p.note{color:var(--muted);font-size:12.5px}
-/* Inline-block, not inline-flex: long titles then wrap between words (phrase.js), and the padding keeps the 40px target. */
-.result-card .ref-links a{display:inline-block;padding:12px 0;line-height:20px;font-weight:650}
+/* Inline-block, not inline-flex: long titles then wrap between words (phrase.js), and the padding keeps the 40px target.
+   The line height follows the text (a fixed 20px set the wrapped lines on top of each other at a 20px minimum font size; V0.1.177). */
+.result-card .ref-links a{display:inline-block;padding:12px 0;line-height:max(20px,1.4em);font-weight:650}
 .result-card .lede-ref{margin-top:-6px}
 .result-card .lede-ref a,.lede-ref a{margin-left:4px}
-@media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
+@media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.bp-s{padding-right:24px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
 @media(hover:hover){.bp>summary:hover{background:var(--h-sum-hover)}}
 .db-remark{margin:8px 0 0;padding:8px 10px;font-size:13px;color:var(--muted);background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px}
 /* 第11屆立法委員現況: the page's tables and notes; the section keeps a reserved height until its data load. */
