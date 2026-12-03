@@ -443,19 +443,26 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .bp-items{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .bp-items>li{min-width:0}
 .result-card .bp{margin:0;padding:0;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
-/* The summary wraps only when the number and the longest word of the name no longer fit beside 「政見、學歷、經歷」:
-   that then takes the next line, rather than the name running under it (195px, or 200% text; V0.1.177). The chevron
-   takes no room in that choice (its negative margin cancels its 7px and the 8px gap; the padding gives them back), so
-   it never takes a line of its own, and on one line everything sits where it did. */
-.bp-s{min-height:44px;padding:4px 27px 4px 12px;line-height:1.4;color:var(--accent);gap:2px 8px;flex-wrap:wrap}.bp-s::after{margin-right:-15px}
+.bp-s{min-height:44px;padding:4px 12px;line-height:1.4;color:var(--accent);gap:8px}
 /* Inline flow, not a wrapping flex row: a long name then wraps beside its number instead of dropping below it. */
-.bp-sl{display:block;flex:1 1 0;color:var(--ink)}.bp-sl>.bp-no{margin-right:7px}.bp-sl>.tag{margin-left:7px}
+.bp-sl{display:block;min-width:0;flex:1 1 auto;color:var(--ink)}.bp-sl>.bp-no{margin-right:7px}.bp-sl>.tag{margin-left:7px}
+/* Candidates and tickets: the summary wraps only when the number and the longest word of the name no longer fit beside
+   「政見、學歷、經歷」, which then takes the next line, rather than the name running under it (195px, or 200% text;
+   V0.1.177). The chevron takes no room in that choice (its negative margin cancels its 7px and the 8px gap; the padding
+   gives them back), so it never takes a line of its own, and on one line everything sits where it did. */
+.bp:not(.bp-party)>.bp-s{flex-wrap:wrap;gap:2px 8px;padding-right:27px}.bp:not(.bp-party)>.bp-s::after{margin-right:-15px}
+.bp:not(.bp-party) .bp-sl{flex:1 1 0;min-width:auto}
 .bp-no{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bp-name{font-weight:700;overflow-wrap:break-word}
 .bp-sl .tag{font-weight:650}
 .bp-what{flex:none;font-size:13px;font-weight:650;color:var(--accent);white-space:nowrap}
 .pres-bul{display:grid;gap:8px;margin:6px 0 18px}
 .bp-party .bp-what{max-width:58%;white-space:normal;word-break:keep-all;text-align:right}
+/* Parties: where the panel is narrower than about twelve characters of its text (195px, or 200% text), the number and
+   name take the first line and 「政見與登記名單」 the next, rather than the name running under it (V0.1.177). Wider, the
+   name may wrap beside its number as before (its 58% column would otherwise drop it below at 280px). */
+.bp-party{container-type:inline-size}
+@container (max-width:calc(12em + 40px)){.bp-party>.bp-s{flex-wrap:wrap;row-gap:2px}.bp-party .bp-sl{flex-basis:100%}.bp-party .bp-what{flex:0 1 auto;min-width:0;max-width:none;text-align:left}}
 .bp[open]>.bp-s{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
 .bp-body{padding:2px 12px 10px;color:var(--ink);line-height:1.65;overflow-wrap:anywhere;min-width:0}
 .result-card .bp-body p{margin:4px 0}
@@ -523,7 +530,7 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .result-card .ref-links a{display:inline-block;padding:12px 0;line-height:max(20px,1.4em);font-weight:650}
 .result-card .lede-ref{margin-top:-6px}
 .result-card .lede-ref a,.lede-ref a{margin-left:4px}
-@media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.bp-s{padding-right:24px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
+@media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.bp:not(.bp-party)>.bp-s{padding-right:24px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
 @media(hover:hover){.bp>summary:hover{background:var(--h-sum-hover)}}
 .db-remark{margin:8px 0 0;padding:8px 10px;font-size:13px;color:var(--muted);background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px}
 /* 第11屆立法委員現況: the page's tables and notes; the section keeps a reserved height until its data load. */
