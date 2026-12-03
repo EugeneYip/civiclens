@@ -100,3 +100,10 @@ document.addEventListener('error',e=>{const t=e.target;if(t instanceof HTMLImage
  window.civiclensRestoring=saved;let stop=false,n=0;const quit=()=>{stop=true};for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,quit,{once:true,passive:true});
  const step=()=>{if(stop||n++>60)return;const el=saved.a&&document.getElementById(saved.a.id);if(el&&el.getBoundingClientRect().height){scrollTo(0,el.getBoundingClientRect().top+scrollY-saved.a.top);if(n>8)return}else if(document.documentElement.scrollHeight>=saved.y+innerHeight)scrollTo(0,saved.y);setTimeout(step,100)};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',step);else step()})();
+// A link to a section further down (#directory, #referendum …) is followed as soon as that section exists, before the
+// results above it are drawn; their growth then pushed the section down, on tablets by up to 900 px, and the browser
+// did not always compensate. Until the reader scrolls, taps or presses a key (or for ten seconds), each change in the
+// height of the results returns the target to the top of the screen, as the link itself would place it.
+(()=>{if(window.civiclensRestoring||location.hash.length<2||!window.ResizeObserver)return;let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}
+ const box=document.getElementById('results');if(!t||!box||box.contains(t)&&t!==box)return;let stop=false;const ro=new ResizeObserver(()=>{if(!stop)t.scrollIntoView({block:'start',behavior:'instant'})});
+ const quit=()=>{stop=true;ro.disconnect()};for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,quit,{once:true,passive:true});ro.observe(box);setTimeout(quit,10000)})();

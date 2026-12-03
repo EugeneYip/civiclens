@@ -429,10 +429,27 @@ const assert = require("node:assert/strict");
    assert.ok(lines.n>=8,"profile detail lines are .seps lists: "+lines.n);assert.deepEqual(lines.bad,[],"wrapped items stay flush");assert.equal(lines.bars,0,"no 「｜」 typed between items");
    for(let i=0;i<2;i++)await sp.locator("#explorer .person-toggle").nth(i).click();await sp.locator('[data-view="compare"]').click();
    const cf=sp.locator(".compare-fold").first();await cf.waitFor();
-   assert.deepEqual(await cf.evaluate(d=>[Math.round(d.getBoundingClientRect().height),Math.round(d.querySelector("summary").getBoundingClientRect().height)]),[58,44],"compare fold: 44px header in the old 58px frame");
+   assert.deepEqual(await cf.evaluate(d=>[Math.round(d.querySelector("summary").getBoundingClientRect().height),getComputedStyle(d).borderTopWidth]),[44,"0px"],"compare fold: 44px header, framed by its card only");
    await sp.locator('[data-view="video"]').click();const vn=sp.locator(".video-national");await vn.waitFor();
    assert.deepEqual(await vn.evaluate(d=>[Math.round(d.getBoundingClientRect().height),Math.round(d.querySelector("summary").getBoundingClientRect().height)]),[54,44],"video fold: 44px header in the old 54px frame");
    await sx.close()}
+  {// Tablet compare and links into the page. (1) A link to #directory lands on it and stays there while the results above
+   // are drawn. (2) Three-up, votes and shares sit on their own rows, so each share lines up (a six-figure count once
+   // wrapped and pushed its share down 17px). (3) A closed policy fold does not stretch to an open neighbour. (4) A
+   // licence note stays with its own image credit. (5) Placeholder text uses the muted colour (3.5:1 before, dark).
+   for(const w of [768,1024]){const tx=await browser.newContext({viewport:{width:w,height:1000},isMobile:w<1024,hasTouch:w<1024}),tp=await tx.newPage();tp.on("pageerror",e=>errors.push(String(e)));await tp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+    await tp.goto("http://127.0.0.1:8765/?county=01&office=council&district=1#directory",{waitUntil:"load"});await tp.waitForTimeout(2500);
+    const top=await tp.evaluate(()=>document.getElementById("directory").getBoundingClientRect().top);assert.ok(top>=0&&top<=24,w+"px: #directory stays at the top after the results load: "+top);await tx.close()}
+   const tx=await browser.newContext({viewport:{width:720,height:1000},isMobile:true,hasTouch:true,colorScheme:"dark"}),tp=await tx.newPage();tp.on("pageerror",e=>errors.push(String(e)));await tp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await tp.goto("http://127.0.0.1:8765/?county=01&office=chief#directory",{waitUntil:"networkidle"});await tp.locator(".person-row").first().waitFor();
+   assert.equal(await tp.evaluate(()=>getComputedStyle(document.getElementById("candidate-search"),"::placeholder").color),"rgb(169, 182, 187)","placeholder in the dark muted colour (#a9b6bb)");
+   await tp.locator(".person-open").nth(4).click();await tp.locator(".profile-sources").first().evaluate(d=>d.open=true);
+   assert.ok(await tp.evaluate(()=>[...document.querySelectorAll(".profile-sources .explorer-links>.small")].length===0),"licence notes sit inside their credit set");
+   for(const i of [4,2,0])await tp.locator(".person-toggle").nth(i).click();await tp.locator('[data-view="compare"]').click();await tp.locator(".compare-head .compare-chip .pct").first().waitFor();
+   const pct=await tp.evaluate(()=>[...document.querySelectorAll(".compare-head .compare-chip .pct")].map(x=>Math.round(x.getBoundingClientRect().top)));assert.ok(pct.length===3&&Math.max(...pct)-Math.min(...pct)<=1,"720px three-up: shares line up "+pct);
+   const hs=await tp.evaluate(()=>{const f=[...document.querySelectorAll(".compare-card>.compare-fold")];f.forEach((d,i)=>d.open=i===0);return f.map(d=>Math.round(d.closest(".compare-card").getBoundingClientRect().height))});
+   assert.ok(hs[0]>hs[1]*3&&hs[1]===hs[2],"closed folds keep their own height beside an open one: "+hs);
+   await tx.close()}
   {// Compare cards share rows: with one candidate not elected, votes, shares and facts still line up across the cards (phone and desktop layouts).
    const cx=await browser.newContext({viewport:{width:360,height:780}}),cp=await cx.newPage();cp.on("pageerror",e=>errors.push(String(e)));await cp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await cp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6",{waitUntil:"networkidle"});const tg=cp.locator("#explorer .person-row .person-toggle");await tg.first().waitFor();for(let i=0;i<3;i++)await tg.nth(i).click();

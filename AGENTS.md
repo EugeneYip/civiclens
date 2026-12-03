@@ -128,6 +128,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - 以 HTML 屬性加 CSS 保留（如 `main[data-pending]`、`main[data-loading]`），必要時於 `<main>` 開頭以內嵌腳本依網址判斷（2024 紀錄頁、公報閱讀器）；
   - 資料到達後，於同一工作內釋放保留並顯示實際內容；
   - `<noscript>` 須取消保留。
+  首頁以網址片段（如 `#directory`）進站時，目標常先於上方開票結果出現；`scripts/app.js` 末段於讀者操作前（至多 10 秒）隨開票區高度變動將目標移回頂端，修改開票區或目標時請保留此行為（V0.1.155）。
   `assets/reader.css` 以 `[hidden]{display:none!important}` 隱藏元素，覆寫時亦須加 `!important`。以 `tests/reader_theme_smoke.cjs` 之 layout-shift 量測驗證（延遲資料回應，並模擬 `navigator.pdfViewerEnabled`）。
 - **改列前查重**：把政見改列為「非政見」之前，先確認同一文字未在其他段落出現。
 
