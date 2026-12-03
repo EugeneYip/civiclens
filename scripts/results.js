@@ -213,7 +213,10 @@ if(typeof document!=="undefined")(()=>{
   const group=data.groups.find(g=>g.county===c.code&&g.office===role&&(role==="chief"||g.number===number));
   const seats=role==="chief"?1:data.districts.counties.find(x=>x.code===c.code).districts.find(d=>d.number===number)?.seats;
   const where=role==="chief"?c.name+"長":c.name+"議員第"+number+"選舉區";
-  headline.textContent=c.name+(role==="chief"?"｜"+c.name.slice(-1)+"長":"｜議員第"+number+"選舉區");$("result-body").classList.toggle("council",role==="council");
+  // 「臺北市｜議員」 stays on one line, so a narrow screen breaks before 第1選舉區 and the bar never ends a line (195px; V0.1.178).
+  // Two word spans: the second begins with the break that .pw+.pw inserts, and the first never breaks inside.
+  {const lead=el("span",c.name+"｜"+(role==="chief"?c.name.slice(-1)+"長":"議員"));lead.className="pw nw";headline.replaceChildren(lead);
+   if(role!=="chief"){const d=el("span","第"+number+"選舉區");d.className="pw";headline.append(d)}}$("result-body").classList.toggle("council",role==="council");
   $("result-caption").textContent=where+"候選人得票";
   // The district's area in full (the menu above clips it on phones); each place name stays on one line.
   {const d=role==="council"?data.districts.counties.find(x=>x.code===c.code).districts.find(x=>x.number===number):null,ar=$("result-area");ar.hidden=!d?.scope;if(d?.scope)ar.replaceChildren("選區範圍：",...(d.scope.match(/[^、及]+[、及]?/g)||[]).map(nw))}

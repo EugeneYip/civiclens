@@ -119,7 +119,8 @@
    // Role and name sit in one box beside the photo, so at a larger text size the box moves under the photo as a whole
    // instead of the name breaking (侯友｜宜 at 130% on a 360px phone; V0.1.177).
    for(const [role,who] of [["總統",t.president],["副總統",t.vice]]){const d=el("p","tk-person"),id=el("span","tk-id");if(PHOTOS.ticket)d.append(photo(who,true));id.append(el("span","tk-role",role),el("span","tk-name",who));d.append(id);names.append(d)}
-   pp.append(party(t.party));v.append(el("b",null,num(t.votes))," 票");votes.append(v,el("span","tk-pct",pct(t.percent)));
+   // The count keeps its unit (「票」 alone on the last line with Very large text; V0.1.178).
+   pp.append(party(t.party));v.append(el("b",null,num(t.votes)),"\u00a0票");votes.append(v,el("span","tk-pct",pct(t.percent)));
    gauge.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);gauge.append(fill);
    li.style.setProperty("--pc",col(t.party));li.append(top,names,pp,votes,gauge);ol.append(li)}
   presidentBulletins(P);stats($("pres-stats"),P.national);
@@ -732,7 +733,7 @@
   // The hero's photos load at once (they are in the first screen); the others load lazily.
   if(PHOTOS.ticket){const ph=el("div","hc-ph");ph.append(photo(t.president,false),photo(t.vice,false));main.append(ph)}
   main.append(info);
-  fig.append(el("b","hc-pct",pct(t.percent)),el("span","hc-votes",num(t.votes)+" 票"));
+  fig.append(el("b","hc-pct",pct(t.percent)),el("span","hc-votes",num(t.votes)+"\u00a0票"));
   bar.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);bar.append(fill);
   foot.append(el("span","nw","有效票 "+num(nat.valid)),"・",el("span","nw","投票率 "+pct(nat.turnout)));
   a.append(ta,main,fig,bar,foot);

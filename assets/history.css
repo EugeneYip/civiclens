@@ -168,8 +168,10 @@
 @media(min-width:740px){.pc-grid{grid-template-columns:minmax(260px,300px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"map sum" "map side";gap:0 18px;align-items:start}
  .pc-grid>.pc-map{grid-area:map}.pc-grid>.pc-summary{grid-area:sum;margin:0 0 8px}.pc-grid>.pc-side{grid-area:side}.pm-views{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-columns:repeat(auto-fit,minmax(max(50% - 2px,min(100%,(3lh + 6px - 50% + 2px)*999)),1fr))}}
 @media(min-width:960px){.pc-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);column-gap:24px}.pm-views{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-columns:repeat(auto-fit,minmax(max(25% - 2.75px,min(50% - 2px,(3lh + 6px - 25% + 2.75px)*999),min(100%,(3lh + 6px - 50% + 2px)*999)),1fr))}}
-/* Wide and tall windows: the map stays in view beside the 22-row table. */
-@media(min-width:740px) and (min-height:760px){.pc-map{position:sticky;top:12px}}
+/* Wide and tall windows: the map stays in view beside the 22-row table. The height is in em, which in a media query is
+   the browser's default font size: with Very large text (24px) the map's legend grows and the map no longer fits a
+   window 760px high, so it stays sticky only where it fits (1140px then; 760px at the default 16px; V0.1.178). */
+@media(min-width:740px) and (min-height:47.5em){.pc-map{position:sticky;top:12px}}
 
 /* Legislative Yuan: hemicycle and party cards beside the seat table */
 .comp-grid{display:grid;gap:4px}
