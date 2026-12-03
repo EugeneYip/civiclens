@@ -249,7 +249,7 @@ const assert = require("node:assert/strict");
   await portrait.locator(".profile-sources summary").click();
   await portrait.getByText("內政部公職資料 ↗",{exact:true}).waitFor();
   assert.ok(requests.includes("https://ws.moi.gov.tw/001/Upload/localofficial/urllink/6601518f-d5f4-473d-b5bf-ad1889929a9e.jpg"));
-  await portrait.locator(".portrait-slot").getByText("無照片",{exact:true}).waitFor();
+  await portrait.locator(".portrait-slot").getByText("未載入",{exact:true}).waitFor();
   assert.ok(requests.some(u=>/^https:\/\/gazette2026\.taiwangogo\.tw\/candidate-photos\/[0-9a-f]{64}\.webp$/.test(u)),"official registration photo requested first");
   await portrait.locator(".official-basics",{hasText:"出生地"}).waitFor();
   for(const h of ["政見","學歷","經歷","政績與政見履行"])await portrait.locator(".profile-sec h5",{hasText:h}).first().waitFor();
