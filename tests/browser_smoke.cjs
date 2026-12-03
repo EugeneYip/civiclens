@@ -387,10 +387,11 @@ const assert = require("node:assert/strict");
     await tx.close()}
    // Results page on a 360px phone (V0.1.158): candidate names break only between word pieces (romanized names at their
    // capitals); a council district's area is shown in full under the menus, which clip it; the 立委現況 link under the
-   // note is a 44px target.
+   // note is a 44px target. Each piece is measured by its text range: the element's own rects include an empty fragment
+   // where its leading zero-width space ends the previous line.
    {const nx=await browser.newContext({viewport:{width:360,height:800}}),np=await nx.newPage();await np.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
     await np.goto("http://127.0.0.1:8765/results.html?county=04&office=council&district=13",{waitUntil:"networkidle"});await np.locator("#result-rows tr").first().waitFor();
-    const n=await np.evaluate(()=>({split:[...document.querySelectorAll("#result-rows th .pw")].filter(x=>new Set([...x.getClientRects()].map(r=>Math.round(r.top))).size>1).map(x=>x.textContent),pieces:[...document.querySelectorAll("#result-rows th>a>span>.pw")].map(x=>x.textContent),area:document.getElementById("result-area").textContent,sel:document.getElementById("result-district").selectedOptions[0].textContent,wrap:[...document.querySelectorAll(".result-table-wrap")].every(w=>w.scrollWidth<=w.clientWidth+1)}));
+    const n=await np.evaluate(()=>({split:[...document.querySelectorAll("#result-rows th .pw")].filter(x=>{const r=document.createRange();r.selectNodeContents(x);return new Set([...r.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top))).size>1}).map(x=>x.textContent),pieces:[...document.querySelectorAll("#result-rows th>a>span>.pw")].map(x=>x.textContent),area:document.getElementById("result-area").textContent,sel:document.getElementById("result-district").selectedOptions[0].textContent,wrap:[...document.querySelectorAll(".result-table-wrap")].every(w=>w.scrollWidth<=w.clientWidth+1)}));
     assert.deepEqual(n.split,[],"no name piece breaks across lines");assert.ok(n.pieces.includes("Tjakumay")&&n.pieces.includes("Tagaw"),"romanized names split at their capitals: "+n.pieces);
     assert.ok(n.area.startsWith("選區範圍：")&&n.sel.endsWith("｜"+n.area.slice(5)),"area line repeats the district's area in full");assert.ok(n.wrap,"no result table needs sideways scrolling");
     assert.equal(await np.locator("#result-summary>.seps>span").count(),2,"summary is a .seps list (seats, candidates)");
