@@ -1,4 +1,4 @@
-const assert=require("node:assert/strict"),{validateRace,opening,officialSource,partySeats,partyName,priorSeats,partyRows,plurality,reservedNote,reasonParts}=require("../scripts/results.js");
+const assert=require("node:assert/strict"),{validateRace,opening,officialSource,partySeats,partyName,priorSeats,partyRows,plurality,reservedNote,reasonParts,cecChars}=require("../scripts/results.js");
 const g={candidates:[{id:"a",name:"甲",number:1},{id:"b",name:"乙",number:2}]},now=opening+3600000;
 const p={status:"preliminary",source:"https://web.cec.gov.tw/central/article/123",published_at:new Date(opening+60000).toISOString(),valid_votes:10,candidates:[{id:"a",name:"甲",number:1,votes:5}]};
 assert.ok(validateRace(p,g,1,now));assert.equal(validateRace(p,g,1,opening-1),null);
@@ -33,6 +33,12 @@ console.log("PASS: council map plurality rule (single leader, tie, none marked)"
 assert.equal(reasonParts("●").join(""),"（婦女保障）");assert.equal(reasonParts("-").join(""),"（婦女保障名額排擠）");assert.equal(reasonParts("＜").join(""),"（未達最低當選票數）");assert.equal(reasonParts("◎"),null);assert.equal(reasonParts(undefined),null);
 assert.ok(["●","-","＜"].every(m=>reasonParts(m).every(x=>x.replace(/[（）]/g,"").length<=2)),"word-sized pieces keep the result column narrow enough for 320px phones");
 console.log("PASS: CEC mark reasons keep their wording and wrap only between words");
+{const a=cecChars("江@2F97F@淵");assert.equal(a.text,"江聰淵");assert.deepEqual(a.codes,[{code:"@2F97F@",point:"U+2F97F",char:"聰",canonical:"U+8070"}]);
+ const b=cecChars("王@20BB7@明");assert.equal(b.text,"王\u{20BB7}明");assert.equal(b.codes[0].canonical,"");
+ assert.deepEqual(cecChars("陳@110000@文"),{text:"陳@110000@文",codes:[]});assert.deepEqual(cecChars("林@D800@"),{text:"林@D800@",codes:[]});assert.deepEqual(cecChars("李四"),{text:"李四",codes:[]});
+ const h=JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"../data/historical-results-2022.json"),"utf8"));let n=0;
+ for(const x of Object.values(h.counties))for(const v of x.chief?.candidates||[]){const r=cecChars(v.name);n+=r.codes.length;assert.ok(!/@[0-9A-F]+@/.test(r.text),v.name)}
+ assert.ok(n>=1,"the 2022 data still holds the CEC code it is written with");console.log("PASS: CEC rare-character codes are shown as their canonical character ("+n+" in the 2022 chief results)")}
 {// Home seat blocks (data/results-map.json) must equal what the results page computes from the validated snapshot.
  const fs=require("node:fs"),path=require("node:path"),D=f=>JSON.parse(fs.readFileSync(path.join(__dirname,"../data",f),"utf8"));
  const snap=D("results-snapshot.json"),pm=D("party-summary.json").candidates,map=D("results-map.json").council,dist=D("council-districts.json");

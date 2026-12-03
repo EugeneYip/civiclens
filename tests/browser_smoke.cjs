@@ -398,6 +398,11 @@ const assert = require("node:assert/strict");
     await np.goto("http://127.0.0.1:8765/results.html?county=03&office=chief",{waitUntil:"networkidle"});await np.locator("#result-ly a.ly-more").waitFor();
     assert.ok(await np.locator("#result-ly a.ly-more").evaluate(a=>a.getBoundingClientRect().height>=44),"立委現況 link is a 44px target");assert.equal(await np.locator("#result-area").isHidden(),true,"no area line for a 縣市長 race");
     assert.equal(await np.locator("#party-status>.seps>span").count(),3,"party status is a .seps list");
+    // A CEC rare-character code (宜蘭縣 111年, 江@2F97F@淵) is shown as its canonical character, with the code in the note.
+    await np.goto("http://127.0.0.1:8765/results.html?county=16&office=chief",{waitUntil:"networkidle"});await np.locator("#history-rows tr").first().waitFor();
+    const rare=await np.evaluate(()=>({rows:document.getElementById("history-rows").textContent,note:document.getElementById("history-rare").textContent,shown:!document.getElementById("history-rare").hidden}));
+    assert.ok(rare.rows.includes("江聰淵")&&!rare.rows.includes("@"),"name shows the canonical character: "+rare.rows);assert.ok(rare.shown&&rare.note.includes("@2F97F@")&&rare.note.includes("U+8070"),"note names the CEC code: "+rare.note);
+    await np.selectOption("#result-county","01");await np.waitForFunction(()=>document.getElementById("history-rare").hidden&&!document.getElementById("history-rows").textContent.includes("江聰淵"),null,{timeout:10000});
     await nx.close()}
    const nj=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false}),np=await nj.newPage();await np.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await np.goto("http://127.0.0.1:8765/",{waitUntil:"load"});assert.ok((await np.locator("#overview").innerText()).includes("縣市議員"),"summaries are in the page source");assert.ok((await np.locator("#y2024").innerText()).includes("5,586,019 票"));assert.ok(await np.locator("[data-theme-toggle]").isHidden()&&await np.locator("[data-theme-choice]").isHidden(),"display-mode controls need JavaScript, so they stay hidden without it");

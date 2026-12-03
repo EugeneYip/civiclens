@@ -64,8 +64,12 @@ function reservedNote(race){
  return "本選區依婦女保障名額規定，"+(won.length?"由"+won.map(x=>x+"（●）").join("、")+"當選":"")+(won.length&&out.length?"；":"")+(out.length?out.join("、")+"未當選":"")+"。";
 }
 // Reason shown under a CEC mark, split at word boundaries so a narrow result column can wrap it without breaking words.
+// The CEC database writes a character outside its code page as @XXXXX@, the character's Unicode code point in hex. A name is
+// shown with the canonical (NFC) form of that code point, so the compatibility ideograph U+2F97F appears as 聰 (U+8070),
+// which every Chinese font has; the codes are returned so the page can say what the database wrote.
+function cecChars(t){const codes=[];const text=String(t).replace(/@([0-9A-F]{4,6})@/g,(m,h)=>{const cp=parseInt(h,16);if(cp>0x10FFFF||cp>=0xD800&&cp<=0xDFFF)return m;const ch=String.fromCodePoint(cp).normalize("NFC");codes.push({code:m,point:"U+"+h,char:ch,canonical:ch.codePointAt(0)!==cp?"U+"+ch.codePointAt(0).toString(16).toUpperCase():""});return ch});return {text,codes}}
 function reasonParts(mark){return mark==="●"?["（婦女","保障）"]:mark==="-"?["（婦女","保障","名額","排擠）"]:mark==="＜"?["（未達","最低","當選","票數）"]:null}
-if(typeof module!=="undefined")module.exports={resultPhase,officialSource,validateRace,opening,partySeats,partyName,priorSeats,partyRows,plurality,reservedNote,reasonParts};
+if(typeof module!=="undefined")module.exports={resultPhase,officialSource,validateRace,opening,partySeats,partyName,priorSeats,partyRows,plurality,reservedNote,reasonParts,cecChars};
 if(typeof document!=="undefined")(()=>{
  const $=id=>document.getElementById(id),partyScope=$("party-scope"),partyOffice=$("party-office"),county=$("result-county"),office=$("result-office"),district=$("result-district"),rows=$("result-rows"),status=$("result-data-status"),summary=$("result-summary"),src=$("result-source"),headline=$("result-heading");
  const fmt=new Intl.NumberFormat("zh-TW");let data=null,refreshing=false,archived=false,announced=null;
@@ -84,7 +88,7 @@ if(typeof document!=="undefined")(()=>{
  function nw(t){const x=el("span",t);x.className="nw";return x}
  // A person's name in word pieces (span.pw), so a narrow column breaks it only between pieces: between the Chinese and
  // romanized parts, after 「‧」「．」, at a space, or where a romanized name starts a new capital (TjakumayTagaw), or around a
- // CEC code for a rare character (@2F97F@, kept as the database writes it). A Chinese run of seven or more characters may still break inside, but keeps its last two characters together.
+ // CEC code for a rare character that cecChars() could not decode. A Chinese run of seven or more characters may still break inside, but keeps its last two characters together.
  function nameWords(t){const x=el("span");for(const part of String(t).split(/(\s+)/)){if(!part)continue;if(/^\s+$/.test(part)){x.append(part);continue}
   for(const s of part.replace(/(@[0-9A-F]{4,6}@)/g,"\n$1\n").replace(/([‧．·・])/g,"$1\n").replace(/([㐀-鿿])(?=[A-Za-z])|([A-Za-z])(?=[㐀-鿿])|([a-zß-ɏ])(?=[A-Z])/g,"$1$2$3\n").split("\n")){if(!s)continue;
    const y=el("span");if(/^[㐀-鿿]{7,}$/.test(s))y.append(s.slice(0,-2),nw(s.slice(-2)));else{y.textContent=s;y.className="pw"}x.append(y)}}return x}
@@ -144,12 +148,13 @@ if(typeof document!=="undefined")(()=>{
   const body=$("history-rows"),head=$("history-head"),st=$("history-status");body.replaceChildren();head.replaceChildren();st.classList.remove("seps");body.closest("table").className="result-table history-table "+role;
   const h=data.history?.counties[c.code];subHead($("history-heading"),"前屆結果參考","111年"+c.name+(role==="chief"?"長":"議員（全縣市）"));
   $("history-caption").textContent="111年"+c.name+(role==="chief"?"長"+(c.code==="20"?"重行":"")+"選舉各候選人結果":"議員各政黨結果");
-  $("history-note").hidden=!(c.code==="20"&&role==="chief");
+  $("history-note").hidden=!(c.code==="20"&&role==="chief");const rn=$("history-rare");rn.hidden=true;rn.replaceChildren();
   body.closest(".result-table-wrap").hidden=!h;if(!h){st.textContent="前屆結果資料未能載入；請使用中選會選舉資料庫。";return}
   const th=(t,s="col")=>{const x=el("th",t);x.scope=s;return x};
-  if(role==="chief"){const x=h.chief;head.append(th("號次"),th("候選人"),th("得票"),th("得票率"),th("結果"));
+  if(role==="chief"){const x=h.chief,rare=[];head.append(th("號次"),th("候選人"),th("得票"),th("得票率"),th("結果"));
    st.classList.add("seps");st.replaceChildren(el("span",x.election+"（"+zhDate(x.vote_date)+"）")," ",el("span","有效票 "+fmt.format(x.valid_votes))," ",el("span","投票率 "+Number(x.turnout_percent).toFixed(2)+"%"));
-   for(const v of x.candidates){const tr=el("tr"),nm=th(undefined,"row"),ps=shortParty(el("span",partyName(v.party))),rc=el("td"),rt=el("span",v.elected?"當選":"未當選");ps.classList.add("party-sub");nm.append(nameWords(v.name));if(v.incumbent)nm.append(...["（時任",(c.name.endsWith("市")?"市長":"縣長")+"）"].map(t=>{const w=el("span",t);w.className="pw";return w}));nm.append(ps);rt.className="res";rc.append(rt);tr.append(el("td",String(v.number)),nm,el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),rc);if(v.elected)tr.className="elected";body.append(tr)}}
+   for(const v of x.candidates){const tr=el("tr"),nm=th(undefined,"row"),ps=shortParty(el("span",partyName(v.party))),rc=el("td"),rt=el("span",v.elected?"當選":"未當選");ps.classList.add("party-sub");const cc=cecChars(v.name);for(const x of cc.codes)rare.push({...x,name:cc.text});nm.append(nameWords(cc.text));if(v.incumbent)nm.append(...["（時任",(c.name.endsWith("市")?"市長":"縣長")+"）"].map(t=>{const w=el("span",t);w.className="pw";return w}));nm.append(ps);rt.className="res";rc.append(rt);tr.append(el("td",String(v.number)),nm,el("td",fmt.format(v.votes)),el("td",v.percent.toFixed(2)+"%"),rc);if(v.elected)tr.className="elected";body.append(tr)}
+   rn.hidden=!rare.length;rn.replaceChildren(...rare.flatMap(r=>["「"+r.name+"」之「"+r.char+"」字，選舉資料庫以罕用字代碼「",nw(r.code),"」記載（Unicode ",nw(r.point),r.canonical?"，標準等價字為 ":"",r.canonical?nw(r.canonical+"「"+r.char+"」"):"","），本站"+(r.canonical?"以標準等價字顯示":"依該代碼顯示")+"。"]))}
   else{const x=h.council;head.append(th("政黨"),th("候選人"),th("得票"),th("當選席次"));
    st.replaceChildren("111年議員選舉（含"+x.types.join("、")+"選區）：",nw(x.districts+" 個選區"),"、",nw(fmt.format(x.candidates)+" 位候選人"),"、",nw(x.seats+" 席"),"；本屆應選 ",nw(data.districts.counties.find(d=>d.code===c.code).seats+" 席"),"，選區劃分可能不同。");
    for(const v of x.parties){const tr=el("tr");tr.append(shortParty(th(partyName(v.party),"row")),el("td",fmt.format(v.candidates)),el("td",fmt.format(v.votes)),el("td",fmt.format(v.seats)));body.append(tr)}}
@@ -239,7 +244,12 @@ if(typeof document!=="undefined")(()=>{
   const u=new URL(location.href);u.searchParams.set("county",county.value);u.searchParams.set("office",role);if(role==="council")u.searchParams.set("district",district.value);else u.searchParams.delete("district");history.replaceState(null,"",u.pathname+u.search+u.hash);renderParty();renderHistory(c,role);councilMap(c,number);fitSide()
  }
  const load=async (p,fresh=false)=>{const r=await fetch("data/"+p+".json",fresh?{cache:"no-cache"}:{});if(!r.ok)throw Error(p);return r.json()};
- Promise.all([load("election"),load("council-districts"),load("published-roster"),load("national-roster-supplement"),load("results-snapshot").catch(()=>({version:"0.1.22",races:{}})),load("party-summary").catch(()=>null),load("historical-results-2022").catch(()=>null),term11]).then(([e,d,a,b,s,p,h])=>{
+ // A council link fetches its county map with the first data, so the map is drawn in the same task as everything else and
+ // the side column does not grow beside the table afterwards, pushing the cards below (V0.1.159; 0.005 to 0.011 at 1280).
+ const elections=load("election"),first=new URLSearchParams(location.search);
+ const firstMap=first.get("office")!=="council"?null:Promise.all([elections,fetch("data/council-maps/index.json").then(r=>r.ok?r.json():Promise.reject())]).then(([e,ix])=>{cmIndex=ix;const n=(e.counties.find(c=>c.code===first.get("county"))||e.counties[0])?.name,cec=ix.counties[n];
+  return cec&&fetch("data/council-maps/"+cec+".json").then(r=>r.ok?r.json():Promise.reject()).then(m=>{cmCache[cec]=m})}).catch(()=>null);
+ Promise.all([elections,load("council-districts"),load("published-roster"),load("national-roster-supplement"),load("results-snapshot").catch(()=>({version:"0.1.22",races:{}})),load("party-summary").catch(()=>null),load("historical-results-2022").catch(()=>null),term11,firstMap]).then(([e,d,a,b,s,p,h])=>{
   const groups=[...a.districts,...b.districts];
   if(e.counties.length!==22||d.district_count!==221||groups.length!==243||new Set(groups.map(g=>g.id)).size!==243)throw Error("roster validation");
   const partiesOk=p?.version==="0.1.26"&&p.national&&p.counties&&p.candidates&&groups.every(g=>g.candidates.every(c=>Array.isArray(p.candidates[c.id])));
