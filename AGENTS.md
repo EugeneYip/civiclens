@@ -126,6 +126,11 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - `scripts/phrase.js` 將最後僅一字之詞併入前一詞，並把僅一詞之連結、按鈕或標題名稱（如「自動」「第1選舉區」）亦包在單一 `.pw` 內，以免末行只剩一字或詞內斷開；因此凡含此類元素之區塊，均不可用「`.區塊 span`」設定說明文字（V0.1.145 首頁頁尾與選區標題曾因此變色），`tests/reader_theme_smoke.cjs` 核對詞段樣式與所在元素一致。
   - 不要對含拉丁字之文字使用 `word-break:break-all`，以免拆成「.pd／f」；網址清單除外。
 - **觸控目標**：單獨之連結、按鈕、收合標題與選單高度至少 44 像素（段落內文字連結除外）。單獨成為一個 `.seps` 項目之連結亦屬單獨之連結，加上 `.tap`（`scripts/style.css`、`assets/reader.css`），箭頭以不換行空格連接（V0.1.168）。收合區塊以縮減上下內距維持原外框高度；表格內連結以負邊界擴大點選範圍而不增加列高；負邊界須以等量內距抵銷（`padding:7px 0;margin:-7px 0` 之類），勿僅靠 `min-height`，否則文字折行而超過最小高度時，負邊界會使下一行（如政黨名稱）疊入最後一行（V0.1.163）。可橫向捲動之表格容器僅於實際需要捲動時設定 `tabindex`、`role=region` 與名稱（`scripts/history.js`、`scripts/results.js`、`scripts/app.js`；後兩者以 ResizeObserver 判斷，標記中之屬性供不支援之瀏覽器使用，V0.1.165）。此類容器（`.result-table-wrap`）會裁去超出其範圍之焦點外框，故四周（上方除外）留 5 像素內距並以等量負邊界抵銷；另行設定其邊界時須一併保留（V0.1.164）。`tests/reader_theme_smoke.cjs` 核對。
+- **最窄螢幕與文字間距**：最窄以 280 像素（折疊手機外螢幕）檢視，另以 WCAG 1.4.12 文字間距（行高 1.5、段距 2 倍、字距 0.12、詞距 0.16 倍字級）於 280、320、390、1280 像素檢視；內容不可超出其框或畫面，名稱與標籤不可於詞中斷開（V0.1.176，`tests/reader_theme_smoke.cjs` 核對）。
+  - 並列之卡片或清單項目不以固定欄寬硬排：首頁統計數字為 flex 且 `min-width:max-content`，開票地圖縣市清單為 flex 且 `min-width:min-content`，兩欄放不下時自行換列；比較列之按鈕包在 `.cb-acts` 內，放不下時一併移至計數下方。
+  - 本身為 flex 或 grid 之容器內，文字須另包一層 `span`（如 `partyLabel()` 之政黨名稱），`scripts/phrase.js` 才會依詞斷行，否則「三勢團結促進聯｜盟」；首頁頁首連結為 grid，改以 `white-space:nowrap` 並於放不下時換列。
+  - 長句勿整句設為不換行（`span.nw`）：2024 紀錄頁「第11屆立法委員：2024年2月1日就職」改於冒號後分段。
+  - 可橫向捲動之表格容器（`.result-table-wrap`、`.tablewrap`）須設 `position:relative`：儲存格內之隱藏文字（`.sr`、`.sr-only`）為絕對定位，容器未定位時，捲出畫面之儲存格會撐寬整頁。
 - **列印與強制色彩**：
   - 列印一律以淺色配色輸出（`scripts/theme.js` 於 `beforeprint` 切換、`afterprint` 恢復）；站外連結後方附註網址（`.print-url`），連結之父元素為 flex 或 grid 時，連結與網址於列印期間併入 `span.print-pair`，以免網址自成一行；收合中之區塊不加網址（V0.1.169）；方法、來源與限制等簡短說明之摺疊加上 `data-print-open`，列印時展開、印後恢復（V0.1.166），長清單（如原始資料檔網址）不加；延後載入的預留高度須於 `@media print` 取消，以免印出空白頁。延後下載之區塊（如 2024 紀錄頁立委現況）另於瀏覽器閒置時下載，以免自頁首列印時缺漏（V0.1.161）；地圖、圖表與表格列於列印時不跨頁（`assets/reader.css`）；表尾（`tfoot`，「合計」）列印時改為 `table-row-group`，只於表格結尾印出一次，短表格加 `break-inside:avoid`（V0.1.170）；首頁之區塊標題與狀態列不與其後之地圖、席次分頁（`scripts/style.css`，V0.1.164）。
   - Windows 對比佈景主題（`forced-colors:active`）會清除背景色，但保留 SVG 地圖顏色。新增政黨色塊或比例條時，須加入各樣式表末尾 `forced-color-adjust:none` 規則；新增以背景色表示「已選取」之按鈕時，須加入同一區之 `Highlight` 規則。

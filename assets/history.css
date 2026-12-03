@@ -95,6 +95,7 @@
 @media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
  .tk-names.has-ph{grid-template-columns:repeat(2,minmax(0,max-content));column-gap:16px}
  .tk-names.has-ph .tk-person{grid-template-columns:minmax(0,1fr)}.tk-names.has-ph .ph{grid-row:auto;margin-bottom:6px}}
+@media(max-width:309px){.tk-names.has-ph .tk-person{grid-template-columns:minmax(0,1fr)}.tk-names.has-ph .ph{grid-row:auto;margin-bottom:6px}}
 
 /* Figures: 有效票, 無效票, 投票數, 選舉人數, 投票率 */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}
@@ -192,7 +193,7 @@
 .tiles-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding:0;font-size:12.5px;color:var(--ink)}
 .result-card .tiles-note{margin:6px 0 0}
 .pcard .seat-n b{font-size:26px;font-weight:800;color:var(--ink)}
-.result-card .pcard-chair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}
+.result-card .pcard-chair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}@media(max-width:309px){.result-card .pcard-chair{grid-template-columns:minmax(0,1fr)}}
 .pcard-cl{grid-column:1/-1;font-size:12px;line-height:1.35;color:var(--muted)}
 .pcard-cn{font-size:14.5px;font-weight:700;min-width:0}
 .result-card .pcard-src{margin:8px 0 0;overflow-wrap:anywhere}

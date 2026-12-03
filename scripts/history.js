@@ -454,7 +454,7 @@
   for(const p of people){if(p.label)s.append(el("p","bp-g",p.label));s.append(p[key].length?blist(p[key]):el("p","bp-empty","公報此欄空白"))}
   return s}
  // A member's term: 「第11屆立法委員：2024年2月1日就職」, a later start 「遞補，…就職」, and the end if they left.
- function term(m,sub){const p=el("p","bp-ly");p.append(el("span","nw",(sub?"遞補，":"第11屆立法委員：")+ymd(m.onboard)+"就職"));
+ function term(m,sub){const p=el("p","bp-ly");p.append(el("span","nw",sub?"遞補，":"第11屆立法委員："),el("span","nw",ymd(m.onboard)+"就職"));
   if(m.left)p.append("；",el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")));p.append("。");return p}
  function lyLink(m){if(!m.page)return null;const a=el("a","bp-out","立法院委員資訊 ↗");a.href=m.page;a.target="_blank";a.rel="noopener noreferrer";return a}
  function recordPart(r,level,ms,who){const s=bsec(level,"政績與政見履行");
@@ -539,7 +539,7 @@
     h.append(el("span","rk","第"+n.rank+"名"),cname(n.name,"pl-name"));if(won){h.append(el("span","tag","當選"));if(won.women_quota)h.append(el("span","tag","婦女保障名額"))}li.append(h);
     for(const [k,label] of [["education","學歷"],["experience","經歷"]]){const dd=el("dd");dd.append(n[k].length?blist(n[k]):el("span","bp-empty","公報此欄空白"));dl.append(el("dt",null,label),dd)}
     li.append(dl);
-    if(m&&(won?m.left:m.elected_2024!==true)){const t=el("p","bp-ly");if(won)t.append(el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")),"。");else{t.append(el("span","nw","遞補，"+ymd(m.onboard)+"就職"));if(m.left)t.append("；",el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")));t.append("。")}li.append(t)}
+    if(m&&(won?m.left:m.elected_2024!==true)){const t=el("p","bp-ly");if(won)t.append(el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")),"。");else{t.append(el("span","nw","遞補，"),el("span","nw",ymd(m.onboard)+"就職"));if(m.left)t.append("；",el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")));t.append("。")}li.append(t)}
     if(m&&(won||m.elected_2024!==true)){const a=lyLink(m);if(a){const q=el("p","bp-link");q.append(a);li.append(q)}}
     ol.append(li)}
    s.append(ol);p.b.append(s,...recordNotes(rec));

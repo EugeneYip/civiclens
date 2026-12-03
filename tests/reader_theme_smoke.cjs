@@ -449,6 +449,29 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    if(pdf&&held)assert.ok(await p.locator("#viewer").isVisible()&&await p.locator("#pdf").evaluate(f=>getComputedStyle(f).visibility==="visible"&&f.hasAttribute("src")),path+": the viewer opens in the held space");
    if(!pdf&&held)assert.ok(await p.locator("#viewer").isHidden()&&await p.locator("#original.primary").isVisible()&&await p.locator("#pdf-hint").isVisible(),path+" at "+w+": without a PDF viewer the link and hint take the held space");
    await ctx.close()}
+  // The narrowest phones (280px, a folded phone's cover screen), as they are and with WCAG 1.4.12 text spacing: nothing
+  // runs past its box or the screen, no label or name is split with one character left on its last line, and the
+  // compare bar's count is not covered by its buttons (V0.1.176).
+  {const SPACING="*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}";
+   const helpers=()=>{window.__lines=e=>{const rg=document.createRange();rg.selectNodeContents(e);const tops=[...rg.getClientRects()].filter(q=>q.width>0).map(q=>q.top).sort((a,b)=>a-b);let n=0,last=-1e9;for(const t of tops)if(t-last>3){n++;last=t}return n};
+    window.__lastLine=e=>{const rg=document.createRange(),cs=[];const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))for(let i=0;i<t.data.length;i++){if(!t.data[i].trim())continue;rg.setStart(t,i);rg.setEnd(t,i+1);const q=rg.getBoundingClientRect();if(q.width)cs.push(q.top)}const m=Math.max(...cs);return cs.filter(y=>y>=m-3).length};
+    window.__within=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return p.left>=q.left-1&&p.right<=q.right+1}};
+   for(const spaced of [false,true]){const tag="280px"+(spaced?" with text spacing":"");
+    const ctx=await browser.newContext({viewport:{width:280,height:653},isMobile:true,hasTouch:true});
+    const home=await open(ctx,"index.html?county=63");if(spaced)await home.addStyleTag({content:SPACING});await home.evaluate(helpers);
+    await home.evaluate(()=>document.getElementById("directory").scrollIntoView());await home.locator(".person-toggle").first().waitFor();await home.waitForLoadState("networkidle");
+    await home.locator(".person-toggle").nth(0).click();await home.locator(".person-toggle").nth(1).click();await home.locator(".compare-bar").waitFor();
+    const h=await home.evaluate(()=>{const n=document.querySelector(".cb-n").getBoundingClientRect(),a=document.querySelector(".cb-acts").getBoundingClientRect();
+     const W=document.documentElement.clientWidth,wide=[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1).slice(-3).map(e=>e.tagName+"."+e.className);
+     return {over:document.documentElement.scrollWidth-W?wide:0,nav:[...document.querySelectorAll(".shell>nav a")].filter(e=>__lines(e)!==1).map(e=>e.textContent),
+      bar:n.right<=a.left+1||n.bottom<=a.top+1,metrics:[...document.querySelectorAll(".metrics>div")].filter(d=>!__within(d.querySelector("strong"),d)).map(d=>d.textContent),
+      share:[...document.querySelectorAll(".rm-list>li")].filter(l=>!__within(l.querySelector(".rm-st"),l)).length,
+      party:[...document.querySelectorAll(".person-party")].filter(e=>e.getBoundingClientRect().height&&__lines(e)>1&&__lastLine(e)<2).map(e=>e.textContent)}});
+    assert.deepEqual(h,{over:0,nav:[],bar:true,metrics:[],share:0,party:[]},"home at "+tag+": "+JSON.stringify(h));
+    const hp=await open(ctx,"history-2024.html");if(spaced)await hp.addStyleTag({content:SPACING});await hp.evaluate(helpers);await hp.locator(".pcard-cn").first().waitFor();
+    const y=await hp.evaluate(()=>({over:document.documentElement.scrollWidth-document.documentElement.clientWidth?[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+1).slice(-3).map(e=>e.tagName+"."+e.className):0,names:[...document.querySelectorAll(".tk-name,.pcard-cn")].filter(e=>__lines(e)!==1).map(e=>e.textContent)}));
+    assert.deepEqual(y,{over:0,names:[]},"2024 page at "+tag+": "+JSON.stringify(y));
+    await ctx.close()}}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}
