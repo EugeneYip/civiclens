@@ -59,7 +59,7 @@ class TextSizeTests(unittest.TestCase):
 
     def test_narrow_and_large_text_layouts(self):
         css = read("scripts/style.css")
-        self.assertIn("nav a{display:grid;place-items:center;min-height:44px;min-width:44px;padding:0 8px;text-decoration:none;font-size:14px;font-weight:650;white-space:nowrap}", css)
+        self.assertIn("nav a{display:grid;place-items:center;min-height:44px;min-width:44px;padding:0 8px;text-decoration:none;font-size:.875rem;font-weight:650;white-space:nowrap}", css)
         self.assertIn(".cs-p{flex:1;min-width:0;overflow-wrap:break-word}", css)
         self.assertIn(".cs-body{container-type:inline-size}.cs-body>.cs-bar{margin-top:0}@container (max-width:17.5em){.cs-list{grid-template-columns:minmax(0,1fr)}}", css)
         self.assertIn(".explorer-nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.6em),1fr))}", css)

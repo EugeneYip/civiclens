@@ -17,31 +17,31 @@
 .hd-end{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1000 1 0;max-width:max-content;margin-left:auto}
 
 @media(max-width:360px){.hd-end{gap:6px}}
-.lede{font-size:14px;color:var(--muted);margin:0 0 12px}
+.lede{font-size:.875rem;color:var(--muted);margin:0 0 12px}
 .toc{margin:0 0 4px}
 .toc ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}@media(min-width:600px) and (max-width:879px){.toc ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.toc li{display:flex}.toc a{flex:1;justify-content:center}}
-.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-weight:650;text-decoration:none}
-#status{font-size:13px;color:var(--muted);margin:8px 0}
+.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:.875rem;font-weight:650;text-decoration:none}
+#status{font-size:.8125rem;color:var(--muted);margin:8px 0}
 #status.warn{color:var(--h-warn);font-weight:650}
 /* Section rhythm: h2 opens a card (as on the results page); h3 parts are separated by a rule. */
 .result-card{padding:16px}
-.result-card h2{font-size:20px;margin:0 0 6px}
-.result-card h3{font-size:17px;margin:26px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.result-card h2{font-size:1.25rem;margin:0 0 6px}
+.result-card h3{font-size:1.0625rem;margin:26px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
 .result-card h2+p+h3,.result-card h2+h3{border-top:0;padding-top:0;margin-top:14px}
-.result-card h4{font-size:15px;margin:16px 0 6px}
-.result-card h5{font-size:15px;margin:0;line-height:1.5}
-.result-card p.note{font-size:12.5px;line-height:1.55}
+.result-card h4{font-size:.9375rem;margin:16px 0 6px}
+.result-card h5{font-size:.9375rem;margin:0;line-height:1.5}
+.result-card p.note{font-size:.78125rem;line-height:1.55}
 .result-card p a{display:inline;min-height:0}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none;margin-right:5px;vertical-align:-1px}
 .pty{display:inline}
 .nw{white-space:nowrap}
 /* Links to the 115年 results of the selected county. */
 .result-card .back-2026{margin:2px 0 4px}
-.result-card .back-2026 a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+.result-card .back-2026 a{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;font-weight:650}
 /* 「（時任立委）」 after a candidate's name: kept whole, so a narrow column breaks before it. */
-.inc{font-size:12.5px}
-.tag{display:inline-block;font-size:12px;font-weight:650;line-height:20px;padding:0 6px;border:1px solid var(--h-rule);border-radius:4px;color:var(--ink);white-space:nowrap;vertical-align:1px}
-.tag-el{background:var(--tag-bg);border-color:var(--tag-bg);color:var(--tag-ink);font-size:13px;line-height:22px;padding:0 8px}
+.inc{font-size:.78125rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:650;line-height:1.25rem;padding:0 6px;border:1px solid var(--h-rule);border-radius:4px;color:var(--ink);white-space:nowrap;vertical-align:1px}
+.tag-el{background:var(--tag-bg);border-color:var(--tag-bg);color:var(--tag-ink);font-size:.8125rem;line-height:1.375rem;padding:0 8px}
 /* Photos (Wikimedia Commons; credits in the sources section): one size for everyone in a group. */
 .ph{display:block;flex:none;width:56px;height:70px;object-fit:cover;object-position:50% 22%;border-radius:8px;background:var(--h-track)}
 .ph-sm{width:48px;height:60px;border-radius:7px}
@@ -52,51 +52,51 @@
 .hero #status{margin:0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 @media(min-width:640px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.hero #status{grid-column:1/-1}}
 .hc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
-.hc-t{margin:0;font-size:13px;font-weight:750;color:var(--muted);letter-spacing:.03em}
+.hc-t{margin:0;font-size:.8125rem;font-weight:750;color:var(--muted);letter-spacing:.03em}
 /* The names and party move under the photos when they no longer fit beside them (195px; V0.1.177). */
 .hc-main{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0}
 .hc-ph{display:flex;gap:6px;flex:none}
 .hc-info{flex:1 1 0}
 .hc-who{margin:0;display:flex;align-items:center;gap:8px}
-.hc-no{font-size:14px;font-weight:750;color:var(--muted)}
-.hc-names{margin:3px 0 0;font-size:20px;font-weight:800;line-height:1.3;color:var(--ink)}
-.hc-party{margin:2px 0 0;font-size:14px;color:var(--ink)}
+.hc-no{font-size:.875rem;font-weight:750;color:var(--muted)}
+.hc-names{margin:3px 0 0;font-size:1.25rem;font-weight:800;line-height:1.3;color:var(--ink)}
+.hc-party{margin:2px 0 0;font-size:.875rem;color:var(--ink)}
 .hc-fig{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.hc-pct{font-size:30px;font-weight:800;line-height:1.1}
-.hc-votes{font-size:15px;font-weight:650}
+.hc-pct{font-size:1.875rem;font-weight:800;line-height:1.1}
+.hc-votes{font-size:.9375rem;font-weight:650}
 .hc-bar{position:relative;display:flex;height:10px;border-radius:5px;background:var(--card);box-shadow:inset 0 0 0 1px var(--field-line);overflow:hidden}
 .hc-bar>span{display:block;flex:none;height:100%}
 .hc-stack>span+span{box-shadow:inset 1px 0 0 var(--card)}
 .hc-bar>.hc-half{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--card)}
-.hc-foot{margin:auto 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.hc-foot{margin:auto 0 0;font-size:.78125rem;line-height:1.5;color:var(--muted)}
 /* The seat counts by kind (history.js): one unit on a line, broken after 「・」 only when wider than the whole line (V0.1.177). */
 .hc-grp{display:inline-block}
 /* Two columns while each party name fits its half; otherwise each party takes a line of its own, rather than 民主進步黨
    running into its neighbour and the card's edge (195px; V0.1.177). */
 .hc-seats{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}
 .hc-seats li{display:flex;flex-direction:column;flex:1 1 calc(50% - 7px);padding:2px 0 4px;border-bottom:1px solid var(--line)}
-.hc-seats .pn{font-size:13.5px;font-weight:650;color:var(--ink)}.zb::before{content:"\200b";content:"\200b"/""}
-.hc-s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.15}
-.hc-s b{font-size:26px;font-weight:800;color:var(--ink)}
+.hc-seats .pn{font-size:.84375rem;font-weight:650;color:var(--ink)}.zb::before{content:"\200b";content:"\200b"/""}
+.hc-s{font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.15}
+.hc-s b{font-size:1.625rem;font-weight:800;color:var(--ink)}
 
 /* President: one card per ticket in ballot-number order, each with a top rule in its party's colour. */
 .tickets{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
 .ticket{border:1px solid var(--line);border-top:4px solid var(--pc,#7b848b);border-radius:10px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .tk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
-.tk-no{font-size:15px;font-weight:800;color:var(--muted)}
+.tk-no{font-size:.9375rem;font-weight:800;color:var(--muted)}
 .tk-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
 /* Photo, then the role and name in one box (.tk-id) centred beside it. The box is as wide as the name at least, and moves
    under the photo when the two no longer fit side by side, so a larger text size never splits a name (侯友｜宜 at 130% on
    a 360px phone; V0.1.177). Wide screens and the narrowest phones always set the photo above (grid, below). */
 .result-card .tk-person{margin:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:6px 9px;color:var(--ink)}
 .tk-id{display:flex;flex-direction:column;flex:1 1 0}
-.tk-role{font-size:12px;color:var(--muted);line-height:1.4}
-.tk-name{font-size:18px;font-weight:750;line-height:1.35;overflow-wrap:break-word}
-.result-card .tk-party{margin:0;font-size:14px;color:var(--ink)}
+.tk-role{font-size:.75rem;color:var(--muted);line-height:1.4}
+.tk-name{font-size:1.125rem;font-weight:750;line-height:1.35;overflow-wrap:break-word}
+.result-card .tk-party{margin:0;font-size:.875rem;color:var(--ink)}
 .result-card .tk-votes{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;color:var(--ink);font-variant-numeric:tabular-nums}
-.tk-v{font-size:14px;white-space:nowrap}
-.tk-v b{font-size:18px}
-.tk-pct{font-size:26px;font-weight:800;line-height:1.1}
+.tk-v{font-size:.875rem;white-space:nowrap}
+.tk-v b{font-size:1.125rem}
+.tk-pct{font-size:1.625rem;font-weight:800;line-height:1.1}
 .tk-bar{height:10px;border-radius:5px;background:var(--card);box-shadow:inset 0 0 0 1px var(--field-line);overflow:hidden}
 .tk-bar span{display:block;height:100%}
 @media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
@@ -107,11 +107,11 @@
 /* Figures: 有效票, 無效票, 投票數, 選舉人數, 投票率 */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}
 .stats div{background:var(--h-tint);border-radius:7px;padding:5px 9px;min-width:0}
-.stats dt{font-size:12px;color:var(--muted)}
-.stats dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats dt{font-size:.75rem;color:var(--muted)}
+.stats dd{margin:0;font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stats.small{gap:4px}
 .stats.small div{padding:3px 8px}
-.stats.small dd{font-size:13.5px}
+.stats.small dd{font-size:.84375rem}
 
 /* County map, its view buttons and the county table */
 /* The county summary comes first in the page order (after a link to #president, Tab reaches its link first) but
@@ -123,7 +123,7 @@
    padding), one when even two are. Each term below is the narrower of a column width and (shortfall × 999), so it is
    zero or less, or that width (得票｜率 at 195px or 200% text; V0.1.177). The buttons inherit the group's text size, and
    with a line height of 1 the group's lh is that size as drawn (Chromium's minimum font size does not enlarge em lengths). */
-.pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-columns:repeat(auto-fit,minmax(max(25% - 2.75px,min(50% - 2px,(3lh + 6px - 25% + 2.75px)*999),min(100%,(3lh + 6px - 50% + 2px)*999)),1fr));gap:3px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:10px;font-size:13px;line-height:1}
+.pm-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-columns:repeat(auto-fit,minmax(max(25% - 2.75px,min(50% - 2px,(3lh + 6px - 25% + 2.75px)*999),min(100%,(3lh + 6px - 50% + 2px)*999)),1fr));gap:3px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:10px;font-size:.8125rem;line-height:1}
 .pm-views button{min-height:44px;padding:4px 2px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:inherit;line-height:1.25;word-break:keep-all}
 .pm-views button[aria-pressed=true]{background:var(--tag-bg);color:var(--tag-ink)}
 .pm-views button:disabled{opacity:1;color:var(--muted)}
@@ -134,26 +134,26 @@
 .pm-inset-label{font-size:min(12px,calc(11px / var(--k,1)));fill:var(--muted)}
 .pm-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linejoin:round;pointer-events:stroke}
 .pm-legend{margin:10px 0 0;min-height:85px}
-.pc-map .pm-lg-t{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}
-.pm-key{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px}
+.pc-map .pm-lg-t{margin:0 0 4px;font-size:.78125rem;font-weight:700;color:var(--ink);line-height:1.45}
+.pm-key{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:.8125rem}
 .pm-key li{display:flex;align-items:baseline;line-height:1.45}
 .pm-key .sw{transform:translateY(1px);box-shadow:inset 0 0 0 1px var(--field-line)}
-.pm-scale{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;font-size:11.5px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
+.pm-scale{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;font-size:.71875rem;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
 .pm-scale li{display:flex;flex-direction:column;gap:3px;min-width:0}
 .pm-step{display:block;height:12px;border-radius:3px}
-.pc-map .pm-lg-n{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
-.pc-map figcaption{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.pc-map .pm-lg-n{margin:4px 0 0;font-size:.71875rem;color:var(--muted)}
+.pc-map figcaption{font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5}
 .result-card .pc-side>.note{margin-top:0}
-.pc-table{font-size:14px}
-.pc-table thead th{vertical-align:bottom;line-height:1.35;font-size:12.5px}
+.pc-table{font-size:.875rem}
+.pc-table thead th{vertical-align:bottom;line-height:1.35;font-size:.78125rem}
 .pc-table thead th .sw{width:9px;height:9px;margin-right:3px}
-.pc-table tbody th{min-width:0;white-space:nowrap;font-size:14px}
+.pc-table tbody th{min-width:0;white-space:nowrap;font-size:.875rem}
 .pc-table td,.pc-table th:not(:first-child){text-align:right}
 .pc-table tbody>tr>*{padding-top:6px;padding-bottom:6px}
 .pc-p,.pc-v,.pc-m{display:block;white-space:nowrap}
 .pc-p{line-height:1.35}
-.pc-v{font-size:11.5px;line-height:1.3;color:var(--muted)}
-.pc-m{font-size:11px;line-height:1.3;font-weight:650;color:var(--h-sub)}
+.pc-v{font-size:.71875rem;line-height:1.3;color:var(--muted)}
+.pc-m{font-size:.6875rem;line-height:1.3;font-weight:650;color:var(--h-sub)}
 .pc-table td.top .pc-p{font-weight:800}
 /* The ticket shown on the map is marked in the table. */
 .pc-table .pc-on{background-color:var(--h-on)}
@@ -161,7 +161,7 @@
 .pc-table tr.pc-sel>*{background-color:var(--h-sel)}
 .pc-table tr.pc-sel>th{font-weight:750;box-shadow:inset 3px 0 0 var(--ink)}
 .pc-summary{border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:6px;padding:6px 10px 0;margin:0 0 -4px;background:var(--h-box);min-width:0}
-.result-card .pcs-line{margin:0;font-size:14px;color:var(--ink);line-height:1.6}
+.result-card .pcs-line{margin:0;font-size:.875rem;color:var(--ink);line-height:1.6}
 .pc-summary .back-2026{margin:0}
 .pc-t{color:var(--muted)}
 /* Map beside the table from 740px (tablet portrait); the map column widens from 960px. */
@@ -187,58 +187,58 @@
 .hemi-u{font-size:10px;font-weight:700}
 .pcards{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pcard{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
-.result-card .pcard-p{margin:0;font-size:13.5px;font-weight:650;color:var(--ink);line-height:1.4}
-.result-card .pcard-n{margin:0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;line-height:1.2}
+.result-card .pcard-p{margin:0;font-size:.84375rem;font-weight:650;color:var(--ink);line-height:1.4}
+.result-card .pcard-n{margin:0;color:var(--muted);font-size:.8125rem;font-variant-numeric:tabular-nums;line-height:1.2}
 .pcard .seat-n{font-weight:650}
-.result-card .pcard-br{margin-top:2px;margin-bottom:0;font-size:12px;line-height:1.45;color:var(--muted)}
+.result-card .pcard-br{margin-top:2px;margin-bottom:0;font-size:.75rem;line-height:1.45;color:var(--muted)}
 /* Seat tiles: one square per seat, grouped by county, then indigenous and party-list seats. */
 .tiles-block{margin-top:0}
 .tiles{display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0 0}
 .tg{display:flex;flex-direction:column;gap:3px;min-width:0}
-.tg-n{font-size:11.5px;font-weight:650;line-height:1.3;color:var(--muted);white-space:nowrap}
+.tg-n{font-size:.71875rem;font-weight:650;line-height:1.3;color:var(--muted);white-space:nowrap}
 .tg-s{display:flex;flex-wrap:wrap;gap:2px}
 .tg-br{flex-basis:100%;height:1px;background:var(--line)}
 .tg-pl{flex-basis:100%}
 /* The square grows with its text: a minimum font size of 20px made a two-digit number wider than 20px, so neighbours
    overlapped (V0.1.177). It is sized in ch, the width of a digit as drawn: Chromium's minimum font size enlarges the text
    but not em lengths. */
-.tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;width:max(20px,2ch + 4px);height:max(20px,2ch + 4px);border-radius:3px;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tile{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;width:max(20px,2ch + 4px);height:max(20px,2ch + 4px);border-radius:3px;font-size:.625rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .tile-go{cursor:pointer}
-.tiles-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding:0;font-size:12.5px;color:var(--ink)}
+.tiles-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding:0;font-size:.78125rem;color:var(--ink)}
 .result-card .tiles-note{margin:6px 0 0}
-.pcard .seat-n b{font-size:26px;font-weight:800;color:var(--ink)}
+.pcard .seat-n b{font-size:1.625rem;font-weight:800;color:var(--ink)}
 /* The chair's name is as wide as itself at least: when it no longer fits beside the photo it moves under it, rather
    than breaking (朱立｜倫 at 150% on a 360px phone; V0.1.177). */
 .result-card .pcard-chair{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}@media(max-width:309px){.pcard-cn{flex-basis:100%}}
-.pcard-cl{flex-basis:100%;font-size:12px;line-height:1.35;color:var(--muted)}
-.pcard-cn{flex:1 1 0;font-size:14.5px;font-weight:700}
+.pcard-cl{flex-basis:100%;font-size:.75rem;line-height:1.35;color:var(--muted)}
+.pcard-cn{flex:1 1 0;font-size:.90625rem;font-weight:700}
 .result-card .pcard-src{margin:8px 0 0;overflow-wrap:anywhere}
 .comp-table{max-width:560px}
 .comp-table th:not(:first-child),.comp-table td{text-align:right}
 .comp-table tbody th{font-weight:650}
-.comp-table tfoot th,.comp-table tfoot td,.pv-table tfoot th,.pv-table tfoot td{font-weight:700;font-size:15px;color:var(--ink);border-bottom:0;border-top:2px solid var(--ink)}
-.pv-table tfoot td:not(.sum){font-size:14px;font-weight:650}
+.comp-table tfoot th,.comp-table tfoot td,.pv-table tfoot th,.pv-table tfoot td{font-weight:700;font-size:.9375rem;color:var(--ink);border-bottom:0;border-top:2px solid var(--ink)}
+.pv-table tfoot td:not(.sum){font-size:.875rem;font-weight:650}
 .pv-table tfoot .pv-v{font-size:inherit}
 .comp-table td.sum{font-weight:700}
 
 /* Votes and seats by party */
-.pv-table{font-size:14px}
+.pv-table{font-size:.875rem}
 .pv-h{display:block}
 .pv-hs{display:none}
 .pv-table tr.pv-agg>*{background-color:var(--h-agg)}
 .pv-agg-n{font-weight:650;color:var(--muted)}
 .pv-table th:not(:first-child),.pv-table td{text-align:right;vertical-align:top}
-.pv-table tbody th{font-weight:650;font-size:14px;vertical-align:top;min-width:0}
+.pv-table tbody th{font-weight:650;font-size:.875rem;vertical-align:top;min-width:0}
 .pv-v,.pv-s{display:block;white-space:nowrap}
-.pv-v{font-size:14px;color:var(--ink)}
-.pv-s{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 7px;font-size:12px;line-height:1.45;color:var(--muted)}
+.pv-v{font-size:.875rem;color:var(--ink)}
+.pv-s{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 7px;font-size:.75rem;line-height:1.45;color:var(--muted)}
 /* Below 540px the share and the seats no longer fit side by side in every cell (430–480px wrapped some cells of a
    column and not others), so each takes its own line in all of them. */
 @media(max-width:539px){.pv-s{flex-direction:column;align-items:flex-end}}
 .pv-n{font-weight:700;color:var(--ink)}
 .pv-table .pv-zero{font-weight:400;color:var(--muted)}
 .pv-none{color:var(--h-none)}
-.pv-table td.sum{font-weight:800;font-size:15px}
+.pv-table td.sum{font-weight:800;font-size:.9375rem}
 .pv-table td.sum .pv-s{font-weight:400}
 .pv-table tfoot .pv-s{color:var(--ink)}
 .pv-p:empty::before{content:"\00a0"}
@@ -248,15 +248,15 @@
  .pv-table :is(.pv-n,.pv-hs .pv-n){display:inline-block;min-width:41px;text-align:right}.pv-table .pv-p{display:inline-block;min-width:58px;text-align:right}
  .pv-table .pv-none{display:inline-block;margin-right:119px}.pv-table :is(th,td){padding-top:7px;padding-bottom:7px}
  .pv-table thead th{white-space:nowrap}.pv-h{text-align:center;padding-bottom:3px;margin-bottom:3px;border-bottom:1px solid var(--line);color:var(--ink)}
- .pv-hs{margin-left:0;font-size:11.5px;font-weight:400}}
+ .pv-hs{margin-left:0;font-size:.71875rem;font-weight:400}}
 .result-card .pv-tools{margin:8px 0 4px}
-.pv-more{width:auto;min-height:44px;padding:6px 14px;font-size:14px;background:var(--card)}
+.pv-more{width:auto;min-height:44px;padding:6px 14px;font-size:.875rem;background:var(--card)}
 .pv-more::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-right:2px solid var(--h-chev);border-bottom:2px solid var(--h-chev);transform:translateY(-3px) rotate(45deg)}
 .pv-more[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
 
 /* Regional districts: one card per district, two columns from 740px */
 .reg-filters{grid-template-columns:minmax(0,340px)}
-.result-card .reg-summary{margin:8px 0 0;color:var(--ink);font-size:13.5px}
+.result-card .reg-summary{margin:8px 0 0;color:var(--ink);font-size:.84375rem}
 .result-card .reg-summary+.back-2026{margin-top:0}
 .reg-group{margin-top:8px}
 .reg-group h4{margin:18px 0 0}
@@ -264,20 +264,20 @@
 
 .dist{border:1px solid var(--line);border-radius:10px;padding:9px 12px 2px;min-width:0;background:var(--card)}
 .dist:focus{outline:3px solid var(--focus);outline-offset:2px}
-.result-card .dist-h{font-size:15px;margin:0;line-height:1.5}
-.dist-one{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
+.result-card .dist-h{font-size:.9375rem;margin:0;line-height:1.5}
+.dist-one{font-size:.75rem;font-weight:400;color:var(--muted);margin-left:8px}
 /* 當選, the winner and the votes on one line while the whole name fits; otherwise the votes, then the name, take the next
    line instead of running into each other (195px, or 200% text; V0.1.177). */
-.result-card .dw{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--ink);font-size:14px;line-height:1.35}
+.result-card .dw{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--ink);font-size:.875rem;line-height:1.35}
 .dw-who{display:flex;flex-direction:column;flex:1 1 0}
-.dw-name{font-size:17px;font-weight:750;overflow-wrap:break-word}
-.dw-who .pty{font-size:12.5px;color:var(--muted)}
+.dw-name{font-size:1.0625rem;font-weight:750;overflow-wrap:break-word}
+.dw-who .pty{font-size:.78125rem;color:var(--muted)}
 .dw-who .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
 .dw-n{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dw-v{font-size:14px;font-weight:650}
-.dw-p{font-size:12.5px;color:var(--muted)}
+.dw-v{font-size:.875rem;font-weight:650}
+.dw-p{font-size:.78125rem;color:var(--muted)}
 .dist>details{border:0;padding:0;margin:4px -12px 0;background:none}
-.dist>details>summary{font-size:13.5px;color:var(--accent);min-height:44px;line-height:1.4;padding:0 12px}
+.dist>details>summary{font-size:.84375rem;color:var(--accent);min-height:44px;line-height:1.4;padding:0 12px}
 .dist>details>.stats{margin-left:12px;margin-right:12px}
 @media(min-width:700px){.dist>details>.result-table-wrap{margin:0 7px -5px}.result-table-wrap:has(>:is(.cand-table,.pl-table))+.stats{max-width:680px}}
 .party-sub .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
@@ -292,17 +292,17 @@
 .pl-table tbody th>.sw{margin-right:4px}
 .pl-table tbody th{font-weight:650}
 .result-card .alloc{margin:12px 0 4px;padding:2px 12px}.result-card .alloc[open]{padding-bottom:8px}
-.alloc summary{font-size:14px}
-.result-card .alloc p{margin:6px 0;color:var(--ink);font-size:13.5px;line-height:1.6}
-.alloc-rules{margin:4px 0 10px;padding-left:1.7em;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.alloc summary{font-size:.875rem}
+.result-card .alloc p{margin:6px 0;color:var(--ink);font-size:.84375rem;line-height:1.6}
+.alloc-rules{margin:4px 0 10px;padding-left:1.7em;font-size:.84375rem;line-height:1.6;color:var(--ink)}
 .alloc-rules li+li{margin-top:2px}
-.al-table{max-width:600px;font-size:14px}
+.al-table{max-width:600px;font-size:.875rem}
 .al-table th:not(:first-child),.al-table td{text-align:right}
 .al-table thead th{vertical-align:bottom;line-height:1.35}
-.al-table tbody th{font-weight:650;font-size:14px}
+.al-table tbody th{font-weight:650;font-size:.875rem}
 .al-table td.sum{font-weight:800}
-.al-n{display:block;font-size:15px}
-.al-how{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 2px;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4}
+.al-n{display:block;font-size:.9375rem}
+.al-how{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 2px;font-size:.71875rem;font-weight:400;color:var(--muted);line-height:1.4}
 .pl-groups{display:grid;gap:10px;margin-top:6px}
 .pl-group{border:1px solid var(--line);border-radius:10px;padding:8px 12px 4px;min-width:0}
 .pl-group h5{display:flex;align-items:center;gap:0;flex-wrap:wrap}
@@ -310,7 +310,7 @@
 .pl-names{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7.4em),1fr));gap:0 12px}
 .pl-names li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;padding:5px 0;border-bottom:1px solid var(--line);min-width:0}
 .pl-names li:last-child{border-bottom:0}
-.rk{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em}
+.rk{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em}
 .pl-name{font-weight:650;overflow-wrap:anywhere}
 @media(min-width:760px){.pl-groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* The two indigenous tables sit side by side only where each gets about 450px; on tablets they stack, so long names do not wrap to five lines. */
@@ -321,7 +321,7 @@
 .result-table td.share{background:linear-gradient(var(--accent),var(--accent)) left 0 bottom -8px/var(--w,0) 4px no-repeat content-box border-box,linear-gradient(var(--h-share),var(--h-share)) left 0 bottom -8px/100% 4px no-repeat content-box border-box}
 
 /* Sources */
-.src-list{margin:6px 0 0;padding-left:2.2em;font-size:12.5px}
+.src-list{margin:6px 0 0;padding-left:2.2em;font-size:.78125rem}
 .src-list li{overflow-wrap:anywhere;word-break:break-all}
 .result-card .src-list a{display:inline;min-height:0;line-height:2.2}
 .ph-list li{word-break:normal;line-height:1.6;margin:4px 0}
@@ -345,28 +345,28 @@ html.phrase .ph-list li{word-break:keep-all}
 @media(prefers-reduced-motion:reduce){.pm-county{transition:none}}
 /* Phones, and the half-width district and indigenous columns: narrower share columns leave room for candidate
    and party names. */
-@media(max-width:430px){.result-table td.share{min-width:58px}.pl-table,.pl-table tbody th,.ind-grid .cand-table tbody th{font-size:14px}
+@media(max-width:430px){.result-table td.share{min-width:58px}.pl-table,.pl-table tbody th,.ind-grid .cand-table tbody th{font-size:.875rem}
  .cand-table :is(th,td),.pl-table :is(th,td),.pv-table :is(th,td),.al-table :is(th,td){padding-left:4px;padding-right:4px}
- .pv-table tbody th,.pv-table tfoot th,.pv-table tfoot td:not(.sum),.pv-v{font-size:12.5px}.pv-s{font-size:11.5px}.pv-table tbody th .sw{margin-right:3px}.pv-table td.sum{font-size:14px}.pv-table tfoot td:not(.sum) .pv-v{font-size:11px;font-weight:600}}
-@media(max-width:430px){.pv-v{font-size:12px}}
+ .pv-table tbody th,.pv-table tfoot th,.pv-table tfoot td:not(.sum),.pv-v{font-size:.78125rem}.pv-s{font-size:.71875rem}.pv-table tbody th .sw{margin-right:3px}.pv-table td.sum{font-size:.875rem}.pv-table tfoot td:not(.sum) .pv-v{font-size:.6875rem;font-weight:600}}
+@media(max-width:430px){.pv-v{font-size:.75rem}}
 @media(max-width:400px){.pv-table :is(th,td){padding-left:3px;padding-right:3px}}
-@media(max-width:380px){.pv-table tbody th,.pv-table tfoot th,.pv-table tfoot td:not(.sum),.pv-v{font-size:12px}.pv-table tbody th .sw{display:none}}
+@media(max-width:380px){.pv-table tbody th,.pv-table tfoot th,.pv-table tfoot td:not(.sum),.pv-v{font-size:.75rem}.pv-table tbody th .sw{display:none}}
 .dist .result-table td.share,.ind-grid .result-table td.share{min-width:58px}
 /* 320px phones: tables keep their columns without sideways scrolling. */
 @media(max-width:359px){
  .result-card{padding:12px 8px}
- .toc a{padding:0 10px;font-size:13px}
+ .toc a{padding:0 10px;font-size:.8125rem}
  .result-table td.share,.dist .result-table td.share,.ind-grid .result-table td.share{min-width:50px}
- .pl-table,.pl-table tbody th{font-size:13px}
+ .pl-table,.pl-table tbody th{font-size:.8125rem}
  .cand-table :is(th,td),.pl-table :is(th,td),.pv-table :is(th,td),.al-table :is(th,td){padding-left:3px;padding-right:3px}
- .pv-table :is(th,td){padding-left:2px;padding-right:2px}.pv-table tfoot td:not(.sum),.pv-v{font-size:11px}.pv-s{font-size:10.5px}.pv-table tfoot td:not(.sum) .pv-v{font-size:10px}.pv-table td.sum{font-size:13px}
- .result-card .alloc{padding-left:8px;padding-right:8px}.al-table tbody th{font-size:13px}
- .hc{padding:11px 12px}.hc-names{font-size:18px}.hc-pct{font-size:27px}
+ .pv-table :is(th,td){padding-left:2px;padding-right:2px}.pv-table tfoot td:not(.sum),.pv-v{font-size:.6875rem}.pv-s{font-size:.65625rem}.pv-table tfoot td:not(.sum) .pv-v{font-size:.625rem}.pv-table td.sum{font-size:.8125rem}
+ .result-card .alloc{padding-left:8px;padding-right:8px}.al-table tbody th{font-size:.8125rem}
+ .hc{padding:11px 12px}.hc-names{font-size:1.125rem}.hc-pct{font-size:1.6875rem}
  .ticket{padding:9px 10px 11px}
- .pc-table{font-size:13px}
- .pc-table thead th{font-size:12px}
- .pc-v,.pc-m{font-size:11px}
- .pm-views{font-size:12.5px}
+ .pc-table{font-size:.8125rem}
+ .pc-table thead th{font-size:.75rem}
+ .pc-v,.pc-m{font-size:.6875rem}
+ .pm-views{font-size:.78125rem}
  .pl-group{padding:8px 10px 4px}
  .pcard{padding:8px}
  .dist{padding:9px 10px 2px}.dist>details{margin:4px -10px 0}.dist>details>summary{padding:0 10px}.dist>details>.stats{margin-left:10px;margin-right:10px}
@@ -380,7 +380,7 @@ html.phrase .ph-list li{word-break:keep-all}
    same task as the scroll back to the fragment, with a fixed 「讀取資料…」 line meanwhile (it had moved 0.21). If the
    script never runs, they show after 4 seconds (V0.1.160). */
 main.loading.pre-jump>*,main.loading.pre-jump~footer{visibility:hidden;animation:reveal 0s 4s forwards}
-main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;right:0;top:45%;text-align:center;font-size:14px;color:var(--muted);animation:conceal 0s 4s forwards}
+main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;right:0;top:45%;text-align:center;font-size:.875rem;color:var(--muted);animation:conceal 0s 4s forwards}
 @keyframes conceal{to{visibility:hidden}}
 .loading #pc-map .pm-draw::before{content:"";display:block;max-width:360px;aspect-ratio:360/482;max-height:60vh;margin:0 auto}
 .loading #key{min-height:234px}
@@ -447,7 +447,7 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
    candidates' own, so it wraps anywhere a word does not fit. */
 .bp-items{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .bp-items>li{min-width:0}
-.result-card .bp{margin:0;padding:0;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
+.result-card .bp{margin:0;padding:0;font-size:.875rem;background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
 .bp-s{min-height:44px;padding:4px 12px;line-height:1.4;color:var(--accent);gap:8px}
 /* Inline flow, not a wrapping flex row: a long name then wraps beside its number instead of dropping below it. */
 .bp-sl{display:block;min-width:0;flex:1 1 auto;color:var(--ink)}.bp-sl>.bp-no{margin-right:7px}.bp-sl>.tag{margin-left:7px}
@@ -457,10 +457,10 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
    gives them back), so it never takes a line of its own, and on one line everything sits where it did. */
 .bp:not(.bp-party)>.bp-s{flex-wrap:wrap;gap:2px 8px;padding-right:27px}.bp:not(.bp-party)>.bp-s::after{margin-right:-15px}
 .bp:not(.bp-party) .bp-sl{flex:1 1 0;min-width:auto}
-.bp-no{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-no{font-size:.8125rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bp-name{font-weight:700;overflow-wrap:break-word}
 .bp-sl .tag{font-weight:650}
-.bp-what{flex:none;font-size:13px;font-weight:650;color:var(--accent);white-space:nowrap}
+.bp-what{flex:none;font-size:.8125rem;font-weight:650;color:var(--accent);white-space:nowrap}
 .pres-bul{display:grid;gap:8px;margin:6px 0 18px}
 .bp-party .bp-what{max-width:58%;white-space:normal;word-break:keep-all;text-align:right}
 /* Parties: where the panel is narrower than about twelve characters of its text (195px, or 200% text), the number and
@@ -473,34 +473,34 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .bp[open]>.bp-s{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
 .bp-body{padding:2px 12px 10px;color:var(--ink);line-height:1.65;overflow-wrap:anywhere;min-width:0}
 .result-card .bp-body p{margin:4px 0}
-.result-card .bp-t{font-size:14.5px;font-weight:750;line-height:1.4;margin:12px 0 4px;padding:0;border:0;color:var(--ink)}
+.result-card .bp-t{font-size:.90625rem;font-weight:750;line-height:1.4;margin:12px 0 4px;padding:0;border:0;color:var(--ink)}
 .result-card .bp-sec:first-child>.bp-t,.result-card .bp-reg+.bp-sec>.bp-t{margin-top:8px}
-.result-card .bp-h{font-size:14px;font-weight:700;line-height:1.45;margin:10px 0 2px;padding:0;border:0;color:var(--ink)}
-.result-card .bp-body .bp-head{font-size:15px;font-weight:750;line-height:1.5;margin:4px 0 6px}
-.result-card .bp-body .bp-g{font-size:13px;font-weight:700;color:var(--h-sub);margin:8px 0 0}
-.result-card .bp-body .bp-lab{font-size:13px;font-weight:700;color:var(--h-sub);margin:6px 0 0}
-.result-card .bp-body .bp-reg{font-size:13px;color:var(--muted);margin:8px 0 0}
+.result-card .bp-h{font-size:.875rem;font-weight:700;line-height:1.45;margin:10px 0 2px;padding:0;border:0;color:var(--ink)}
+.result-card .bp-body .bp-head{font-size:.9375rem;font-weight:750;line-height:1.5;margin:4px 0 6px}
+.result-card .bp-body .bp-g{font-size:.8125rem;font-weight:700;color:var(--h-sub);margin:8px 0 0}
+.result-card .bp-body .bp-lab{font-size:.8125rem;font-weight:700;color:var(--h-sub);margin:6px 0 0}
+.result-card .bp-body .bp-reg{font-size:.8125rem;color:var(--muted);margin:8px 0 0}
 .bp-list{margin:2px 0 6px;padding-left:1.25em;list-style-type:disc}
 /* Readable line length on wide screens (the party panels span the section). */
 .bp-sec>.bp-list,.bp-sec>p,.bp-src>p{max-width:46em}
 .bp-list li{margin:2px 0}
 .bp-list li::marker{color:var(--h-marker)}
 /* Withheld items (privacy rule) and empty fields: muted notes, not bulletin text. */
-.bp-wh,.result-card .bp-body p.bp-wh{color:var(--muted);font-size:13px;background:var(--h-tint);border-radius:4px;padding:1px 6px}
+.bp-wh,.result-card .bp-body p.bp-wh{color:var(--muted);font-size:.8125rem;background:var(--h-tint);border-radius:4px;padding:1px 6px}
 .bp-list li.bp-wh{list-style:none;margin-left:-1.25em}
-.result-card .bp-body .bp-empty,.bp-empty,.bp-wait{color:var(--muted);font-size:13px}
-.result-card .bp-body .bp-note{font-size:12.5px;color:var(--muted);line-height:1.55}
+.result-card .bp-body .bp-empty,.bp-empty,.bp-wait{color:var(--muted);font-size:.8125rem}
+.result-card .bp-body .bp-note{font-size:.78125rem;color:var(--muted);line-height:1.55}
 .result-card .bp-body .bp-low{margin:8px 0 0;padding:4px 8px;background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px;color:var(--ink)}
-.result-card .bp-body .bp-ly{font-size:13.5px;margin:6px 0 0}
+.result-card .bp-body .bp-ly{font-size:.84375rem;margin:6px 0 0}
 .result-card .bp-body .bp-link{margin:0}
-.result-card .bp-body .bp-link a{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:650}
+.result-card .bp-body .bp-link a{display:inline-flex;align-items:center;min-height:44px;font-size:.84375rem;font-weight:650}
 .bp-src{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
-.result-card .bp-src p{font-size:12.5px;line-height:1.55;color:var(--muted);margin:3px 0}
+.result-card .bp-src p{font-size:.78125rem;line-height:1.55;color:var(--muted);margin:3px 0}
 .bp-path{overflow-wrap:anywhere}
 /* Regional: the panels follow the vote table inside the district's expansion. */
 .dist .bul{margin:8px 12px 10px}
-.result-card .bul-t{font-size:13px;font-weight:700;color:var(--muted);margin:0}
-.result-card .bul-h{font-size:14px;margin:12px 0 0;color:var(--ink)}
+.result-card .bul-t{font-size:.8125rem;font-weight:700;color:var(--muted);margin:0}
+.result-card .bul-h{font-size:.875rem;margin:12px 0 0;color:var(--ink)}
 /* President: the panel closes each ticket card. */
 .ticket .bp{margin-top:2px}
 /* Party list: the registered list, two columns where there is room. */
@@ -508,20 +508,20 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .bp-noms{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr));gap:0 18px}
 .bp-nom{padding:6px 0 7px;border-bottom:1px solid var(--line);min-width:0}
 .result-card .bp-body .bp-nh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin:0}
-.bp-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;margin:3px 0 0;font-size:13px;line-height:1.55}
+.bp-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;margin:3px 0 0;font-size:.8125rem;line-height:1.55}
 .bp-dl dt{color:var(--muted);font-weight:650}
 .bp-dl dd{margin:0;min-width:0}
 .bp-dl .bp-list{margin:0;padding-left:1.1em}
 .bp-dl .bp-list li.bp-wh{margin-left:-1.1em}
-.result-card .bp-nom .bp-ly{font-size:13px;margin:3px 0 0}
-.result-card .bp-nom .bp-link a{font-size:13px}
+.result-card .bp-nom .bp-ly{font-size:.8125rem;margin:3px 0 0}
+.result-card .bp-nom .bp-link a{font-size:.8125rem}
 /* 影音與公投 */
 .tv-list{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:8px}
 .tv{border:1px solid var(--line);border-radius:10px;padding:8px 12px 2px;min-width:0;display:flex;flex-direction:column}
-.result-card .tv-when{margin-top:0;margin-bottom:0;font-size:13px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
-.result-card .tv-title{margin:2px 0 0;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--ink)}
+.result-card .tv-when{margin-top:0;margin-bottom:0;font-size:.8125rem;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+.result-card .tv-title{margin:2px 0 0;font-size:.90625rem;font-weight:700;line-height:1.5;color:var(--ink)}
 .result-card .tv-go{margin:auto 0 0}
-.result-card .tv-go a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+.result-card .tv-go a{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;font-weight:650}
 @supports(grid-template-rows:subgrid){.tv{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.result-card .tv-go{margin:0;align-self:end}}
 @media(min-width:740px){.tv-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1000px){.tv-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -529,9 +529,9 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .result-card #tv-body .note,.result-card #audio-body .note{overflow-wrap:anywhere}
 .ref-box{margin:22px 0 4px;padding:10px 14px 8px;border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:6px;background:var(--h-box)}
 .result-card .ref-box h3{margin:0 0 4px;padding:0;border:0}
-.result-card .ref-box p{color:var(--ink);font-size:14px;line-height:1.65;margin:6px 0}
-.result-card .ref-box .ref-st{font-size:15.5px;font-weight:750}
-.result-card .ref-box p.note{color:var(--muted);font-size:12.5px}
+.result-card .ref-box p{color:var(--ink);font-size:.875rem;line-height:1.65;margin:6px 0}
+.result-card .ref-box .ref-st{font-size:.96875rem;font-weight:750}
+.result-card .ref-box p.note{color:var(--muted);font-size:.78125rem}
 /* Inline-block, not inline-flex: long titles then wrap between words (phrase.js), and the padding keeps the 40px target.
    The line height follows the text, 20px at its 14px (a fixed 20px set the wrapped lines on top of each other at a 20px
    minimum font size, which em lengths do not follow; V0.1.177). */
@@ -540,9 +540,9 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .result-card .lede-ref a,.lede-ref a{margin-left:4px}
 @media(max-width:359px){.dist .bul{margin:8px 10px 10px}.bp-s,.bp-body{padding-left:9px;padding-right:9px}.bp:not(.bp-party)>.bp-s{padding-right:24px}.ref-box{padding:10px 10px 8px}.tv{padding:8px 10px 2px}}
 @media(hover:hover){.bp>summary:hover{background:var(--h-sum-hover)}}
-.db-remark{margin:8px 0 0;padding:8px 10px;font-size:13px;color:var(--muted);background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px}
+.db-remark{margin:8px 0 0;padding:8px 10px;font-size:.8125rem;color:var(--muted);background:var(--h-note);border-left:3px solid var(--h-rule);border-radius:4px}
 /* 第11屆立法委員現況: the page's tables and notes; the section keeps a reserved height until its data load. */
-.result-card .t11-lead{font-size:15px;line-height:1.65;color:var(--ink);margin:6px 0 8px}
+.result-card .t11-lead{font-size:.9375rem;line-height:1.65;color:var(--ink);margin:6px 0 8px}
 .t11-seats{max-width:420px}
 .result-table.t11-chg{max-width:560px}
 .result-table.t11-26t{max-width:720px}
@@ -550,20 +550,20 @@ main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;rig
 .result-table.t11-chg tbody th{white-space:nowrap;min-width:0;font-variant-numeric:tabular-nums}
 .result-table.t11-chg :is(td,th):nth-child(3),.result-table.t11-26t :is(td,th):nth-child(3){text-align:left}
 .result-table.t11-chg td:last-child,.result-table.t11-26t td:last-child{white-space:normal}
-.t11-why{font-size:13px;color:var(--muted)}
+.t11-why{font-size:.8125rem;color:var(--muted)}
 .result-table.t11-26t tbody th{min-width:0}
-.result-card .t11-by{margin:10px 0 4px;font-size:15px}
+.result-card .t11-by{margin:10px 0 4px;font-size:.9375rem}
 .t11-by-list{margin:4px 0 8px;padding-left:1.25em}
-.result-card .t11-law{margin:6px 0 4px;font-size:14px}
+.result-card .t11-law{margin:6px 0 4px;font-size:.875rem}
 .result-card .t11-law>summary{min-height:44px;color:var(--accent);font-weight:650}
 .result-card .t11-law>p{margin:2px 0 8px;line-height:1.7;max-width:46em}
 .result-card .t11-src{margin-top:16px;padding-top:6px;border-top:1px solid var(--line)}
-.result-card .t11-src details>summary{min-height:44px;font-size:13.5px;color:var(--accent);font-weight:650}
-.t11-st{color:var(--muted);font-size:13px}
+.result-card .t11-src details>summary{min-height:44px;font-size:.84375rem;color:var(--accent);font-weight:650}
+.t11-st{color:var(--muted);font-size:.8125rem}
 /* Until its data load, the section keeps its rendered height (border-box; measured at every width from 320 to 1920px). */
 #term11.t11-wait{min-height:2372px}
 @media(max-width:807px){#term11.t11-wait{min-height:2391px}}@media(max-width:749px){#term11.t11-wait{min-height:2416px}}@media(max-width:738px){#term11.t11-wait{min-height:2437px}}@media(max-width:725px){#term11.t11-wait{min-height:2456px}}@media(max-width:712px){#term11.t11-wait{min-height:2477px}}@media(max-width:691px){#term11.t11-wait{min-height:2498px}}@media(max-width:632px){#term11.t11-wait{min-height:2518px}}@media(max-width:600px){#term11.t11-wait{min-height:2537px}}@media(max-width:599px){#term11.t11-wait{min-height:3007px}}@media(max-width:547px){#term11.t11-wait{min-height:3028px}}@media(max-width:530px){#term11.t11-wait{min-height:3048px}}@media(max-width:481px){#term11.t11-wait{min-height:3069px}}@media(max-width:473px){#term11.t11-wait{min-height:3088px}}@media(max-width:469px){#term11.t11-wait{min-height:3109px}}@media(max-width:444px){#term11.t11-wait{min-height:3129px}}@media(max-width:432px){#term11.t11-wait{min-height:3167px}}@media(max-width:427px){#term11.t11-wait{min-height:3188px}}@media(max-width:417px){#term11.t11-wait{min-height:3209px}}@media(max-width:412px){#term11.t11-wait{min-height:3229px}}@media(max-width:409px){#term11.t11-wait{min-height:3254px}}@media(max-width:397px){#term11.t11-wait{min-height:3275px}}@media(max-width:369px){#term11.t11-wait{min-height:3294px}}@media(max-width:359px){#term11.t11-wait{min-height:3261px}}@media(max-width:345px){#term11.t11-wait{min-height:3280px}}@media(max-width:331px){#term11.t11-wait{min-height:3305px}}@media(max-width:329px){#term11.t11-wait{min-height:3326px}}@media(max-width:321px){#term11.t11-wait{min-height:3346px}}
-@media(max-width:359px){.result-table.t11-chg :is(th,td){padding-left:3px;padding-right:3px}.result-table.t11-26t :is(th,td){padding-left:2px;padding-right:2px}.result-table.t11-26t,.result-table.t11-chg{font-size:14px}.result-table.t11-chg tbody th{font-size:13.5px}}
+@media(max-width:359px){.result-table.t11-chg :is(th,td){padding-left:3px;padding-right:3px}.result-table.t11-26t :is(th,td){padding-left:2px;padding-right:2px}.result-table.t11-26t,.result-table.t11-chg{font-size:.875rem}.result-table.t11-chg tbody th{font-size:.84375rem}}
 /* Map shapes are links that show their own hover, focus and selected states; the browser's tap flash (a box over the shape's bounding rectangle, covering its neighbours) adds nothing. */svg a{-webkit-tap-highlight-color:transparent}
 /* Forced colours (Windows 對比佈景主題): the browser keeps the map colours, so the party swatches and bars that key them keep
    theirs too (otherwise they vanish); a selected button would look like the others, so it takes the system highlight. */
