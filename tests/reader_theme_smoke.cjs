@@ -270,6 +270,41 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    const top=await p.evaluate(id=>document.getElementById(id).getBoundingClientRect().top,id);assert.ok(top>-2&&top<80,"home "+path+" at "+w+": lands on the target ("+top+")");
    const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,"home "+path+" at "+w+": no layout shift ("+ls.toFixed(4)+")");
    await ctx.close()}
+  // Home page entered inside the candidate directory on a tall screen (1080×1920): the sections after the directory were
+  // in view and moved as the national roster and the county's details arrived (0.10 to 0.15). After the page is shown
+  // they stay hidden (main.dir-hold) until the directory has been drawn with all its files.
+  {const path="?county=13&office=council&district=3#directory";
+   const ctx=await browser.newContext({viewport:{width:1080,height:1920}});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   let release;const gate=new Promise(f=>release=f);
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/national-roster-supplement|\/county\/13\.json/.test(u))await gate;return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.goto(BASE+path,{waitUntil:"domcontentloaded"});await p.waitForFunction(()=>!document.getElementById("main").classList.contains("pre-jump"),null,{timeout:8000});await p.waitForTimeout(400);
+   const held=await p.evaluate(()=>({hold:document.getElementById("main").classList.contains("dir-hold"),target:getComputedStyle(document.getElementById("directory")).visibility,next:getComputedStyle(document.getElementById("referendum")).visibility,footer:getComputedStyle(document.querySelector("footer")).visibility}));
+   assert.deepStrictEqual(held,{hold:true,target:"visible",next:"hidden",footer:"hidden"},"home "+path+" at 1080x1920: the sections after the directory wait for it");
+   release();await p.waitForFunction(()=>!document.getElementById("main").classList.contains("dir-hold"),null,{timeout:8000});await p.waitForLoadState("networkidle");await p.waitForTimeout(800);
+   const after=await p.evaluate(()=>({top:Math.round(document.getElementById("directory").getBoundingClientRect().top),next:getComputedStyle(document.getElementById("referendum")).visibility,ls:__ls}));
+   assert.ok(after.top>-2&&after.top<80&&after.next==="visible",JSON.stringify(after));assert.ok(after.ls<0.01,"home "+path+" at 1080x1920: no layout shift ("+after.ls.toFixed(4)+")");
+   await ctx.close()}
+  // Reload from the middle of a page (also back/forward, and a phone reopening a discarded tab): the reader pages draw
+  // their content after the data arrive, so the browser restored the position on a page still too short, up to 1,000 px
+  // above (scripts/restore.js); the 2024 page also moved by up to 0.52. The data are held back on the reload.
+  // The home page holds itself (main.pre-jump) until the map, the referendum and, for a place below it, the directory
+  // are drawn: from the referendum section it had moved 0.36 at 390px.
+  for(const [w,path,at] of [[390,"results.html?county=63&office=council&district=1",.5],[768,"history-2024.html",.5],[390,"districts.html",.5],[1280,"results.html",.5],[390,"index.html",.8],[1280,"index.html",.2]]){
+   // Without touch emulation: Chromium's switches (pointer:coarse) off while the old page unloads, so the 44px touch
+   // targets measured 36px at pagehide; a phone keeps them at 44px.
+   const ctx=await browser.newContext({viewport:{width:w,height:w<500?844:w<1000?1024:800},isMobile:w<800});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   let slow=false;await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(slow&&/\/data\//.test(u))await new Promise(f=>setTimeout(f,700));return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.goto(BASE+path,{waitUntil:"networkidle"});await p.waitForTimeout(600);
+   for(let y=0,H=await p.evaluate(()=>document.documentElement.scrollHeight);y<H*at;y+=600){await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(100)}
+   await p.waitForLoadState("networkidle");await p.waitForTimeout(800);await p.evaluate(at=>scrollTo(0,Math.round(document.documentElement.scrollHeight*at)),at);await p.waitForTimeout(300);
+   const mark=await p.evaluate(()=>{const e=[...document.querySelectorAll("main :is(h2,h3,tr,p,li,figure)")].find(e=>{const r=e.getBoundingClientRect();return r.height&&r.top>=0&&r.top<innerHeight/2});e.dataset.mark="";const path=[];let n=e;while(n!==document.body){let i=0,s=n;while((s=s.previousElementSibling))i++;path.unshift(i);n=n.parentElement}return {path,top:Math.round(e.getBoundingClientRect().top),text:e.textContent.trim().slice(0,30)}});
+   slow=true;await p.reload({waitUntil:"load"});await p.waitForLoadState("networkidle");await p.waitForTimeout(1200);
+   const back=await p.evaluate(m=>{let n=document.body;for(const i of m.path)n=n&&n.children[i];return n?{top:Math.round(n.getBoundingClientRect().top),text:n.textContent.trim().slice(0,30),ls:__ls}:null},mark);
+   assert.ok(back&&back.text===mark.text&&Math.abs(back.top-mark.top)<=2,path+" at "+w+": a reload returns to the same place "+JSON.stringify({mark,back}));
+   assert.ok(back.ls<0.01,path+" at "+w+": no layout shift on the reload ("+back.ls.toFixed(4)+")");
+   await ctx.close()}
   // Text is segmented (scripts/phrase.js) before the first paint: on the reader pages the script is render-blocking, so
   // its line breaks do not change after the page is drawn (at 430px the 2024 page's opening paragraph gained a line and
   // moved everything below it by 0.016). The script is held back for half a second to make a late start show.

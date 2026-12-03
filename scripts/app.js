@@ -30,8 +30,12 @@ document.addEventListener('error',e=>{const t=e.target;if(t instanceof HTMLImage
 // of <main> then hides the page (main.pre-jump; at most 4 s, in CSS), and once the referendum count and the county map
 // are drawn or have failed, the page is shown with the target at the top: their growth moves nothing on screen
 // (Chrome recorded about 0.93 even though the re-anchoring below kept the target in place, V0.1.173).
+// A target inside the candidate directory also keeps the sections after the directory hidden (main.dir-hold) until
+// scripts/explorer.js has drawn it with all its files; on a tall screen they were in view and moved (V0.1.174).
+// A reload or a return to a place further down is held the same way (the same script sets main.pre-jump), and the
+// page is shown at the remembered place; a place inside the directory also waits for the directory (V0.1.174).
 const jumpWait=new Set(['ref','map']);let jumpMoved=false;for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,()=>{jumpMoved=true},{once:true,passive:true});
-const settled=k=>{jumpWait.delete(k);const m=document.getElementById('main');if(jumpWait.size||!m||!m.classList.contains('pre-jump'))return;m.classList.remove('pre-jump');let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t&&!jumpMoved&&!window.civiclensRestoring)t.scrollIntoView({block:'start',behavior:'instant'})};
+const settled=k=>{jumpWait.delete(k);const m=document.getElementById('main');if(jumpWait.size||!m||!m.classList.contains('pre-jump'))return;const back=window.civiclensRestoring;if(back){m.classList.remove('pre-jump');back.now?.();return}let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}const dir=document.getElementById('directory');if(t&&dir&&dir.contains(t)&&!dir.classList.contains('drawn'))m.classList.add('dir-hold');m.classList.remove('pre-jump');if(t&&!jumpMoved)t.scrollIntoView({block:'start',behavior:'instant'})};window.civiclensSettled=settled;
 // Official referendum count (data/referendum-result.json, built from the CEC count site).
 (()=>{const box=document.getElementById('ref-live');if(!box)return;let refDone=false;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW');
  const ok=r=>{try{const u=new URL(r.source);const ints=['agree','disagree','valid','invalid','ballots','electorate_reported','electorate','votes_needed'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0),t=Date.parse(r.published_at);
@@ -101,12 +105,21 @@ const settled=k=>{jumpWait.delete(k);const m=document.getElementById('main');if(
  let archived=false;load();setInterval(()=>{if(!document.hidden&&!archived)load()},180000);})();
 // Back/forward and reload: the browser restores the scroll position before the results map and the
 // candidate list exist, so the page lands at its bottom. Remember the element at the top of the screen
-// and return to it once it has been rendered again.
+// and return to it once it has been rendered again. The page stays hidden meanwhile (main.pre-jump, see
+// settled() above), and is shown at that place: drawn while in view, the map moved what was below it (0.08
+// at 390px, 0.32 at 1280px).
 (()=>{const KEY=()=>'civiclens-pos:'+location.pathname+location.search;try{history.scrollRestoration='manual'}catch{return}
- addEventListener('pagehide',()=>{let a=null;for(const e of document.querySelectorAll('main [id], #results [id]')){if(e.closest('[hidden]'))continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>0){a={id:e.id,top:Math.round(r.top)};if(r.top>=0)break}}try{sessionStorage.setItem(KEY(),JSON.stringify({y:Math.round(scrollY),a}))}catch{}});
+ // Saved when the page is left and when it is hidden (a phone may discard a background tab without a pagehide).
+ const save=()=>{let a=null;for(const e of document.querySelectorAll('main [id], #results [id]')){if(e.closest('[hidden]'))continue;const r=e.getBoundingClientRect();if(r.height&&r.bottom>0){a={id:e.id,top:Math.round(r.top)};if(r.top>=0)break}}try{sessionStorage.setItem(KEY(),JSON.stringify({y:Math.round(scrollY),a}))}catch{}};
+ addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
  const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;if(nav!=='back_forward'&&nav!=='reload')return;let saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY())||'null')}catch{}if(!saved||!(saved.y>0))return;
  window.civiclensRestoring=saved;let stop=false,n=0;const quit=()=>{stop=true};for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,quit,{once:true,passive:true});
- const step=()=>{if(stop||n++>60)return;const el=saved.a&&document.getElementById(saved.a.id);if(el&&el.getBoundingClientRect().height){scrollTo(0,el.getBoundingClientRect().top+scrollY-saved.a.top);if(n>8)return}else if(document.documentElement.scrollHeight>=saved.y+innerHeight)scrollTo(0,saved.y);setTimeout(step,100)};
+ const place=()=>{const el=saved.a&&document.getElementById(saved.a.id);if(el&&el.getBoundingClientRect().height){scrollTo(0,el.getBoundingClientRect().top+scrollY-saved.a.top);return true}if(document.documentElement.scrollHeight>=saved.y+innerHeight)scrollTo(0,saved.y);return false};
+ saved.now=()=>{if(!stop)place()};
+ // A place in or below the candidate directory waits for it as well: scripts/explorer.js then starts at once
+ // (saved.dir), as the directory's growth above the place would move it (0.36 at 390px).
+ const a=saved.a,dir=document.getElementById('directory'),ae=a&&document.getElementById(a.id);saved.dir=!!(a&&dir&&(/^person-|^explorer|^county-panel|^directory/.test(a.id)||ae&&(dir.contains(ae)||dir.compareDocumentPosition(ae)&Node.DOCUMENT_POSITION_FOLLOWING)));if(saved.dir)jumpWait.add('dir');
+ const step=()=>{if(stop||n++>60)return;if(place()&&n>8)return;setTimeout(step,100)};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',step);else step()})();
 // A link to a section further down (#directory, #referendum …) is followed as soon as that section exists, before the
 // results above it are drawn; their growth then pushed the section down, on tablets by up to 900 px, and the browser

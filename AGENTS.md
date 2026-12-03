@@ -77,7 +77,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
 2. 版本號：`VERSION`、`CHANGELOG.md` 新增一節、`README.md` 第 5 行。
    - 建議用 `scripts/ops/bump_version.sh X.Y.Z` 一次更新 `VERSION`、`README.md` 並重建 `index.html`（版本號會寫入首頁；漏建會使 CI 的 `git diff --exit-code -- index.html` 失敗，V0.1.108 曾發生）。
    - `explorer.js?v=` 由 build 自動帶入。
-   - `results.html`、`districts.html`、`gazettes.html`、`history-2024.html`、`404.html` 內的 `reader.css?v=`、`results.js?v=`、`districts.js?v=` 需手動遞增，以避免瀏覽器快取（`tests/test_not_found_page.py` 核對 404 頁與結果頁之 `reader.css` 版本一致）。
+   - `results.html`、`districts.html`、`gazettes.html`、`history-2024.html`、`404.html` 內的 `reader.css?v=`、`results.js?v=`、`districts.js?v=`、`restore.js?v=` 需手動遞增，以避免瀏覽器快取（`tests/test_not_found_page.py` 核對 404 頁與結果頁之 `reader.css` 版本一致）。
 3. 新增或調整功能時同步增修 `tests/`：Python 單元測試與 `tests/browser_smoke.cjs`。瀏覽器測試會擋下所有外部連線。
 4. 在手機寬度 360/390/430 與桌面 1280 截圖檢視，確認無橫向溢出、無主控台錯誤，並以 axe 檢測無障礙。
 5. 提交訊息使用英文祈使句，說明原因；分支依專案設定（2026 年為 `claude/gallant-newton-t611xj`），CI 通過後才快轉 main。
@@ -87,7 +87,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
 | 區塊 | 檔案 |
 |---|---|
 | 首頁 | `scripts/template.html` → `index.html`；`scripts/app.js`（倒數、開票地圖、公投開票）、`scripts/explorer.js`（候選人、比較、公報）、`scripts/phrase.js`（依詞斷行）、`scripts/style.css` |
-| 其他頁 | `results.html` + `scripts/results.js`（結果、議員選區地圖）、`districts.html` + `scripts/districts.js`（選區與當選人）、`gazettes.html`、`404.html`（找不到頁面；GitHub Pages 於任何不存在之網址提供，故一律使用以 `/` 開頭之路徑）、`assets/reader.css` |
+| 其他頁 | `results.html` + `scripts/results.js`（結果、議員選區地圖）、`districts.html` + `scripts/districts.js`（選區與當選人）、`gazettes.html`、`404.html`（找不到頁面；GitHub Pages 於任何不存在之網址提供，故一律使用以 `/` 開頭之路徑）、`assets/reader.css`、`scripts/restore.js`（閱讀頁於重新整理與返回時回到原處） |
 | 候選人資料 | `data/published-roster.json`、`data/national-roster-supplement.json`、`data/county/*.json`（分片） |
 | 政見 | `data/chief-bulletin-policies.json`、`data/council-bulletin-policies.json`、`data/reviewed-council-policies.json`；工具 `scripts/transcription/`；指令範本 `docs/playbook/transcription-prompt.md` |
 | 公投 | `data/referendum.json`（`scripts/build.py` 的 `render_ref`）、`data/referendum-result.json` |
@@ -137,6 +137,9 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - 高度隨資料而異、無法預留者（結果頁候選人表與席次、公報之多選區範圍），改為「隱藏而不移動」：載入期間以 `visibility:hidden` 隱藏其後全部內容（含頁尾），另以不會改變大小之元素顯示「讀取」（結果頁以 `::before` 佔位，公報閱讀器以空白之縣市選單），資料到達後於同一工作內一併顯示；另以 4 秒之 `reveal` 動畫作為腳本失效時之備援（V0.1.158）。隨後另行下載之資料（如立委現況、議員選區地圖）須併入首次下載，以免稍後插入而推移下方內容。2024 紀錄頁立委現況於接近畫面時才下載，其預留高度（`assets/history.css` 之 `#term11.t11-wait`）為 320 至 1920 像素逐一量測之實際高度（本機字型文泉驛正黑；其他字型行高不同，僅能近似）；該區文字或版面變更後須以同一環境重新量測改寫，`tests/history_smoke.cjs` 於 430、480、600 像素核對（本機相差須小於 1 像素，CI 容許 10%，V0.1.167）。
   2024 紀錄頁以網址片段（如結果頁之 `?county=NN#regional`）進站時，目標位於頁面中段，預留高度無法逐縣市相符，故載入期間以 `main.pre-jump`（由 `<main>` 開頭之內嵌腳本依 `location.hash` 設定）隱藏各區塊與頁尾，資料到達後一併顯示並回到目標（V0.1.160）。
   首頁以網址片段（如 `#directory`）進站時，目標常先於上方開票結果出現；V0.1.173 起，頁面於公投結果與縣市長地圖繪出或未能載入前以 `main.pre-jump` 隱藏（`scripts/template.html` 之 `<main>` 開頭設定，`scripts/app.js` 之 `settled()` 移除並移至目標，CSS 至多 4 秒），另保留 `scripts/app.js` 末段於讀者操作前（至多 10 秒）隨開票區高度變動將目標移回頂端之行為（V0.1.155）；開票區新增於資料到達後才插入之區塊時，須一併納入 `settled()` 之等候。由網址前往候選人或比較（無片段）時，`scripts/explorer.js` 於內容繪出兩個畫格後才捲動（`settled()`），與新內容同一畫格捲動會使下方區塊被計為位移（V0.1.172）。
+  目標位於候選人區內時（`#directory`、候選人），V0.1.174 起頁面顯示後，候選人區之後各區塊與頁尾仍以 `main.dir-hold` 隱藏，直到 `scripts/explorer.js` 以影響首次畫面之全部檔案繪出（各檔以 `getJSON()` 下載並計數，全部到達或失敗後 `release()`；CSS 至多 4 秒）；1080×1920 直立螢幕原於此等區塊在畫面內時測得 0.10 至 0.15。候選人區新增影響首次畫面之資料檔時，請一律以 `getJSON()` 下載。
+  重新整理與上一頁／下一頁（含手機重新開啟已釋放之分頁）：各頁於離開或隱藏時（`pagehide`、`visibilitychange`；手機於背景釋放分頁時不觸發 `pagehide`）記下畫面頂端之元素（`sessionStorage` 之 `civiclens-pos:` 加路徑與查詢字串），返回時於資料到達、頁面長回原高後移回該處，並設定 `window.civiclensRestoring`，各頁自身之片段或縣市捲動即讓位。閱讀頁（結果頁、議員選區頁、公報閱讀器、2024 紀錄頁）由 `scripts/restore.js` 處理（於 `phrase.js` 之後、該頁腳本之前以 `defer` 載入，於 ResizeObserver 回呼內與高度變動同一畫格捲動）；2024 紀錄頁之預留高度無法於頁面中段相符，返回時比照網址片段以 `main.pre-jump` 隱藏。首頁沿用 `scripts/app.js` 之版本，返回時亦以 `main.pre-jump` 隱藏，待公投、地圖及（位置在候選人區內或其下方時）候選人區繪出後（`settled('dir')`），於同一工作內移至原處（V0.1.174；原結果頁停在原處上方 850 至 1,070 像素，議員選區頁至多 760 像素，首頁位移 0.08 至 0.36，2024 紀錄頁 0.05 至 0.52）。新增頁面若於資料到達後才繪出內容，請一併載入 `scripts/restore.js`。
+  以 Playwright 測試重新整理時勿開啟觸控模擬（`hasTouch`）：舊頁面卸載期間 `(pointer:coarse)` 會暫時不成立，`pagehide` 時量得之 44 像素觸控目標變為 36 像素，記下之位置因而偏差（實際手機不變）。
   依詞斷行（`scripts/phrase.js`）須於首次繪製前完成，否則行數改變即推移下方內容：閱讀頁以 `<head>` 內第一個 `defer` 並加 `blocking="render"` 載入；首頁內嵌於 `<body>` 末端並立即開始（V0.1.172，`tests/test_phrase_loading.py`、`tests/reader_theme_smoke.cjs` 核對）。新增頁面請照同一方式載入。
   `assets/reader.css` 以 `[hidden]{display:none!important}` 隱藏元素，覆寫時亦須加 `!important`。以 `tests/reader_theme_smoke.cjs` 之 layout-shift 量測驗證（延遲資料回應，並模擬 `navigator.pdfViewerEnabled`）。
   量測時須加總全部項目，不可排除 `hadRecentInput`：以 `isMobile` 模擬時，Chromium 將載入後約半秒內之位移標為「緊接輸入」，排除後即漏報（結果頁實為 0.57，V0.1.158 前測得 0）。

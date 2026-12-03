@@ -744,8 +744,10 @@
   // ?county=09 (from the results page) selects that county in the presidential table and map; with #president
   // the page scrolls to it. Otherwise the page grew after the first scroll to a #fragment: return to it.
   const code=new URLSearchParams(location.search).get("county"),known=PRES.counties.some(c=>c.code===code),deep=known&&location.hash==="#president";
-  if(known)select(code,deep&&!moved?"deep":null);
-  if(!deep&&!moved&&location.hash.length>1){let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t)t.scrollIntoView()}
+  // On a reload or a return, scripts/restore.js puts the reader back where they were instead.
+  const still=!moved&&!window.civiclensRestoring;
+  if(known)select(code,deep&&still?"deep":null);
+  if(!deep&&still&&location.hash.length>1){let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t)t.scrollIntoView()}
  }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media","term11"])$(id).hidden=true;fail("資料未能載入；請重新整理，或直接查閱中選會選舉資料庫。")});
  let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(fit,150)});
  // A change of display mode (scripts/theme.js) paints the map and its legend again, in the same view.

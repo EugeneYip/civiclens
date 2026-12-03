@@ -340,11 +340,14 @@ details .seps a{display:inline-flex;align-items:center;min-height:44px}.seps>spa
 @media print{[data-theme-toggle],[data-theme-choice]{display:none!important}/* Totals print once, at the end (a repeated tfoot reads as the total of the rows above it on that page); the short 立委現況 and statistics tables stay on one page. */tfoot{display:table-row-group}.t11-table,#statistics table{break-inside:avoid}h2,h3,h4,h5,h6,caption,.rm-title,.cs-top,.rl-head{break-after:avoid}figure,svg,.rm-grid li,.t11-table tr{break-inside:avoid}.print-url{font-size:10px;color:var(--muted);word-break:break-all;align-self:center}#directory:not(.ready){min-height:0}.tag,.rm-sw,.rm-dot,.seat-sw,.cs-bar span,.rl-fill,[style*="background"]{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* Map shapes are links that show their own hover, focus and selected states; the browser's tap flash (a box over the shape's bounding rectangle, covering its neighbours) adds nothing. */svg a{-webkit-tap-highlight-color:transparent}
 /* Fragment entry (#directory …): the page is hidden until the results above the target are drawn (main.pre-jump, set at the
-   start of <main> and removed by scripts/app.js), at most 4 s; a printout shows everything. */
+   start of <main> and removed by scripts/app.js), at most 4 s; a printout shows everything. A target inside the directory
+   then keeps what follows the candidate list hidden until scripts/explorer.js has drawn it with all its files (main.dir-hold),
+   also at most 4 s: on a tall screen those sections were in view and moved as each file arrived. */
 main.pre-jump>*,main.pre-jump~footer{visibility:hidden;animation:reveal 0s 4s forwards}
 main.pre-jump::after{content:"讀取資料…";position:fixed;left:0;right:0;top:45%;text-align:center;font-size:14px;color:var(--muted);animation:conceal 0s 4s forwards}
 @keyframes reveal{to{visibility:visible}}@keyframes conceal{to{visibility:hidden}}
-@media print{main.pre-jump>*,main.pre-jump~footer{visibility:visible;animation:none}main.pre-jump::after{content:none}}
+main.dir-hold #directory~*,main.dir-hold~footer,main.dir-hold #directory .data-note,main.dir-hold #explorer-status{visibility:hidden;animation:reveal 0s 4s forwards}
+@media print{main.pre-jump>*,main.pre-jump~footer,main.dir-hold #directory~*,main.dir-hold~footer,main.dir-hold #directory .data-note,main.dir-hold #explorer-status{visibility:visible;animation:none}main.pre-jump::after{content:none}}
 /* Forced colours (Windows 對比佈景主題): the browser keeps the map colours, so the party swatches and bars that key them keep
    theirs too (otherwise they vanish); a selected button would look like the others, so it takes the system highlight. */
 @media(forced-colors:active){.rm-sw,.rm-dot,.seat-sw,.cs-bar span{forced-color-adjust:none}.rl-fill,.rl-threshold .rl-fill{forced-color-adjust:none;background:CanvasText}.rl-track{outline:1px solid CanvasText}.county button[aria-pressed=true],.district-options button[aria-pressed=true],.explorer-nav button[aria-pressed=true],.person-toggle[aria-pressed=true],[data-theme-choice] button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.district-options button[aria-pressed=true] span{color:HighlightText}}
