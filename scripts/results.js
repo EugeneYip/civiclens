@@ -171,6 +171,14 @@ if(typeof document!=="undefined")(()=>{
  const side=document.querySelector(".result-side"),wide=matchMedia("(min-width:960px)");
  function fitSide(){side.classList.toggle("stick",wide.matches&&office.value==="council"&&side.offsetHeight+24<=innerHeight)}
  addEventListener("resize",fitSide);
+ // As on the 2024 page, a table that does not fit scrolls inside a region that takes focus; the tables are laid out
+ // to fit down to 320px, so one that fits adds no tab stop. The markup keeps the stops for browsers without
+ // ResizeObserver, and a table that has focus keeps its stop.
+ if(window.ResizeObserver){const wraps=[...document.querySelectorAll(".result-table-wrap")];
+  const fitTables=()=>{for(const w of wraps){w.dataset.label||=w.getAttribute("aria-label");
+   if(w.scrollWidth>w.clientWidth+1){w.tabIndex=0;w.setAttribute("role","region");w.setAttribute("aria-label",w.dataset.label)}
+   else if(document.activeElement!==w){w.removeAttribute("tabindex");w.removeAttribute("role");w.removeAttribute("aria-label")}}};
+  fitTables();const ro=new ResizeObserver(fitTables);for(const w of wraps){ro.observe(w);ro.observe(w.firstElementChild)}}
  function drawCouncil(box,m,c,sel){
   // Redrawing replaces the links: keep keyboard focus on the selected district. On one-column layouts the
   // map sits below the table, so a tap brings the district selector and its results back into view, and

@@ -306,7 +306,6 @@
 .result-card .ph-list a{line-height:1.6}
 #ph-notice{color:var(--ink)}
 
-.result-table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .pm-views button:focus-visible{outline-offset:1px}
 @media(hover:hover){
  .toc a:hover{background:var(--h-hover);border-color:var(--h-hover-line)}

@@ -109,3 +109,11 @@ document.addEventListener('error',e=>{const t=e.target;if(t instanceof HTMLImage
 (()=>{if(window.civiclensRestoring||location.hash.length<2||!window.ResizeObserver)return;let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}
  const box=document.getElementById('results');if(!t||!box||box.contains(t)&&t!==box)return;let stop=false;const ro=new ResizeObserver(()=>{if(!stop)t.scrollIntoView({block:'start',behavior:'instant'})});
  const quit=()=>{stop=true;ro.disconnect()};for(const ev of ['wheel','touchstart','keydown','mousedown'])addEventListener(ev,quit,{once:true,passive:true});ro.observe(box);setTimeout(quit,10000)})();
+// A table that does not fit scrolls inside a region that takes focus (as on the results and 2024 pages); the
+// statistics table fits down to 320px, so it adds a tab stop only when it does not. The markup keeps the stop for
+// browsers without ResizeObserver, and a table that has focus keeps its stop.
+(()=>{if(!window.ResizeObserver)return;const wraps=[...document.querySelectorAll('.tablewrap[role=region]')];if(!wraps.length)return;
+ const fit=()=>{for(const w of wraps){w.dataset.label||=w.getAttribute('aria-label');
+  if(w.scrollWidth>w.clientWidth+1){w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label',w.dataset.label)}
+  else if(document.activeElement!==w){w.removeAttribute('tabindex');w.removeAttribute('role');w.removeAttribute('aria-label')}}};
+ fit();const ro=new ResizeObserver(fit);for(const w of wraps){ro.observe(w);if(w.firstElementChild)ro.observe(w.firstElementChild)}})();

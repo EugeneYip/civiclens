@@ -78,7 +78,7 @@ const assert = require("node:assert/strict");
   await page.goto("http://127.0.0.1:8765/?county=01&office=council&district=1&candidate=01-council-1-1",{waitUntil:"networkidle"});
   const pr=page.locator("#person-01-council-1-1");await pr.waitFor();if(await pr.locator(".profile-fields").count()===0)await pr.locator(".person-open").click();
   await pr.getByText("111年參選：臺北市議員第1選舉區（5號，中國國民黨，時任）",{exact:true}).waitFor();
-  await pr.getByText("得票 18,450（6.70%）・當選",{exact:true}).waitFor();
+  await pr.locator(".prior-result.seps",{hasText:"得票 18,450（6.70%）"}).waitFor();assert.deepEqual(await pr.locator(".prior-result.seps>span").allTextContents(),["得票 18,450（6.70%）","當選"],"previous run: votes, then outcome, as a .seps row");
   assert.equal(await pr.locator(".bp-heading, .bp-group").count(),0,"excluded low-resolution transcription must fall back to the reviewed summary");
   await page.goto("http://127.0.0.1:8765/?county=01&office=council&district=2&candidate=01-council-2-8",{waitUntil:"networkidle"});
   const kjy=page.locator("#person-01-council-2-8");await kjy.waitFor();if(await kjy.locator(".profile-fields").count()===0)await kjy.locator(".person-open").click();
@@ -519,11 +519,38 @@ const assert = require("node:assert/strict");
    for(const w of [360,1280]){await cp.setViewportSize({width:w,height:780});await cp.waitForTimeout(150);const t=await tops(),tags=await cp.locator(".compare-chip .elected-tag").count();
     assert.ok(tags>0&&tags<3,"the comparison mixes elected and not elected candidates");for(const r of t)assert.deepEqual(r,t[0],"compare cards line up at "+w+"px: "+JSON.stringify(t))}
    await cx.close()}
+  {// V0.1.165: the compare bar that appears with the first choice leaves the pressed button in view (it had covered it near
+   // the bottom of the window); leaving the comparison focuses the 候選人 tab (focus had fallen to the page); compare
+   // headings nest under the directory title (h3) without a skip; the previous run is a .seps row (no 「・」 at a line end);
+   // the home statistics table, which fits, adds no tab stop.
+   const bx=await browser.newContext({viewport:{width:834,height:1194}}),bp=await bx.newPage();bp.on("pageerror",e=>errors.push(String(e)));await bp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await bp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6#directory",{waitUntil:"networkidle"});const t5=bp.locator("#person-02-council-6-5 .person-toggle");await t5.waitFor();
+   await t5.evaluate(e=>scrollBy(0,e.getBoundingClientRect().bottom-innerHeight+14));await t5.focus();await bp.keyboard.press("Space");await bp.locator(".compare-bar").waitFor();await bp.waitForTimeout(200);
+   assert.ok(await bp.evaluate(()=>{const a=document.activeElement,q=document.querySelector(".compare-bar").getBoundingClientRect();return a.classList.contains("person-toggle")&&a.getBoundingClientRect().bottom<=q.top}),"the new compare bar leaves the pressed button in view");
+   await bp.locator("#person-02-council-6-2 .person-toggle").click();await bp.locator(".cb-go").click();await bp.locator(".compare-sec").first().waitFor();
+   assert.equal(await bp.evaluate(()=>document.documentElement.style.scrollPaddingBottom),"","no room is kept for the bar in the compare view");
+   const lv=await bp.evaluate(()=>[...document.querySelectorAll("#explorer :is(h3,h4,h5,h6)")].map(h=>+h.tagName[1]));
+   assert.ok(lv[0]===3&&lv.length>8&&lv.slice(1).every((n,i)=>n>=4&&n<=lv[i]+1),"compare headings nest under the directory title: "+lv.join(""));
+   await bp.locator("#explorer-content>button",{hasText:"清除比較"}).press("Enter");await bp.waitForTimeout(200);
+   assert.ok(await bp.evaluate(()=>{const a=document.activeElement,r=a.getBoundingClientRect();return a.dataset.view==="people"&&r.top>=0&&r.bottom<=innerHeight}),"leaving the comparison focuses the 候選人 tab, in view");
+   assert.equal(await bp.locator("#explorer-live").textContent(),"已清除比較名單");
+   assert.equal(await bp.locator(".compare-bar").count(),0,"the cleared list has no bar");
+   await bp.goto("http://127.0.0.1:8765/?county=05&office=council&district=1#directory",{waitUntil:"networkidle"});await bp.locator(".person-open").nth(2).waitFor();await bp.locator(".person-open").nth(2).click();
+   const pr=bp.locator(".prior-result").first();await pr.waitFor();
+   assert.ok(await pr.evaluate(p=>p.classList.contains("seps")&&p.children.length===2&&!p.textContent.includes("・")),"the previous run is a .seps row");
+   const st=await bp.evaluate(()=>{const w=document.querySelector(".stats-details .tablewrap");w.closest("details").open=true;return new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(()=>f([w.scrollWidth<=w.clientWidth,w.hasAttribute("tabindex")]))))});
+   assert.deepEqual(st,[true,false],"the statistics table fits and adds no tab stop");
+   await bx.close()}
   {const dp=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),pp=await dp.newPage();await pp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=chief",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
    assert.ok(await pp.locator("#result-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth<=w.clientWidth}),"results table fits a 320px phone without sideways scroll");
    // The 111年 table too: 「（時任市長）」 may break once, so 「當選」 and 「未當選」 are not cut off (it was 18px too wide).
    await pp.locator("#history-rows tr").first().waitFor();assert.ok(await pp.locator("#history-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth<=w.clientWidth}),"previous-term table fits a 320px phone");
+   // Tables that fit add no tab stop; one that does not fit (a 200px window) scrolls in a named region that takes focus (V0.1.165).
+   assert.equal(await pp.locator(".result-table-wrap[tabindex],.result-table-wrap[role]").count(),0,"tables that fit a 320px phone add no tab stop");
+   await pp.setViewportSize({width:200,height:700});await pp.waitForTimeout(200);
+   assert.ok(await pp.locator("#result-rows").evaluate(t=>{const w=t.closest(".result-table-wrap");return w.scrollWidth>w.clientWidth&&w.tabIndex===0&&w.getAttribute("role")==="region"&&w.getAttribute("aria-label")==="候選人得票表，可橫向捲動"}),"a table that scrolls takes focus as a named region");
+   await pp.setViewportSize({width:320,height:700});
    // A long party name in a row header wraps only between words (no 「聯｜盟」), and its accessible name has no gap or hidden character.
    await pp.goto("http://127.0.0.1:8765/results.html?county=02&office=council&district=3",{waitUntil:"networkidle"});await pp.locator("#result-rows tr").first().waitFor();
    const longTh=pp.locator("th",{hasText:"小民參政歐巴桑聯盟"}).first();await longTh.waitFor();

@@ -30,3 +30,10 @@ class ContrastTokenTests(unittest.TestCase):
   self.assertIn('#load{background:var(--card);color:var(--ink);border-color:var(--field-line)',r)
   self.assertRegex(r,r'\.theme-toggle\{[^}]*border:1px solid var\(--field-line\)')
   self.assertRegex(h,r'\.theme-toggle\{[^}]*border:1px solid var\(--field\)')
+ # The compare bar is dark (#20343e) in both modes; the light-mode focus colour is 2.47:1 on it, so focus inside the bar
+ # takes its own colour, 3:1 or more on the bar (WCAG 1.4.11; V0.1.165).
+ def test_compare_bar_focus(self):
+  h=(R/'scripts/style.css').read_text();light,dark=tokens(h)
+  bar=re.search(r'\.compare-bar\{[^}]*background:(#[0-9a-fA-F]{6})',h).group(1)
+  self.assertIn('.compare-bar :focus-visible{outline-color:var(--bar-focus)}',h)
+  for t in (light,dark):self.assertGreaterEqual(round(contrast(t.get('--bar-focus',light['--bar-focus']),bar),2),3.0)
