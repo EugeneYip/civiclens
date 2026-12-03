@@ -75,6 +75,17 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   {const ctx=await browser.newContext({viewport:{width:794,height:1000}});const p=await open(ctx,"gazettes.html?county=01");await p.locator("#load").waitFor();
    await p.emulateMedia({media:"print"});assert.equal(await p.locator("#load").evaluate(e=>getComputedStyle(e).display),"none","in-page load button hidden in print");
    await p.emulateMedia({media:"screen"});assert.notEqual(await p.locator("#load").evaluate(e=>getComputedStyle(e).display),"none","shown on screen");await ctx.close()}
+  // An embedded PDF does not print, so its empty frame is left out (it took a second page of its own); where 「開啟原始 PDF」
+  // is the main action, it prints as a link (its white text would come out pale grey once the browser drops the dark fill);
+  // and a printed address keeps the slashes of its query readable (「?dir=115/13屏東縣/02縣議員」, not %2F).
+  for(const [w,pdf] of [[1280,true],[390,false]]){const ctx=await browser.newContext({viewport:{width:w,height:900},colorScheme:"dark"});await ctx.addInitScript(v=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>v}),pdf);
+   const p=await open(ctx,"gazettes.html?county=13&office=council");await p.locator("#county:not([disabled])").waitFor();await p.waitForTimeout(200);
+   await p.evaluate(()=>dispatchEvent(new Event("beforeprint")));await p.emulateMedia({media:"print"});
+   const r=await p.evaluate(()=>{const o=getComputedStyle(document.getElementById("original"));return {viewer:getComputedStyle(document.getElementById("viewer")).display,bg:o.backgroundColor,color:o.color,urls:[...document.querySelectorAll(".print-url")].map(s=>s.textContent)}});
+   assert.equal(r.viewer,"none",w+": the PDF frame is not printed");assert.ok(r.bg==="rgba(0, 0, 0, 0)"&&r.color==="rgb(39, 75, 89)",w+": 開啟原始 PDF prints as a link ("+r.bg+", "+r.color+")");
+   assert.ok(r.urls.includes("（eebulletin.cec.gov.tw/?dir=115/13屏東縣/02縣議員）")&&!r.urls.some(u=>/%2F/i.test(u)),w+": printed addresses read as text: "+r.urls.join(" "));
+   const pages=(await p.pdf({format:"A4"})).toString("latin1").match(/\/Type\s*\/Page\b/g).length;assert.equal(pages,1,w+": the reader prints on one page");
+   await p.evaluate(()=>dispatchEvent(new Event("afterprint")));await ctx.close()}
   // axe in dark mode (optional: AXE_PATH).
   if(process.env.AXE_PATH){const axe=fs.readFileSync(process.env.AXE_PATH,"utf8");
    for(const [w,h] of [[390,844],[1280,900]]){const ctx=await browser.newContext({viewport:{width:w,height:h},colorScheme:"dark",isMobile:w<700,hasTouch:w<700});
@@ -308,7 +319,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   // districts for 屏東縣 議員 8, two status lines for a fallback PDF) and the footer stay invisible meanwhile, so they may
   // move but nothing visible does (V0.1.158). The index is held back 600 ms to make the load observable; every shift
   // entry is summed, since phone emulation marks early shifts as following input.
-  for(const [w,pdf,path,held] of [[390,false,"gazettes.html",true],[390,false,"gazettes.html?county=17&office=council",true],[360,false,"gazettes.html?county=13&office=council&doc=13-council-8",true],[390,false,"gazettes.html?county=21&office=chief",true],[390,false,"gazettes.html?county=17&office=chief",true],[1280,true,"gazettes.html",true],[1280,true,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html?county=01&office=village",false]]){
+  for(const [w,pdf,path,held] of [[390,false,"gazettes.html",true],[390,false,"gazettes.html?county=17&office=council",true],[360,false,"gazettes.html?county=13&office=council&doc=13-council-8",true],[390,false,"gazettes.html?county=21&office=chief",true],[390,false,"gazettes.html?county=17&office=chief",true],[1280,true,"gazettes.html",true],[1280,true,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html?county=01&office=village",false],[768,false,"gazettes.html?county=21",true],[1024,false,"gazettes.html",true],[1280,false,"gazettes.html?county=13&office=council&doc=13-council-8",true]]){
    const ctx=await browser.newContext({viewport:{width:w,height:844},isMobile:w<700,hasTouch:w<700});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
    if(pdf)await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>true}));
    await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
@@ -321,6 +332,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.equal(await p.locator("main[data-pending]").count(),0,path+" at "+w+": space released once the index is in");
    const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the reader loads ("+ls+")");
    if(pdf&&held)assert.ok(await p.locator("#viewer").isVisible()&&await p.locator("#pdf").evaluate(f=>getComputedStyle(f).visibility==="visible"&&f.hasAttribute("src")),path+": the viewer opens in the held space");
+   if(!pdf&&held)assert.ok(await p.locator("#viewer").isHidden()&&await p.locator("#original.primary").isVisible()&&await p.locator("#pdf-hint").isVisible(),path+" at "+w+": without a PDF viewer the link and hint take the held space");
    await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");

@@ -47,6 +47,19 @@ const assert = require("node:assert/strict");
   // Whenever the reader does not embed the PDF (a narrow screen, or a browser without a PDF viewer at any width), 「開啟原始 PDF」 is the primary action.
   for(const width of [390,1280]){await page.setViewportSize({width,height:844});await page.goto("http://127.0.0.1:8765/gazettes.html?county=17&office=chief",{waitUntil:"networkidle"});await page.locator("#original").waitFor();
    assert.ok(await page.evaluate(()=>document.getElementById("original").classList.contains("primary")===(navigator.pdfViewerEnabled===false||innerWidth<700)&&document.getElementById("pdf-hint").hidden===!document.getElementById("original").classList.contains("primary")),"the primary style follows the same decision as the phone hint at "+width+"px")}
+  // The status names the gazette, since a 縣市 change replaces it without a word otherwise; a 縣市 change keeps the 職務 the new
+  // 縣市 has; an address that cannot be followed says what is shown instead. The frame's load event cannot tell a PDF from
+  // an error page, so nothing is announced as loaded (V0.1.162).
+  {const gx=await browser.newContext({viewport:{width:1280,height:844}});await gx.addInitScript(()=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>true}));const gp=await gx.newPage();await gp.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:8765/")?r.continue():r.abort());
+   await gp.goto("http://127.0.0.1:8765/gazettes.html?county=01&office=council",{waitUntil:"networkidle"});await gp.locator("#county:not([disabled])").waitFor();
+   assert.equal(await gp.locator("#status").textContent(),"臺北市市議員・第1選舉區：官方 PDF；若畫面空白或無法翻頁，請開啟原始 PDF。");
+   const at=()=>gp.evaluate(()=>["county","office"].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.left,r.width]}));const before=await at();
+   await gp.selectOption("#county","13");assert.equal(await gp.locator("#office").inputValue(),"council","a 縣市 change keeps 議員");assert.match(await gp.locator("#status").textContent(),/^屏東縣縣議員・第1選舉區：/);
+   await gp.selectOption("#office","chief");assert.deepEqual(await at(),before,"the menus stay in place when the document menu goes");
+   await gp.goto("http://127.0.0.1:8765/gazettes.html?county=13&office=town-chief",{waitUntil:"networkidle"});await gp.locator("#county:not([disabled])").waitFor();
+   await gp.selectOption("#county","01");assert.equal(await gp.locator("#office").inputValue(),"chief");assert.match(await gp.locator("#status").textContent(),/^臺北市無鄉鎮市長選舉，改顯示市長公報。臺北市市長：官方 PDF；/);
+   await gp.goto("http://127.0.0.1:8765/gazettes.html?county=99",{waitUntil:"networkidle"});await gp.locator("#county:not([disabled])").waitFor();assert.match(await gp.locator("#status").textContent(),/^網址所指定之縣市代碼無法辨識，改顯示臺北市。臺北市市長：/);
+   await gx.close()}
   await page.setViewportSize({width:390,height:844});
   await page.goto("http://127.0.0.1:8765/?county=01&office=chief&candidate=01-chief-5",{waitUntil:"networkidle"});
   const jwa=page.locator("#person-01-chief-5");await jwa.waitFor();if(await jwa.locator(".profile-fields").count()===0)await jwa.locator(".person-open").click();

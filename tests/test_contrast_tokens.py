@@ -23,3 +23,10 @@ class ContrastTokenTests(unittest.TestCase):
      self.assertGreaterEqual(round(contrast(t[n],t[bg]),2),3.0,f+' '+mode+' '+n+' '+t[n]+' on '+bg+' '+t[bg])
  def test_reader_pages(self):self.check('assets/reader.css',['--field-line','--cm-tie-line'])
  def test_home(self):self.check('scripts/style.css',['--field'])
+ # Controls whose only edge is their border take the menu border, not the faint card line (1.22:1 in light mode): the
+ # gazette reader's 「在本頁載入」 and the header's mode switch on every page (V0.1.162).
+ def test_control_borders(self):
+  r=(R/'assets/reader.css').read_text();h=(R/'scripts/style.css').read_text()
+  self.assertIn('#load{background:var(--card);color:var(--ink);border-color:var(--field-line)',r)
+  self.assertRegex(r,r'\.theme-toggle\{[^}]*border:1px solid var\(--field-line\)')
+  self.assertRegex(h,r'\.theme-toggle\{[^}]*border:1px solid var\(--field\)')
