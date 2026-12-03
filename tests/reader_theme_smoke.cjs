@@ -86,6 +86,14 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.ok(r.urls.includes("（eebulletin.cec.gov.tw/?dir=115/13屏東縣/02縣議員）")&&!r.urls.some(u=>/%2F/i.test(u)),w+": printed addresses read as text: "+r.urls.join(" "));
    const pages=(await p.pdf({format:"A4"})).toString("latin1").match(/\/Type\s*\/Page\b/g).length;assert.equal(pages,1,w+": the reader prints on one page");
    await p.evaluate(()=>dispatchEvent(new Event("afterprint")));await ctx.close()}
+  // Focus rings round links at the edges of a table that may scroll sideways are not clipped by it: the 2024 page's tables
+  // of legislators (last row; first and last columns at 320px) had one side of the ring cut off (V0.1.164).
+  for(const w of [320,1280]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"history-2024.html");await p.locator("#term11 table a").first().waitFor({timeout:15000});
+   const cut=await p.evaluate(()=>[...document.querySelectorAll(".result-table-wrap")].filter(x=>x.getClientRects().length&&x.scrollWidth<=x.clientWidth+1).flatMap(x=>{const b=x.getBoundingClientRect();return [...x.querySelectorAll("a")].filter(a=>{const r=a.getBoundingClientRect();return r.width&&(r.left-5<b.left-0.5||r.right+5>b.right+0.5||r.bottom+5>b.bottom+0.5)}).map(a=>a.textContent.slice(0,10))}));
+   assert.deepEqual(cut,[],w+": focus rings fit inside the table boxes");await ctx.close()}
+  // Home page print: a section heading and its status line stay with the map or seat bars after them.
+  {const ctx=await browser.newContext({viewport:{width:1280,height:900}});const p=await open(ctx,"");await p.emulateMedia({media:"print"});
+   assert.deepEqual(await p.evaluate(()=>[".rm-title",".rl-head",".cs-top"].map(s=>getComputedStyle(document.querySelector(s)).breakAfter)),["avoid","avoid","avoid"],"result headings keep with what follows in print");await ctx.close()}
   // axe in dark mode (optional: AXE_PATH).
   if(process.env.AXE_PATH){const axe=fs.readFileSync(process.env.AXE_PATH,"utf8");
    for(const [w,h] of [[390,844],[1280,900]]){const ctx=await browser.newContext({viewport:{width:w,height:h},colorScheme:"dark",isMobile:w<700,hasTouch:w<700});

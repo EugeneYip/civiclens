@@ -257,7 +257,7 @@
 .dist>details{border:0;padding:0;margin:4px -12px 0;background:none}
 .dist>details>summary{font-size:13.5px;color:var(--accent);min-height:44px;line-height:1.4;padding:0 12px}
 .dist>details>.stats{margin-left:12px;margin-right:12px}
-@media(min-width:700px){.dist>details>.result-table-wrap{margin:0 12px}.result-table-wrap:has(>:is(.cand-table,.pl-table))+.stats{max-width:680px}}
+@media(min-width:700px){.dist>details>.result-table-wrap{margin:0 7px -5px}.result-table-wrap:has(>:is(.cand-table,.pl-table))+.stats{max-width:680px}}
 .party-sub .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
 .cand-table{margin-top:2px}
 .ind-grid{display:grid;gap:0 28px}
