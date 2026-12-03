@@ -204,7 +204,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok(await page.locator("#reg-2026").isHidden(),"no 115年 link for all counties");
    assert.equal(await page.locator("#reg-list .reg-group h4").count(),22,"county headings when every county is listed");
    assert.equal(await page.locator("#reg-list .dist h5").count(),73,"district headings are h5 under each county");
-   assert.ok(page.url().includes("county=all"),"selection kept in the address");
+   assert.ok(page.url().includes("reg=all")&&!page.url().includes("county="),"selection kept in the address");
    // Indigenous
    assert.equal(await page.locator("#low-body tbody tr").count(),9);
    assert.deepEqual(await page.locator("#low-body tr.elected th .cn").allTextContents(),["陳瑩","黃仁","鄭天財 Sra‧Kacaw"]);
@@ -398,7 +398,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    await page.locator('#seat-tiles .tile[title^="桃園市第3選舉區"]').click();
    assert.equal(await page.locator("#reg-county").inputValue(),"06","a tile selects its county");
    await page.waitForFunction(()=>document.activeElement&&document.activeElement.id==="d-06-3",null,{timeout:3000});
-   await page.waitForFunction(()=>{const r=document.getElementById("d-06-3").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight},null,{timeout:5000});assert.ok(page.url().includes("county=06"));
+   await page.waitForFunction(()=>{const r=document.getElementById("d-06-3").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight},null,{timeout:5000});assert.ok(page.url().includes("reg=06"));
    const [w1,w2]=await page.locator("#key .hc").evaluateAll(a=>a.map(x=>x.getBoundingClientRect().toJSON()));assert.ok(Math.abs(w1.y-w2.y)<1&&w2.x>w1.x+w1.width,"1280: summary cards side by side");
    assert.deepEqual(await page.locator("#pres-tickets img.ph, #key img.ph").evaluateAll(a=>[...new Set(a.map(i=>{const r=i.getBoundingClientRect();return r.width+"x"+r.height}))]),["72x90"],"photos 72×90 on wide screens");
    await page.locator('#pm-views button[data-view="3"]').click();assert.equal(await page.locator('#pm-views button[aria-pressed="true"]').innerText(),"3號得票率");
@@ -407,6 +407,16 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#pc-map a.pm-sel").getAttribute("data-code"),"15");
    assert.ok((await page.locator("#pc-summary").innerText()).includes("花蓮縣得票最多：3號 侯友宜・趙少康"),"summary of the clicked county");
    assert.equal(await page.locator("#pc-summary a").getAttribute("href"),"results.html?county=15&office=chief");
+   // The address follows the three choices (map county, regional list, map view) and a reload shows the same view.
+   {const q=new URL(page.url()).searchParams;assert.deepEqual([q.get("county"),q.get("reg"),q.get("map")],["15","06","3"],"the address follows the choices")}
+   await page.reload({waitUntil:"networkidle"});await page.locator("#pc-15.pc-sel").waitFor();
+   assert.equal(await page.locator("#reg-county").inputValue(),"06","reload: the regional list");
+   assert.equal(await page.locator('#pm-views button[aria-pressed="true"]').innerText(),"3號得票率","reload: the map view");
+   assert.equal(await page.locator("#pc-map").getAttribute("data-view"),"3");
+   assert.ok((await page.locator("#pc-summary").innerText()).includes("花蓮縣"),"reload: the county summary");
+   await page.locator("#reg-county").selectOption("15");
+   {const q=new URL(page.url()).searchParams;assert.deepEqual([q.get("county"),q.get("reg"),q.get("map")],["15",null,"3"],"reg is dropped when county alone picks it")}
+   await page.locator('#pm-views button[data-view="lead"]').click();assert.equal(new URL(page.url()).searchParams.get("map"),null,"the default view leaves the address");
    await noOverflow(page,"1280");await regionsOk(page,"1280");
    const tk=page.locator("#pres-bul details.bp").first();await tk.locator("summary").click();await tk.locator(".bp-sec").first().waitFor();
    const [pw,tw]=await page.evaluate(()=>[document.querySelector("#pres-bul details.bp").getBoundingClientRect().width,document.getElementById("pres-tickets").getBoundingClientRect().width]);assert.ok(Math.abs(pw-tw)<2,"1280: ticket panels sit below the cards at full width ("+pw+" vs "+tw+")");

@@ -5,7 +5,7 @@ d=json.loads((root/'data/election.json').read_text())
 esc=html.escape
 cards=''.join(f'<div class="county" role="listitem" data-name="{esc(c["name"])}" data-region="{esc(c["region"])}"><a href="{esc(c["url"],quote=True)}" target="_blank" rel="noopener noreferrer" aria-label="{esc(c["name"])}官方電子公報（另開視窗）">{esc(c["name"])} <span aria-hidden="true">↗</span></a></div>' for c in d['counties'])
 rows=''.join(f'<tr><th scope="row">{esc(x["office"])}</th><td>{x["seats"]:,}</td><td>{x["registered"]:,}</td><td>{x["candidates"]:,}</td></tr>' for x in d['offices'])
-sources=''.join(f'<article class="source"><div><span class="eyebrow">{esc(s["agency"])} · {esc(s["type"])}</span><h3>{esc(s["title"])}</h3><p>{esc(s["description"])}</p></div><a href="{esc(s["url"],quote=True)}" target="_blank" rel="noopener noreferrer">原始來源 ↗</a></article>' for s in d['sources'])
+sources=''.join(f'<article class="source"><div><span class="eyebrow">{esc(s["agency"])} · {esc(s["type"])}</span><h3>{esc(s["title"])}</h3><p>{esc(s["description"])}</p></div><a href="{esc(s["url"],quote=True)}" target="_blank" rel="noopener noreferrer" aria-label="原始來源 ↗（{esc(s["title"],quote=True)}）">原始來源 ↗</a></article>' for s in d['sources'])
 electors=json.loads((root/'data/electors.json').read_text())
 elector_json=json.dumps(electors,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 national=''.join(f'<div><span>{esc(label)}</span><strong>{n:,}</strong></div>' for label,n in zip(electors['labels'],electors['totals']))

@@ -536,6 +536,15 @@ const assert = require("node:assert/strict");
    await t5.evaluate(e=>scrollBy(0,e.getBoundingClientRect().bottom-innerHeight+14));await t5.focus();await bp.keyboard.press("Space");await bp.locator(".compare-bar").waitFor();await bp.waitForTimeout(200);
    assert.ok(await bp.evaluate(()=>{const a=document.activeElement,q=document.querySelector(".compare-bar").getBoundingClientRect();return a.classList.contains("person-toggle")&&a.getBoundingClientRect().bottom<=q.top}),"the new compare bar leaves the pressed button in view");
    await bp.locator("#person-02-council-6-2 .person-toggle").click();await bp.locator(".cb-go").click();await bp.locator(".compare-sec").first().waitFor();
+   // The comparison is kept in the address (view=compare&compare=…) and a reload shows it again; a list of one, or an
+   // unknown candidate, falls back to the candidate list.
+   {const q=new URL(bp.url()).searchParams;assert.deepEqual([q.get("view"),q.get("compare")],["compare","02-council-6-5,02-council-6-2"],"the comparison is in the address")}
+   await bp.reload({waitUntil:"networkidle"});await bp.locator(".compare-sec").first().waitFor();
+   assert.equal(await bp.locator("#compare-count").textContent(),"2","reload: the same two candidates");
+   assert.equal(await bp.locator('#explorer-nav [data-view="compare"]').getAttribute("aria-pressed"),"true","reload: the compare tab is pressed");
+   for(const bad of ["02-council-6-5","02-council-6-5,02-council-9-1"]){await bp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6&view=compare&compare="+bad+"#directory",{waitUntil:"networkidle"});await bp.locator("#person-02-council-6-5").waitFor();
+    assert.equal(await bp.locator("#compare-count").textContent(),"0",bad+": no comparison");assert.equal(new URL(bp.url()).searchParams.get("view"),null,bad+": the candidate list")}
+   await bp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6&view=compare&compare=02-council-6-5,02-council-6-2#directory",{waitUntil:"networkidle"});await bp.locator(".compare-sec").first().waitFor();
    assert.equal(await bp.evaluate(()=>document.documentElement.style.scrollPaddingBottom),"","no room is kept for the bar in the compare view");
    const lv=await bp.evaluate(()=>[...document.querySelectorAll("#explorer :is(h3,h4,h5,h6)")].map(h=>+h.tagName[1]));
    assert.ok(lv[0]===3&&lv.length>8&&lv.slice(1).every((n,i)=>n>=4&&n<=lv[i]+1),"compare headings nest under the directory title: "+lv.join(""));

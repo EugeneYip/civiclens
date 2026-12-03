@@ -17,6 +17,10 @@ class DataTests(unittest.TestCase):
  def test_sources(self):
   ids={s['id'] for s in d['sources']}
   for x in d['counties']+d['offices']:self.assertIn(x['source_id'],ids)
+  # Each source card's link names its source, so a list of links does not read 「原始來源」 over and over.
+  import html,re;s=(root/'index.html').read_text()
+  names=[html.unescape(m) for m in re.findall(r'aria-label="(原始來源 ↗（[^"]*）)">原始來源 ↗</a>',s)]
+  self.assertEqual(names,['原始來源 ↗（'+x['title']+'）' for x in d['sources']]);self.assertEqual(len(set(names)),len(names))
  def test_no_unverified_candidates(self):
   self.assertEqual(d['candidate_records'],[]);self.assertEqual(d['candidate_status'],'not_imported')
  def test_build_reproducibility(self):

@@ -139,7 +139,7 @@
  // summary when the summary and the row fit the window together, otherwise centres the row. Focus is left alone:
  // after the #president fragment, Tab starts in this section and the summary's link is its first stop.
  function select(code,scroll){
-  const c=PRES&&PRES.counties.find(x=>x.code===code),row=$("pc-"+code);if(!c||!row)return;
+  const c=PRES&&PRES.counties.find(x=>x.code===code),row=$("pc-"+code);if(!c||!row)return;presCode=code;
   for(const r of document.querySelectorAll("#pc-rows tr.pc-sel"))r.classList.remove("pc-sel");
   for(const a of document.querySelectorAll("#pc-map a.pm-sel"))a.classList.remove("pm-sel");
   const a=document.querySelector('#pc-map a[data-code="'+code+'"]');
@@ -163,7 +163,16 @@
  function mix(hex,t,base){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=p(hex),b=p(base);return "#"+a.map((v,i)=>Math.round(b[i]+(v-b[i])*t).toString(16).padStart(2,"0")).join("")}
  const scale=c=>{const b=tone("--h-map-base"),t=tone("--h-map-top");return [mix(c,.2,b),mix(c,.42,b),mix(c,.66,b),c,mix(c,.64,t)]};
  const level=x=>BREAKS.filter(b=>x>=b).length;
- let MAP=null;
+ let MAP=null,presCode=null,regPick=null;
+ // The address follows what is shown, so a reload or a copied link gives the same view: county = the county selected
+ // in the presidential table and map (a link from the results page sets it, and it also picks the regional list);
+ // reg = the regional list's county, only when it differs from what county alone picks; map = the map view other
+ // than 「得票最多」. Written only after a reader's choice; a county from the address is kept until then.
+ function syncURL(){try{const u=new URL(location.href),q=u.searchParams,sel=$("reg-county"),v=$("pc-map").dataset.view;
+  if(presCode)q.set("county",presCode);
+  if(regPick&&!sel.disabled){if(sel.value!==regPick(q.get("county")))q.set("reg",sel.value);else q.delete("reg")}
+  if(v&&v!=="lead")q.set("map",v);else q.delete("map");
+  history.replaceState(history.state,"",u)}catch{}}
  function countyMap(P,geo){
   const fig=$("pc-map"),draw=$("pm-draw"),views=$("pm-views"),by=new Map(P.counties.map(c=>[c.name,c]));
   const shapes=geo&&geo.counties&&Object.entries(geo.counties);
@@ -180,15 +189,15 @@
   for(const [code,g] of shapes){const c=by.get(g.name);
    const a=sv("a",{href:"#pc-"+c.code,tabindex:"-1","data-code":c.code}),p=sv("path",{d:g.d,class:"pm-county"}),tt=sv("title");
    a.append(tt,p);if(SMALL.has(code)){a.append(sv("path",{d:g.d,class:"pm-hit"}));a.dataset.small=""}
-   a.addEventListener("click",e=>{e.preventDefault();select(c.code,"row")});svg.append(a);areas.push({c,p,tt,isle:ISLES.has(code)});
+   a.addEventListener("click",e=>{e.preventDefault();select(c.code,"row");syncURL()});svg.append(a);areas.push({c,p,tt,isle:ISLES.has(code)});
   }
   draw.replaceChildren(svg);
   // The buttons are in the page from the start (no shift when the data arrive); one per ticket, in ballot order.
   const want=["lead",...P.national.tickets.map(t=>String(t.number))];
   if([...views.children].map(b=>b.dataset.view).join()!==want.join()){views.replaceChildren();
    for(const v of want){const b=el("button",null,v==="lead"?"得票最多":v+"號得票率");b.type="button";b.dataset.view=v;views.append(b)}}
-  for(const b of views.children){b.disabled=false;b.addEventListener("click",()=>paint(b.dataset.view))}
-  MAP={P,areas,views};paint("lead");
+  for(const b of views.children){b.disabled=false;b.addEventListener("click",()=>{paint(b.dataset.view);syncURL()})}
+  const mv=new URLSearchParams(location.search).get("map");MAP={P,areas,views};paint(want.includes(mv)?mv:"lead");
  }
  function paint(view){if(!MAP)return;const {P,areas,views}=MAP,nt=P.national.tickets.find(t=>String(t.number)===view)||null,lg=$("pm-legend");
   for(const b of views.children)b.setAttribute("aria-pressed",String(b.dataset.view===(nt?view:"lead")));
@@ -334,7 +343,8 @@
   for(const g of groups.values())g.rows.sort((a,b)=>a.number-b.number);
   const all=el("option",null,"全部縣市（"+L.regional.length+" 個選舉區）");all.value="all";sel.replaceChildren(all);
   for(const [code,g] of groups){const o=el("option",null,g.name+"（"+g.rows.length+" 個選舉區）");o.value=code;sel.append(o)}
-  const want=new URLSearchParams(location.search).get("county");sel.value=want==="all"||groups.has(want)?want:groups.keys().next().value;
+  regPick=code=>code==="all"||groups.has(code)?code:groups.keys().next().value;
+  const q=new URLSearchParams(location.search),r=q.get("reg");sel.value=r==="all"||groups.has(r)?r:regPick(q.get("county"));
   // The select names the county and its number of districts; the summary adds only the seats by party, and
   // county headings appear only when every county is listed.
   const show=()=>{const all=sel.value==="all",keys=all?[...groups.keys()]:[sel.value];list.replaceChildren();
@@ -344,7 +354,7 @@
    const rows=keys.flatMap(k=>groups.get(k).rows),pairs=[...tally(rows)].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
    out.replaceChildren("當選人推薦政黨：");seatItems(out,pairs," 席");out.append("。");
    const c=all?null:{code:sel.value,name:groups.get(sel.value).name};back.hidden=!c;if(c)link2026(back.firstElementChild,c,"council");fit()};
-  sel.addEventListener("change",()=>{show();try{const u=new URL(location.href);u.searchParams.set("county",sel.value);history.replaceState(null,"",u)}catch{}});
+  sel.addEventListener("change",()=>{show();syncURL()});
   sel.disabled=false;show();
   // From the seat tiles: select the county, then bring its district card into view and focus it.
   goDistrict=(code,n)=>{if(!groups.has(code))return;if(sel.value!==code){sel.value=code;sel.dispatchEvent(new Event("change"))}
