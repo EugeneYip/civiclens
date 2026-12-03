@@ -79,6 +79,8 @@ if(typeof document!=="undefined")(()=>{
  function subHead(h,main,sub){const sep=document.createElement("span"),em=document.createElement("span");sep.className="sr";sep.textContent="｜";em.className="hsub";em.textContent=sub;h.replaceChildren(main,sep,em)}
  // Number–unit and date–time pairs stay on one line; their spaces stay ordinary ones for copying and searching.
  function nw(t){const x=el("span",t);x.className="nw";return x}
+ // A data row (status, seat counts): a .seps list, so no separator ends or starts a line.
+ function seps(...items){const x=el("span");x.className="seps";items.forEach((t,i)=>{if(i)x.append(" ");const y=el("span");y.append(...[].concat(t));x.append(y)});return x}
  // Party names of up to five characters stay whole (「民主／進步黨」 would read as two names); longer ones may wrap.
  function shortParty(x){if([...x.textContent].length<=5)x.classList.add("nw");return x}
  function opt(select,items){select.replaceChildren(...items.map(([k,v])=>{const x=el("option",v);x.value=k;return x}));select.disabled=!items.length}
@@ -109,7 +111,7 @@ if(typeof document!=="undefined")(()=>{
   box.append(h,sm,bar,list);if(link){const a=el("a",link[0]);a.href=link[1];box.append(a)}box.hidden=false}
  function seatPanels(c,role,group,number){const cb=$("county-seats"),db=$("district-seats");if(!data.parties||role!=="council"){cb.hidden=db.hidden=true;return}
   const now=Date.now(),gs=data.groups.filter(g=>g.office==="council"&&g.county===c.code);
-  seatPanel(cb,c.name+"議員當選席次",["應選 ",nw(fmt.format(gs.reduce((a,g)=>a+(seatsFor(g)||0),0))+" 席"),"｜",nw(gs.length+" 個選區"),"・依推薦政黨"],partySeats(gs,data.snapshot.races,seatsFor,data.parties.candidates,now));
+  seatPanel(cb,c.name+"議員當選席次",seps(["應選 ",nw(fmt.format(gs.reduce((a,g)=>a+(seatsFor(g)||0),0))+" 席")],nw(gs.length+" 個選區"),"依推薦政黨"),partySeats(gs,data.snapshot.races,seatsFor,data.parties.candidates,now));
   seatPanel(db,"第"+number+"選舉區當選席次","依推薦政黨統計",group?partySeats([group],data.snapshot.races,seatsFor,data.parties.candidates,now):null)}
  // A chief race won by a sitting 11th-term legislator (data/term11-status.json): name the seat and quote the by-election
  // rule, without dates; an announced by-election (by_elections, from the CEC) is shown with its source instead.
@@ -192,7 +194,7 @@ if(typeof document!=="undefined")(()=>{
   const allIn=stOk&&st.reported===st.total;
   summary.replaceChildren(...(group?(race?["應選 ",nw(seats+" 席")," · 候選人 ",nw(group.candidates.length+" 位")]:[nw(group.candidates.length+" 位候選人")," · ",nw(seats+" 席"),"（選前名冊）"]):["尚無本選區候選人名冊"]));
   const when=race&&new Date(race.published_at).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-  status.replaceChildren(...(race?[(race.status==="final"?"開票完成":allIn?(Array.isArray(race.projected)?"投票所已全部送達（依開票結果預計當選；中選會尚未標示，正式當選以中選會公告為準）":"投票所已全部送達（中選會尚未標示當選，正式當選以中選會公告為準）"):"開票中（中選會計票網站累計，尚非最終結果）")+"｜",...(stOk?["已送投票所 ",nw(fmt.format(st.reported)+"／"+fmt.format(st.total)),"｜"]:[]),race.status==="final"?"資料時間 ":"更新 ",nw(when)," 臺灣時間"]:["尚未取得可驗證官方票數；下方僅為選前候選人名冊。"]));
+  status.replaceChildren(...(race?[seps(race.status==="final"?"開票完成":allIn?(Array.isArray(race.projected)?"投票所已全部送達（依開票結果預計當選；中選會尚未標示，正式當選以中選會公告為準）":"投票所已全部送達（中選會尚未標示當選，正式當選以中選會公告為準）"):"開票中（中選會計票網站累計，尚非最終結果）",...(stOk?[["已送投票所 ",nw(fmt.format(st.reported)+"／"+fmt.format(st.total))]]:[]),[race.status==="final"?"資料時間 ":"更新 ",nw(when)," 臺灣時間"])]:["尚未取得可驗證官方票數；下方僅為選前候選人名冊。"]));
   if(race){src.hidden=false;src.href=race.source}
   announce("已顯示"+where+"："+(group?"應選"+seats+"席、候選人"+group.candidates.length+"位，"+(race?(race.status==="final"?"開票完成":allIn?"投票所已全部送達":"開票中"):"尚未取得官方票數"):"尚無候選人名冊"));
   const note=$("result-note"),noteText=reservedNote(race),names=new Set(noteText?race.candidates.filter(v=>v.mark==="●"||v.mark==="-").map(v=>v.name):[]);note.replaceChildren();note.hidden=!noteText;

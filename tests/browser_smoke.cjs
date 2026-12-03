@@ -304,7 +304,7 @@ const assert = require("node:assert/strict");
   await page.goto("http://127.0.0.1:8765/results.html?county=01&office=council&district=1",{waitUntil:"networkidle"});await page.locator("#result-rows tr.cut").waitFor();
   assert.ok(await page.locator("#result-ly").isHidden(),"no legislator note on a council race");
   assert.equal(await page.locator("#result-rows tr.cut").evaluate(t=>[...t.parentNode.children].indexOf(t)),12,"cut line sits under the 12 winners");
-  assert.ok((await page.locator("#county-seats").innerText()).includes("應選 61 席｜8 個選區"),"county seat panel");assert.equal(await page.locator("#history-2024-link").getAttribute("href"),"history-2024.html?county=01#regional","results page links the county to the 2024 record");
+  assert.deepEqual(await page.locator("#county-seats .seat-sub>.seps>span").allTextContents(),["應選 61 席","8 個選區","依推薦政黨"],"county seat panel lists its counts as separate items");assert.equal(await page.locator("#history-2024-link").getAttribute("href"),"history-2024.html?county=01#regional","results page links the county to the 2024 record");
   assert.equal(await page.locator("#result-rows th[scope=row]").count(),await page.locator("#result-rows tr").count(),"candidate names are row headers");assert.equal(await page.locator("#result-caption").textContent(),"臺北市議員第1選舉區候選人得票");assert.match(await page.locator("#council-map a[aria-current=true] title").textContent(),/^第1選舉區｜.*｜當選最多：/);
   {const firstRow=await page.locator("#result-rows tr").first().boundingBox(),map=await page.locator("#council-map").boundingBox();assert.ok(firstRow.y<map.y,"on a phone the district table comes before the county map")}assert.equal((await page.locator("#district-seats .seat-n").allTextContents()).reduce((a,x)=>a+parseInt(x),0),12,"district seat panel sums to its seats");
   const seatCol=(await page.locator("#party-rows tr").evaluateAll(rs=>rs.filter(r=>!/無推薦政黨|政黨欄位待核/.test(r.cells[0].textContent)&&r.cells[1].textContent!=="0").map(r=>Number(r.cells[3].textContent.replace(/,/g,"")))));
@@ -366,6 +366,25 @@ const assert = require("node:assert/strict");
    await hp.setViewportSize({width:1280,height:800});await hp.waitForTimeout(100);
    {const [a,b]=await cards.evaluateAll(cs=>cs.map(c=>c.getBoundingClientRect().toJSON()));assert.ok(Math.abs(a.top-b.top)<1&&Math.abs(a.height-b.height)<1&&b.left>a.right,"cards side by side and equal on a desktop")}
    await hx.close();
+   // Tablet home (V0.1.157): the referendum heading sits level with the map heading and its status is a .seps list; the 第11屆
+   // table fills its box; district button labels start at the same height; candidate rows use the grid from 700px; a career
+   // link sits under its entry; the evidence summary breaks only between words.
+   {const tx=await browser.newContext({viewport:{width:768,height:900}}),tp=await tx.newPage();await tp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+    await tp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});await tp.locator("#ref-live .rl-title").waitFor();
+    const g=await tp.evaluate(()=>{const off=s=>{const h=document.querySelector(s);return Math.round(h.getBoundingClientRect().top-h.closest(".results-map,.ref-live").getBoundingClientRect().top)};const t=document.querySelector(".t11-table"),w=t.parentElement,cs=getComputedStyle(w);return {ref:off("#ref-live .rl-title h3"),map:off("#results-map h3"),seps:document.querySelectorAll("#ref-live .rl-head>.seps>span").length,t11:Math.abs(t.getBoundingClientRect().width-(w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)))}});
+    assert.equal(g.ref,g.map,"referendum heading level with the map heading");assert.equal(g.seps,2,"referendum status is a .seps list");assert.ok(g.t11<1,"第11屆 table fills its box: "+g.t11);
+    {const h=await tp.evaluate(()=>[...document.querySelectorAll("#referendum .ref-block,.stats-details")].map(d=>Math.round(d.getBoundingClientRect().height)));assert.ok(h.length>=5&&new Set(h).size===1,"closed referendum folds match the other folds: "+h);
+     const o=await tp.evaluate(()=>[...document.querySelectorAll("#referendum .ref-block")].map(d=>{d.open=true;const kids=[...d.children].filter(k=>k.tagName!=="SUMMARY"),R=d.getBoundingClientRect();return Math.round(R.bottom-kids.at(-1).getBoundingClientRect().bottom)+"/"+Math.round(kids[0].getBoundingClientRect().top-d.querySelector("summary").getBoundingClientRect().bottom)}));assert.equal(new Set(o).size,1,"open referendum folds share their inner spacing: "+o)}
+    await tp.goto("http://127.0.0.1:8765/?county=01&office=council",{waitUntil:"networkidle"});await tp.locator("#district-options button").first().waitFor();
+    assert.equal(new Set(await tp.locator("#district-options button").evaluateAll(bs=>bs.map(b=>{const r=document.createRange();r.selectNodeContents(b.firstChild);return Math.round(r.getBoundingClientRect().top-b.getBoundingClientRect().top)}))).size,1,"district button labels start at the same height");
+    if(Date.now()>=Date.parse("2026-11-28T16:00:00+08:00")){await tp.locator(".seat-block").first().waitFor();assert.equal(await tp.locator(".seat-block").first().evaluate(e=>getComputedStyle(e).marginBottom),"10px","seat block keeps its own spacing")}
+    await tp.goto("http://127.0.0.1:8765/?county=01&office=chief",{waitUntil:"networkidle"});await tp.locator(".person-row").first().waitFor();
+    assert.equal(await tp.locator(".person-open").first().evaluate(e=>getComputedStyle(e).display),"grid","candidate rows use the grid from 700px");
+    const r=tp.locator("#person-01-chief-3");if(await r.locator(".profile-fields").count()===0)await r.locator(".person-open").click();
+    await r.locator(".career-item").nth(1).waitFor({state:"attached"});await r.locator("summary",{hasText:"公開發言"}).waitFor({state:"attached"});await r.evaluate(e=>e.querySelectorAll("details").forEach(d=>d.open=true));
+    const c=await r.evaluate(e=>{const a=e.querySelectorAll(".career-item");const s=a[0].querySelector(".seps").getBoundingClientRect(),l=a[0].querySelector(":scope>a").getBoundingClientRect(),n=a[1].getBoundingClientRect();const sm=[...e.querySelectorAll("summary")].find(x=>x.textContent.includes("公開發言"));return {gap:[Math.round(l.top-s.bottom),Math.round(n.top-l.bottom)],pw:[...sm.querySelectorAll(":scope>span>.pw")].map(x=>x.textContent).slice(0,5)}});
+    assert.deepEqual(c.gap,[0,8],"career link sits under its entry, with room before the next");assert.deepEqual(c.pw,["候選人","公開","發言","原始","來源"],"evidence summary breaks only between words");
+    await tx.close()}
    const nj=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false}),np=await nj.newPage();await np.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await np.goto("http://127.0.0.1:8765/",{waitUntil:"load"});assert.ok((await np.locator("#overview").innerText()).includes("縣市議員"),"summaries are in the page source");assert.ok((await np.locator("#y2024").innerText()).includes("5,586,019 票"));assert.ok(await np.locator("[data-theme-toggle]").isHidden()&&await np.locator("[data-theme-choice]").isHidden(),"display-mode controls need JavaScript, so they stay hidden without it");
    assert.ok(await np.locator("#rm-status").isHidden()&&(await np.locator("#results-map").innerText()).includes("開票地圖需要 JavaScript"),"results map says it needs JavaScript instead of 「載入中」");await nj.close()}
@@ -509,7 +528,7 @@ const assert = require("node:assert/strict");
   rp.on("pageerror",e=>errors.push(String(e)));
   await rp.goto("http://127.0.0.1:8765/results.html?county=22&office=chief",{waitUntil:"networkidle"});
   await rp.locator("#result-rows tr.elected").getByText("66.67%",{exact:true}).waitFor();
-  assert.match(await rp.locator("#result-data-status").textContent(),/^開票完成｜.*資料時間 /);assert.ok(await rp.locator(".tools").isVisible(),"refresh tool stays while races remain unmarked");
+  {const it=(await rp.locator("#result-data-status>.seps>span").allTextContents()).map(x=>x.replace(/\d[\d,／/:\s]*/g,"#"));assert.ok(it[0]==="開票完成"&&it.at(-1)==="資料時間 #臺灣時間","status items are a .seps list: "+it)}assert.ok(await rp.locator(".tools").isVisible(),"refresh tool stays while races remain unmarked");
   assert.equal(await rp.locator("#result-rows .party-sub").count(),2);
   await rp.close();
   // Before the polls close the same fixture must be ignored.
