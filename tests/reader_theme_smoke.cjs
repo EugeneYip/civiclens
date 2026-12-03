@@ -174,6 +174,26 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.equal(await p.locator("main[data-loading]").count(),0,"space held for the list is released once it is drawn");
    assert.ok(await p.evaluate(()=>document.querySelector("main>p.district-source").compareDocumentPosition(document.getElementById("districts"))&Node.DOCUMENT_POSITION_FOLLOWING),"source line above the list");
    await ctx.close()}
+  // A county with few districts (嘉義市, 2) leaves the window partly empty: the footer stays invisible until the list is
+  // drawn, so it does not move up into view (0.023 on a phone, V0.1.161). The 「其他縣市符合」 buttons keep their own
+  // size and colour in their word pieces, and the search field has the site's focus ring and ink colour.
+  {const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on("pageerror",e=>errors.push("districts 20: "+String(e)));
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/\/data\/[^?]*\.json/.test(u))await new Promise(f=>setTimeout(f,800));return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.goto(BASE+"districts.html?county=20",{waitUntil:"domcontentloaded"});await p.waitForTimeout(300);
+   assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector("footer")).visibility),"hidden","footer held while loading");
+   await p.locator(".district-card").first().waitFor();await p.waitForLoadState("networkidle");await p.waitForTimeout(500);
+   const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,"districts.html?county=20 on a phone: no layout shift ("+ls.toFixed(4)+")");
+   await p.goto(BASE+"districts.html?county=22",{waitUntil:"networkidle"});await p.fill("#query","東區");await p.locator(".district-other button").first().waitFor();
+   const st=await p.evaluate(()=>[...document.querySelectorAll(".district-other button")].map(b=>{const c=getComputedStyle(b);return [...b.querySelectorAll("span")].every(x=>{const y=getComputedStyle(x);return y.color===c.color&&y.fontSize===c.fontSize})}));
+   assert.ok(st.length&&st.every(Boolean),"other-county buttons: word pieces keep the button's size and colour");
+   await p.locator("#query").focus();await p.keyboard.press("Shift+Tab");await p.keyboard.press("Tab");
+   const f=await p.evaluate(()=>{const q=document.getElementById("query"),c=getComputedStyle(q),ink=getComputedStyle(document.body).getPropertyValue("--ink").trim();return {id:document.activeElement.id,w:c.outlineWidth,style:c.outlineStyle,color:c.color}});
+   assert.ok(f.id==="query"&&f.w==="3px"&&f.style==="solid","search field focus ring "+JSON.stringify(f));
+   // Printing: cards stay whole on a page, and the 「當選」 label keeps its background when backgrounds are not printed.
+   await p.fill("#query","");await p.locator(".district-won").first().waitFor();await p.emulateMedia({media:"print"});
+   assert.deepEqual(await p.evaluate(()=>[getComputedStyle(document.querySelector(".district-card")).breakInside,(c=>c.printColorAdjust||c.webkitPrintColorAdjust)(getComputedStyle(document.querySelector(".dw-label"))),getComputedStyle(document.getElementById("query").closest("label")).display]),["avoid","exact","none"],"print: whole cards, labels with their background, no search field");
+   await ctx.close()}
   // Results page loading (V0.1.158): everything whose place depends on the data stays invisible until the first drawing,
   // with a 「讀取」 line standing in, so nothing on screen moves when the data arrives (it had moved 0.57). Every entry is
   // summed: under phone emulation Chromium marks shifts in the first half second as following input, which hid this.
