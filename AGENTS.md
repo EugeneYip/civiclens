@@ -125,7 +125,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - 連結、按鈕、標題結尾之「↗」「→」由 `scripts/phrase.js` 以不換行之 `span.nw` 併入前一詞（文字不變）；`scripts/phrase.js` 不處理之文字（本身為 flex 之連結、僅含拉丁字之名稱如授權「CC BY-SA 4.0 ↗」），請在原始字串中以不換行空格（`\u00a0`）連接箭頭。
   - `scripts/phrase.js` 將最後僅一字之詞併入前一詞，並把僅一詞之連結、按鈕或標題名稱（如「自動」「第1選舉區」）亦包在單一 `.pw` 內，以免末行只剩一字或詞內斷開；因此凡含此類元素之區塊，均不可用「`.區塊 span`」設定說明文字（V0.1.145 首頁頁尾與選區標題曾因此變色），`tests/reader_theme_smoke.cjs` 核對詞段樣式與所在元素一致。
   - 不要對含拉丁字之文字使用 `word-break:break-all`，以免拆成「.pd／f」；網址清單除外。
-- **觸控目標**：單獨之連結、按鈕、收合標題與選單高度至少 44 像素（段落內文字連結除外）。收合區塊以縮減上下內距維持原外框高度；表格內連結以負邊界擴大點選範圍而不增加列高。`tests/reader_theme_smoke.cjs` 核對。
+- **觸控目標**：單獨之連結、按鈕、收合標題與選單高度至少 44 像素（段落內文字連結除外）。收合區塊以縮減上下內距維持原外框高度；表格內連結以負邊界擴大點選範圍而不增加列高；負邊界須以等量內距抵銷（`padding:7px 0;margin:-7px 0` 之類），勿僅靠 `min-height`，否則文字折行而超過最小高度時，負邊界會使下一行（如政黨名稱）疊入最後一行（V0.1.163）。`tests/reader_theme_smoke.cjs` 核對。
 - **列印與強制色彩**：
   - 列印一律以淺色配色輸出（`scripts/theme.js` 於 `beforeprint` 切換、`afterprint` 恢復）；延後載入的預留高度須於 `@media print` 取消，以免印出空白頁。延後下載之區塊（如 2024 紀錄頁立委現況）另於瀏覽器閒置時下載，以免自頁首列印時缺漏（V0.1.161）；地圖、圖表與表格列於列印時不跨頁（`assets/reader.css`）。
   - Windows 對比佈景主題（`forced-colors:active`）會清除背景色，但保留 SVG 地圖顏色。新增政黨色塊或比例條時，須加入各樣式表末尾 `forced-color-adjust:none` 規則；新增以背景色表示「已選取」之按鈕時，須加入同一區之 `Highlight` 規則。

@@ -408,6 +408,11 @@ const assert = require("node:assert/strict");
     assert.deepEqual(n.split,[],"no name piece breaks across lines");assert.ok(n.pieces.includes("Tjakumay")&&n.pieces.includes("Tagaw"),"romanized names split at their capitals: "+n.pieces);
     assert.ok(n.area.startsWith("選區範圍：")&&n.sel.endsWith("｜"+n.area.slice(5)),"area line repeats the district's area in full");assert.ok(n.wrap,"no result table needs sideways scrolling");
     assert.equal(await np.locator("#result-summary>.seps>span").count(),2,"summary is a .seps list (seats, candidates)");
+    // A name that wraps (two lines here, three at 360 for 桃園市第1選舉區's 16-character name) keeps its last line clear of
+    // the party line below: the 7px that table links reach past their cell is padding, so it grows with the name (V0.1.163).
+    for(const q of ["county=04&office=council&district=13","county=06&office=council&district=1"]){await np.goto("http://127.0.0.1:8765/results.html?"+q,{waitUntil:"networkidle"});await np.locator("#result-rows tr").first().waitFor();
+     const ov=await np.evaluate(()=>[...document.querySelectorAll("#result-rows th>a")].map(a=>{const sub=a.nextElementSibling;if(!sub)return null;const r=document.createRange();r.selectNodeContents(a);const lines=[...r.getClientRects()].filter(x=>x.width>0);const t=document.createRange();t.selectNodeContents(sub);const s=[...t.getClientRects()].filter(x=>x.width>0);return {n:new Set(lines.map(x=>Math.round(x.top))).size,gap:Math.min(...s.map(x=>x.top))-Math.max(...lines.map(x=>x.bottom)),name:a.textContent}}).filter(Boolean));
+     assert.ok(ov.some(x=>x.n>1),q+": a name wraps at 360px");assert.ok(ov.every(x=>x.gap>=0),q+": wrapped names clear the party line: "+JSON.stringify(ov.filter(x=>x.gap<0)))}
     await np.goto("http://127.0.0.1:8765/results.html?county=03&office=chief",{waitUntil:"networkidle"});await np.locator("#result-ly a.ly-more").waitFor();
     assert.ok(await np.locator("#result-ly a.ly-more").evaluate(a=>a.getBoundingClientRect().height>=44),"立委現況 link is a 44px target");assert.equal(await np.locator("#result-area").isHidden(),true,"no area line for a 縣市長 race");
     assert.equal(await np.locator("#party-status>.seps>span").count(),3,"party status is a .seps list");
