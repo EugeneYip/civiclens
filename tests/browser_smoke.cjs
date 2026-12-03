@@ -266,8 +266,10 @@ const assert = require("node:assert/strict");
   await portrait.getByText("內政部公職資料 ↗",{exact:true}).waitFor();
   // V0.1.167: with a registration photo, its note comes first and the other portraits read as fallbacks.
   {const t=await portrait.locator(".profile-sources").innerText();assert.ok(/顯示照片已逐張比對中選會登記照。\s*登記照無法顯示時改用：/.test(t)&&/登記照無法顯示時改用：[^\n]*非本屆登記照）；姓名與縣市配對/.test(t),"registration photo note first, the reference portrait marked as a fallback: "+t.slice(0,400))}
-  assert.ok(requests.includes("https://ws.moi.gov.tw/001/Upload/localofficial/urllink/6601518f-d5f4-473d-b5bf-ad1889929a9e.jpg"));
+  // The portrait loads lazily once the candidate is scrolled into view (two frames after it is drawn), so the request
+  // is checked after the slot reports its result.
   await portrait.locator(".portrait-slot").getByText("未能載入",{exact:true}).waitFor();
+  assert.ok(requests.includes("https://ws.moi.gov.tw/001/Upload/localofficial/urllink/6601518f-d5f4-473d-b5bf-ad1889929a9e.jpg"));
   assert.ok(requests.some(u=>/^https:\/\/gazette2026\.taiwangogo\.tw\/candidate-photos\/[0-9a-f]{64}\.webp$/.test(u)),"official registration photo requested first");
   await portrait.locator(".official-basics",{hasText:"出生地"}).waitFor();
   for(const h of ["政見","學歷","經歷","政績與政見履行"])await portrait.locator(".profile-sec h5",{hasText:h}).first().waitFor();

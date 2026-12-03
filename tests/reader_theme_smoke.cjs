@@ -261,9 +261,11 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   for(const path of ["history-2024.html","results.html","districts.html","gazettes.html","404.html"]){
    const ctx=await browser.newContext({viewport:{width:430,height:932},isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
    await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/phrase\.js/.test(u))await new Promise(f=>setTimeout(f,500));return r.continue()});
-   await p.addInitScript(()=>{window.__f=null;requestAnimationFrame(()=>{const h=document.querySelector("h1");window.__f={phrase:document.documentElement.classList.contains("phrase"),words:!!h&&h.querySelector(".pw")!==null}})});
+   // The first frame has many more word breaks (span.pw, wbr) than the served HTML, which has only a few hand-written ones.
+   const served=((await (await fetch(BASE+path)).text()).match(/class="pw"|<wbr>/g)||[]).length;
+   await p.addInitScript(()=>{window.__f=null;requestAnimationFrame(()=>{window.__f={phrase:document.documentElement.classList.contains("phrase"),breaks:document.body.querySelectorAll(".pw,wbr").length}})});
    await p.goto(BASE+path,{waitUntil:"load"});await p.waitForFunction(()=>window.__f!==null);
-   assert.deepEqual(await p.evaluate(()=>__f),{phrase:true,words:true},path+": the first frame already has the segmented text");
+   const f=await p.evaluate(()=>__f);assert.ok(f.phrase&&f.breaks>served+10,path+": the first frame already has the segmented text ("+JSON.stringify(f)+", served "+served+")");
    await ctx.close()}
   // Without JavaScript: the mode switch (which needs it) is hidden, no 「讀取…」 placeholder or empty filter is left on
   // screen, the page says what needs JavaScript and links the official source, and no tall blank area is reserved.
