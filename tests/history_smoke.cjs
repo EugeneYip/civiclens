@@ -383,7 +383,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok((await page.locator("#d-08-1 .dw").innerText()).includes("陳超明")&&(await page.locator("#d-08-1 .dw").innerText()).includes("無推薦政黨"));
    await noOverflow(page,"320");await regionsOk(page,"320");
    // The island inset labels of the map stay legible on a 320px phone (they rendered at about 6px).
-   assert.ok(await page.evaluate(()=>{const l=[...document.querySelectorAll(".pm-inset-label")].filter(t=>t.getClientRects().length);return l.length>0&&l.every(t=>parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=8)}),"inset labels render at 8px or more");
+   assert.ok(await page.evaluate(()=>{const l=[...document.querySelectorAll(".pm-inset-label")].filter(t=>t.getClientRects().length);return l.length>0&&l.every(t=>parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=9)}),"inset labels render at 9px or more");
    for(const d of await page.locator("details").all())await d.evaluate(x=>{x.open=true});
    await noOverflow(page,"320 all open");await regionsOk(page,"320 all open");
    // Bulletin panels filled and open: long prose and archive paths wrap
@@ -410,6 +410,31 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    const tk=page.locator("#pres-bul details.bp").first();await tk.locator("summary").click();await tk.locator(".bp-sec").first().waitFor();
    const [pw,tw]=await page.evaluate(()=>[document.querySelector("#pres-bul details.bp").getBoundingClientRect().width,document.getElementById("pres-tickets").getBoundingClientRect().width]);assert.ok(Math.abs(pw-tw)<2,"1280: ticket panels sit below the cards at full width ("+pw+" vs "+tw+")");
    await noOverflow(page,"1280 panel open");
+   assert.deepEqual(errors,[]);await ctx.close()}
+
+  // ---- Tablet (1024 and 768): cards in a row and stacked blocks line up ----
+  for(const w of [1024,768]){const {ctx,page,errors}=await open(w,900,false);
+   await page.locator("#tv-body .tv").nth(6).waitFor();await page.locator("#reg-list .dist details").first().waitFor();
+   // TV debate cards: the titles in one row start on one line even where a broadcaster name wraps (原住民族電視台 did).
+   const rows=await page.locator("#tv-body .tv").evaluateAll(a=>{const m=new Map();for(const c of a){const k=Math.round(c.getBoundingClientRect().top);m.set(k,(m.get(k)||[]).concat(Math.round(c.querySelector(".tv-title").getBoundingClientRect().top)))}return [...m.values()]});
+   assert.ok(rows.length>=3&&rows.every(r=>r.every(t=>t===r[0])),w+": TV card titles share a line in each row "+JSON.stringify(rows));
+   // An open district card: the candidate table is inset like the heading (it ran into the card's left border and stopped
+   // short on the right), and the vote statistics under it take the table's width.
+   const d=page.locator("#reg-list .dist").first();await d.locator("details>summary").click();
+   const [tb,st,hd]=await d.evaluate(c=>[".cand-table","details>.stats",".dist-h"].map(q=>{const r=c.querySelector(q).getBoundingClientRect();return [Math.round(r.left),Math.round(r.right)]}));
+   assert.ok(tb[0]===st[0]&&tb[1]===st[1]&&Math.abs(tb[0]-hd[0])<=1,w+": district table, statistics and heading aligned "+JSON.stringify([tb,st,hd]));
+   const [pt,ps]=await page.evaluate(()=>{const t=document.querySelector(".pl-table");return [t,t.parentElement.nextElementSibling].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right)]})});
+   assert.deepEqual(pt,ps,w+": the party-list table and its statistics share one width");
+   // The island labels of the map are 10px or more however narrow the map column (they were 7.6px from 740 to 959px).
+   assert.ok(await page.evaluate(()=>{const l=[...document.querySelectorAll(".pm-inset-label")];return l.length===2&&l.every(t=>Math.round(parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a*10)>=100)}),w+": inset labels 10px or more");
+   // Every gazette list uses one filled bullet however deeply it sits in other lists (nested lists had drawn circles and
+   // squares), and a nominee's 學歷 or 經歷 is a list whether it holds one entry or several.
+   const openAll=()=>page.evaluate(()=>{for(const e of document.querySelectorAll("details"))e.open=true});
+   await openAll();await page.locator("#pl-bul .bp-nom").first().waitFor({state:"attached"});await page.locator("#low-bul .bp-sec").first().waitFor({state:"attached"});
+   await page.locator("#reg-list .bul details.bp").first().waitFor({state:"attached"});await openAll();await page.locator("#reg-list .bul .bp-sec").first().waitFor({state:"attached"});
+   assert.deepEqual(await page.evaluate(()=>[...new Set([...document.querySelectorAll(".bp-list>li:not(.bp-wh)")].map(li=>getComputedStyle(li).listStyleType))]),["disc"],w+": one bullet shape");
+   assert.equal(await page.locator("#pl-bul .bp-dl dd>span:not(.bp-empty)").count(),0,w+": nominee entries are lists");
+   await noOverflow(page,w+" all open");
    assert.deepEqual(errors,[]);await ctx.close()}
 
   // ---- Display mode (scripts/theme.js): the header switch, the footer choice and the map's shades ----

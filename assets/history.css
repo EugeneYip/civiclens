@@ -119,7 +119,7 @@
 .pm-county{fill-rule:evenodd;stroke:var(--card);stroke-width:1.1;stroke-linejoin:round;transition:opacity .15s}
 .pm-sel .pm-county{stroke:var(--h-strong)!important;stroke-width:2!important}
 .pm-inset{fill:none;stroke:var(--h-inset);stroke-width:.7}
-.pm-inset-label{font-size:11px;fill:var(--muted)}
+.pm-inset-label{font-size:min(12px,calc(11px / var(--k,1)));fill:var(--muted)}
 .pm-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linejoin:round;pointer-events:stroke}
 .pm-legend{margin:10px 0 0;min-height:85px}
 .pc-map .pm-lg-t{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}
@@ -153,7 +153,7 @@
 .pc-summary .back-2026{margin:0}
 .pc-t{color:var(--muted)}
 /* Map beside the table from 740px (tablet portrait); the map column widens from 960px. */
-@media(min-width:740px){.pc-grid{grid-template-columns:minmax(220px,250px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"map sum" "map side";gap:0 18px;align-items:start}
+@media(min-width:740px){.pc-grid{grid-template-columns:minmax(260px,300px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"map sum" "map side";gap:0 18px;align-items:start}
  .pc-grid>.pc-map{grid-area:map}.pc-grid>.pc-summary{grid-area:sum;margin:0 0 8px}.pc-grid>.pc-side{grid-area:side}.pm-views{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:960px){.pc-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr);column-gap:24px}.pm-views{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Wide and tall windows: the map stays in view beside the 22-row table. */
@@ -257,6 +257,7 @@
 .dist>details{border:0;padding:0;margin:4px -12px 0;background:none}
 .dist>details>summary{font-size:13.5px;color:var(--accent);min-height:44px;line-height:1.4;padding:0 12px}
 .dist>details>.stats{margin-left:12px;margin-right:12px}
+@media(min-width:700px){.dist>details>.result-table-wrap{margin:0 12px}.result-table-wrap:has(>:is(.cand-table,.pl-table))+.stats{max-width:680px}}
 .party-sub .sw{width:9px;height:9px;margin-right:4px;vertical-align:0}
 .cand-table{margin-top:2px}
 .ind-grid{display:grid;gap:0 28px}
@@ -435,7 +436,7 @@
 .result-card .bp-body .bp-g{font-size:13px;font-weight:700;color:var(--h-sub);margin:8px 0 0}
 .result-card .bp-body .bp-lab{font-size:13px;font-weight:700;color:var(--h-sub);margin:6px 0 0}
 .result-card .bp-body .bp-reg{font-size:13px;color:var(--muted);margin:8px 0 0}
-.bp-list{margin:2px 0 6px;padding-left:1.25em}
+.bp-list{margin:2px 0 6px;padding-left:1.25em;list-style-type:disc}
 /* Readable line length on wide screens (the party panels span the section). */
 .bp-sec>.bp-list,.bp-sec>p,.bp-src>p{max-width:46em}
 .bp-list li{margin:2px 0}
@@ -477,6 +478,7 @@
 .result-card .tv-title{margin:2px 0 0;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--ink)}
 .result-card .tv-go{margin:auto 0 0}
 .result-card .tv-go a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+@supports(grid-template-rows:subgrid){.tv{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.result-card .tv-go{margin:0;align-self:end}}
 @media(min-width:740px){.tv-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1000px){.tv-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .result-card .au-st{margin:4px 0;color:var(--ink)}

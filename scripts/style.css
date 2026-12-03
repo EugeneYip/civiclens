@@ -184,7 +184,7 @@ details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 .rm-county{fill:#dfe5e3;fill-rule:evenodd;stroke:var(--card);stroke-width:1.1;stroke-linejoin:round;transition:opacity .15s}
 .rm-map a:hover .rm-county,.rm-map a:focus .rm-county{opacity:.8;stroke:#1f2b31;stroke-width:1.2}
 .rm-inset{fill:none;stroke:#b9c4c1;stroke-width:.7}
-.rm-inset-label{font-size:11px;fill:var(--muted)}
+.rm-inset-label{font-size:min(12px,calc(11px / var(--k,1)));fill:var(--muted)}
 .rm-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 .rm-legend li{display:flex;align-items:center;gap:5px}
 .rm-sw,.rm-dot{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}

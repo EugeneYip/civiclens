@@ -323,7 +323,7 @@ const assert = require("node:assert/strict");
     await sp.locator("footer .footer p a").focus();await sp.keyboard.press("Tab");assert.equal(await sp.evaluate(()=>document.activeElement.getAttribute("href")),"#main","focus moves from the version link to 「回到頂端」");
     await sp.keyboard.press("Tab");assert.ok(await sp.evaluate(()=>!!document.activeElement.closest("footer [data-theme-choice]")),"then to the display switch");
     // The island inset labels of the results map stay legible on a 320px phone (they rendered at about 6px).
-    await sp.locator(".rm-inset-label").first().waitFor({state:"attached"});assert.ok(await sp.evaluate(()=>[...document.querySelectorAll(".rm-inset-label")].every(t=>parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=8)),"inset labels render at 8px or more");
+    await sp.locator(".rm-inset-label").first().waitFor({state:"attached"});assert.ok(await sp.evaluate(()=>[...document.querySelectorAll(".rm-inset-label")].every(t=>parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=9)),"inset labels render at 9px or more");
     await sp.addStyleTag({content:"*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}"});
     assert.ok(await sp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"home at 320 has no sideways scroll with text spacing");await sp.close()}
    await lp.emulateMedia({media:"print"});assert.deepEqual(await lp.evaluate(()=>[getComputedStyle(document.querySelector("#directory")).minHeight,getComputedStyle(document.querySelector("[data-theme-toggle]")).display]),["0px","none"],"print drops the reserved height and the mode switch");await lp.emulateMedia({media:"screen"});

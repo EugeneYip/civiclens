@@ -170,7 +170,9 @@
   if(!shapes||shapes.length!==22||!shapes.every(([,g])=>by.has(g.name)&&typeof g.d==="string")){views.hidden=true;$("pm-legend").hidden=true;draw.replaceChildren(el("p","note","地圖無法載入；各縣市得票見表格。"));return}
   // The map repeats the table, so it is hidden from assistive technology and its links are out of the tab order.
   const svg=sv("svg",{viewBox:geo.viewBox,"aria-hidden":"true",focusable:"false"}),areas=[];
-  for(const b of geo.insets||[]){const [x,y,w,h]=b.box,g=geo.counties[b.code];svg.append(sv("rect",{x,y,width:w,height:h,rx:3,class:"pm-inset"}));const t=sv("text",{x:x+5,y:y+14,class:"pm-inset-label"});t.textContent=g?g.name:"";svg.append(t)}
+  for(const b of geo.insets||[]){const [x,y,w,h]=b.box,g=geo.counties[b.code];svg.append(sv("rect",{x,y,width:w,height:h,rx:3,class:"pm-inset"}));const t=sv("text",{x:x+5,y:y+4,dy:"1em",class:"pm-inset-label"});t.textContent=g?g.name:"";svg.append(t)}
+  // The island labels are sized in map units; --k (drawn width ÷ map width) keeps them at 11px however wide the map is drawn.
+  if(window.ResizeObserver){const vw=svg.viewBox.baseVal.width;new ResizeObserver(()=>{const w=svg.getBoundingClientRect().width;if(w&&vw)svg.style.setProperty("--k",(w/vw).toFixed(3))}).observe(svg)}
   // Enclosed and tiny counties last, so their edges and the wider tap area of the tiny ones stay on top;
   // the enclosing counties keep their holes (fill-rule evenodd).
   const LAST=["63000","10017","10018","10020"],SMALL=new Set(["10017","10018","10020"]),ISLES=new Set(["09007","09020","10016"]);
@@ -523,7 +525,7 @@
    const noms=[...rec.nominees].sort((a,b)=>a.rank-b.rank),s=bsec(5,"登記名單（"+num(noms.length)+" 人）"),ol=el("ol","bp-noms");
    for(const n of noms){const li=el("li","bp-nom"),h=el("p","bp-nh"),dl=el("dl","bp-dl"),won=pl.elected.find(e=>e.party===x.party&&e.rank===n.rank&&same(e.name,n.name)),m=memberOf(ms,n.name,x.party);
     h.append(el("span","rk","第"+n.rank+"名"),cname(n.name,"pl-name"));if(won){h.append(el("span","tag","當選"));if(won.women_quota)h.append(el("span","tag","婦女保障名額"))}li.append(h);
-    for(const [k,label] of [["education","學歷"],["experience","經歷"]]){const dd=el("dd");dd.append(n[k].length?(n[k].length>1?blist(n[k]):el("span",n[k][0]===WITHHELD?"bp-wh":null,n[k][0])):el("span","bp-empty","公報此欄空白"));dl.append(el("dt",null,label),dd)}
+    for(const [k,label] of [["education","學歷"],["experience","經歷"]]){const dd=el("dd");dd.append(n[k].length?blist(n[k]):el("span","bp-empty","公報此欄空白"));dl.append(el("dt",null,label),dd)}
     li.append(dl);
     if(m&&(won?m.left:m.elected_2024!==true)){const t=el("p","bp-ly");if(won)t.append(el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")),"。");else{t.append(el("span","nw","遞補，"+ymd(m.onboard)+"就職"));if(m.left)t.append("；",el("span","nw",ymd(m.leave_date)+" "+(m.leave_reason||"離職")));t.append("。")}li.append(t)}
     if(m&&(won||m.elected_2024!==true)){const a=lyLink(m);if(a){const q=el("p","bp-link");q.append(a);li.append(q)}}
