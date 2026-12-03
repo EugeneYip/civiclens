@@ -84,8 +84,11 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    const r=await p.evaluate(()=>{const o=getComputedStyle(document.getElementById("original"));return {viewer:getComputedStyle(document.getElementById("viewer")).display,bg:o.backgroundColor,color:o.color,urls:[...document.querySelectorAll(".print-url")].map(s=>s.textContent)}});
    assert.equal(r.viewer,"none",w+": the PDF frame is not printed");assert.ok(r.bg==="rgba(0, 0, 0, 0)"&&r.color==="rgb(39, 75, 89)",w+": 開啟原始 PDF prints as a link ("+r.bg+", "+r.color+")");
    assert.ok(r.urls.includes("（eebulletin.cec.gov.tw/?dir=115/13屏東縣/02縣議員）")&&!r.urls.some(u=>/%2F/i.test(u)),w+": printed addresses read as text: "+r.urls.join(" "));
+   // The short note on limits (資料與閱讀限制) prints open, and closes again afterwards (V0.1.166).
+   assert.ok(await p.locator("details[data-print-open]").evaluate(d=>d.open&&d.getBoundingClientRect().height>100),w+": the notes fold prints open");
    const pages=(await p.pdf({format:"A4"})).toString("latin1").match(/\/Type\s*\/Page\b/g).length;assert.equal(pages,1,w+": the reader prints on one page");
-   await p.evaluate(()=>dispatchEvent(new Event("afterprint")));await ctx.close()}
+   await p.evaluate(()=>dispatchEvent(new Event("afterprint")));await p.emulateMedia({media:"screen"});
+   assert.equal(await p.locator("details[data-print-open]").evaluate(d=>d.open),false,w+": the notes fold closes after printing");await ctx.close()}
   // Focus rings round links at the edges of a table that may scroll sideways are not clipped by it: the 2024 page's tables
   // of legislators (last row; first and last columns at 320px) had one side of the ring cut off (V0.1.164).
   for(const w of [320,1280]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"history-2024.html");await p.locator("#term11 table a").first().waitFor({timeout:15000});
@@ -168,7 +171,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   // query and returns focus to the search box.
   {const ctx=await browser.newContext({viewport:{width:390,height:800}});const p=await open(ctx,"districts.html?county=02");await p.locator("#query:not([disabled])").waitFor();
    await p.locator("#query").fill("大安");await p.locator(".district-other button").first().waitFor();
-   assert.deepEqual(await p.locator(".district-other button").allTextContents(),["臺北市（1 區）","臺中市（2 區）"],"other counties that match");
+   assert.deepEqual(await p.locator(".district-other button").allTextContents(),["臺北市（1 個選舉區）","臺中市（2 個選舉區）"],"other counties that match");
    await p.locator(".district-other button",{hasText:"臺北市"}).click();
    assert.equal(await p.locator("#county").inputValue(),"01");assert.equal(await p.locator("#query").inputValue(),"大安");
    assert.deepEqual(await p.locator(".district-card h2").allTextContents(),["第6選舉區"]);assert.equal(await p.evaluate(()=>document.activeElement.id),"query");

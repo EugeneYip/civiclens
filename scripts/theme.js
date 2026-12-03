@@ -45,7 +45,10 @@
     for(const a of document.querySelectorAll('main a[href^="http"]')){if(a.closest("table,nav,svg,.toc")||!a.getClientRects().length)continue;
       let u=a.href;try{u=decodeURI(u)}catch{}u=u.replace(/^https?:\/\//,"").replace(/\/$/,"").replace(/\?[^#]*/,q=>q.replace(/%2F/gi,"/"));if(a.textContent.includes(u))continue;
       const s=document.createElement("span");s.className="print-url";s.textContent="（"+u+"）";a.after(s)}};
-  const print=on=>{if(on===printing)return;printing=on;const mode=on?"light":resolve(root.dataset.themeSetting||"auto");root.dataset.theme=mode;meta(mode);urls(on)};
+  // Short notes on method, sources and limits (details[data-print-open]) print open, as a reader would want them on
+  // paper; each closes again afterwards unless the reader had opened it.
+  const folds=on=>{for(const d of document.querySelectorAll(on?"details[data-print-open]:not([open])":"details[data-print-opened]")){d.open=on;if(on)d.dataset.printOpened="";else delete d.dataset.printOpened}};
+  const print=on=>{if(on===printing)return;printing=on;const mode=on?"light":resolve(root.dataset.themeSetting||"auto");root.dataset.theme=mode;meta(mode);folds(on);urls(on)};
   addEventListener("beforeprint",()=>print(true));addEventListener("afterprint",()=>print(false));
   // On a slow connection the header arrives long before the end of the page: draw (and arm) each switch as soon as the
   // parser creates it, instead of leaving an empty, inert box until DOMContentLoaded.
