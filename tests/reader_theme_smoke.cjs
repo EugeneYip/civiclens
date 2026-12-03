@@ -71,6 +71,10 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    const off=await p.evaluate(()=>[...document.querySelectorAll(".county-doc-links .print-url")].map(s=>{const mid=e=>{const r=document.createRange();r.selectNodeContents(e);const b=[...r.getClientRects()].filter(x=>x.width).pop();return (b.top+b.bottom)/2};return Math.abs(mid(s)-mid(s.previousElementSibling))}));
    assert.equal(off.length,2,"both county links print their address");assert.ok(off.every(d=>d<=3),"printed addresses line up with their links: "+off);
    await p.evaluate(()=>dispatchEvent(new Event("afterprint")));await ctx.close()}
+  // The gazette reader's 「在本頁載入」 button does nothing on paper, so it is left out of the printout.
+  {const ctx=await browser.newContext({viewport:{width:794,height:1000}});const p=await open(ctx,"gazettes.html?county=01");await p.locator("#load").waitFor();
+   await p.emulateMedia({media:"print"});assert.equal(await p.locator("#load").evaluate(e=>getComputedStyle(e).display),"none","in-page load button hidden in print");
+   await p.emulateMedia({media:"screen"});assert.notEqual(await p.locator("#load").evaluate(e=>getComputedStyle(e).display),"none","shown on screen");await ctx.close()}
   // axe in dark mode (optional: AXE_PATH).
   if(process.env.AXE_PATH){const axe=fs.readFileSync(process.env.AXE_PATH,"utf8");
    for(const [w,h] of [[390,844],[1280,900]]){const ctx=await browser.newContext({viewport:{width:w,height:h},colorScheme:"dark",isMobile:w<700,hasTouch:w<700});
