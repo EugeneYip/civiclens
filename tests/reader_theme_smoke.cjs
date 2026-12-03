@@ -316,7 +316,8 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    const mark=await p.evaluate(()=>{const e=document.elementFromPoint(innerWidth/2,56);let n=e;while(n&&getComputedStyle(n).display.startsWith("inline"))n=n.parentElement;n.dataset.keep="";return {top:Math.round(n.getBoundingClientRect().top),text:n.textContent.trim().slice(0,20)}});
    await p.setViewportSize({width:to[0],height:to[1]});await p.waitForTimeout(1200);
    const now=await p.evaluate(()=>{const n=document.querySelector("[data-keep]");const r=n.getBoundingClientRect();return {top:Math.round(r.top),over:document.documentElement.scrollWidth>document.documentElement.clientWidth+1}});
-   assert.ok(now.top>-2&&now.top<from[1]/2&&!now.over,path+" "+from.join("x")+" → "+to.join("x")+": the reader keeps their place "+JSON.stringify({mark,now}));
+   // Measured from where the element was: the one under the probe may begin above the screen (a tall list of counties).
+   assert.ok(now.top>mark.top-2&&now.top<mark.top+from[1]/2&&!now.over,path+" "+from.join("x")+" → "+to.join("x")+": the reader keeps their place "+JSON.stringify({mark,now}));
    await ctx.close()}
   // Reload from the middle of a page (also back/forward, and a phone reopening a discarded tab): the reader pages draw
   // their content after the data arrive, so the browser restored the position on a page still too short, up to 1,000 px
