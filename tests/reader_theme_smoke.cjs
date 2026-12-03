@@ -508,7 +508,8 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   // large (24px) settings enlarge the pages' text (SVG map labels keep their px sizes). At 24px every page fits 1280px and
   // 390px, and the 2024 map beside the table stays sticky only where the window is tall enough to show it whole (the
   // media query is in em, which follows this setting: 1140px high at 24px). At 195px (a phone at 200% zoom) the results
-  // heading keeps 「臺北市｜議員」 on one line, so the bar never ends a line.
+  // heading keeps 「臺北市｜議員」 on one line, so the bar never ends a line (the zero-width break that .pw+.pw inserts
+  // leaves an empty box at the end of the first line, so boxes under 1px are ignored).
   {const os=require("node:os"),path=require("node:path"),dir=fs.mkdtempSync(path.join(os.tmpdir(),"civiclens-deffont-"));
    const over=()=>{const W=document.documentElement.clientWidth;return document.documentElement.scrollWidth-W>1?[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1).slice(-3).map(e=>e.tagName+"."+e.className):0};
    try{fs.mkdirSync(path.join(dir,"Default"));fs.writeFileSync(path.join(dir,"Default","Preferences"),JSON.stringify({webkit:{webprefs:{default_font_size:24}}}));
@@ -527,7 +528,7 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    finally{fs.rmSync(dir,{recursive:true,force:true})}
    const ctx=await browser.newContext({viewport:{width:195,height:422},isMobile:true,hasTouch:true});
    const p=await open(ctx,"results.html?county=63&office=council&district=1");await p.locator("#result-heading .pw").nth(1).waitFor();
-   const h=await p.evaluate(()=>{const [a,b]=document.querySelectorAll("#result-heading .pw");const ta=[...a.getClientRects()].map(q=>Math.round(q.top)),tb=[...b.getClientRects()].map(q=>Math.round(q.top));
+   const h=await p.evaluate(()=>{const [a,b]=document.querySelectorAll("#result-heading .pw");const tops=e=>[...e.getClientRects()].filter(q=>q.width>1).map(q=>Math.round(q.top)),ta=tops(a),tb=tops(b);
     return {lead:a.textContent,leadLines:new Set(ta).size,district:b.textContent,districtLines:new Set(tb).size,below:Math.min(...tb)>Math.max(...ta)}});
    assert.deepEqual(h,{lead:"臺北市｜議員",leadLines:1,district:"第1選舉區",districtLines:1,below:true},"results heading at 195px: "+JSON.stringify(h));
    await ctx.close()}
