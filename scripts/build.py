@@ -65,7 +65,7 @@ referendum_html=render_ref(ref)
 
 # Home page summaries of both elections, rendered here so they need no fetch and cause no layout shift.
 # Every number comes from the data files; only the labels are written here.
-PC={'中國國民黨':'#2f5ea8','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b','無黨籍':'#7b848b'}  # same colours as app.js and history.js
+PC={'中國國民黨':'#3f6fc9','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b','無黨籍':'#7b848b'}  # same colours as app.js and history.js
 col=lambda p:PC.get(p,'#9c7f55')
 pname=lambda p:'無推薦政黨' if p=='無' else p  # 「無」 = 無黨籍及未經政黨推薦, written as on the results pages
 def ymd(s):

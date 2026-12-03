@@ -6,7 +6,7 @@
 (()=>{
  const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat("zh-TW"),NS="http://www.w3.org/2000/svg";
  // Party colours: the same as the home page and the results page.
- const PC={"中國國民黨":"#2f5ea8","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},col=p=>PC[p]||"#9c7f55";
+ const PC={"中國國民黨":"#3f6fc9","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},col=p=>PC[p]||"#9c7f55";
  // Map shades that follow the display mode (淺色／深色): history.css defines them per mode as six-digit hex; the
  // light values stand in if a value cannot be read.
  const LIGHT={"--h-map-base":"#ffffff","--h-map-top":"#000000","--h-tie":"#d9dee0"};

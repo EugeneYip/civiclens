@@ -143,7 +143,7 @@ if(typeof document!=="undefined")(()=>{
    st.replaceChildren("111年議員選舉（含"+x.types.join("、")+"選區）：",nw(x.districts+" 個選區"),"、",nw(fmt.format(x.candidates)+" 位候選人"),"、",nw(x.seats+" 席"),"；本屆應選 ",nw(data.districts.counties.find(d=>d.code===c.code).seats+" 席"),"，選區劃分可能不同。");
    for(const v of x.parties){const tr=el("tr");tr.append(shortParty(th(partyName(v.party),"row")),el("td",fmt.format(v.candidates)),el("td",fmt.format(v.votes)),el("td",fmt.format(v.seats)));body.append(tr)}}
  }
- const PC={"中國國民黨":"#2f5ea8","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},partyCol=p=>PC[p]||"#9c7f55",NS="http://www.w3.org/2000/svg";
+ const PC={"中國國民黨":"#3f6fc9","民主進步黨":"#2e9a5a","台灣民眾黨":"#23a3a6","無":"#7b848b"},partyCol=p=>PC[p]||"#9c7f55",NS="http://www.w3.org/2000/svg";
  const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};let cmIndex=null;const cmCache={};
  async function councilMap(c,number){const box=$("council-map");if(office.value!=="council"){box.hidden=true;return}
   try{cmIndex=cmIndex||await fetch("data/council-maps/index.json").then(r=>r.ok?r.json():Promise.reject());const cec=cmIndex.counties[c.name];if(!cec){box.hidden=true;return}

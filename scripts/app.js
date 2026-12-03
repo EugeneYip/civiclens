@@ -47,7 +47,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t instanceof HTMLImage
  load();setInterval(()=>{if(!document.hidden&&!refDone)load()},120000);})();
 // Home-page county map of mayor/magistrate races (data/results-map.json + data/taiwan-counties-map.json).
 (()=>{const host=document.getElementById('results-map');if(!host)return;const opening=Date.parse('2026-11-28T16:00:00+08:00'),nf=new Intl.NumberFormat('zh-TW'),NS='http://www.w3.org/2000/svg';
- const PC={'中國國民黨':'#2f5ea8','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b'},OTHER='#9c7f55',col=p=>PC[p]||OTHER,pname=p=>p==='無'?'無推薦政黨':p;const SMALL=['10017','10018','10020'];
+ const PC={'中國國民黨':'#3f6fc9','民主進步黨':'#2e9a5a','台灣民眾黨':'#23a3a6','無':'#7b848b'},OTHER='#9c7f55',col=p=>PC[p]||OTHER,pname=p=>p==='無'?'無推薦政黨':p;const SMALL=['10017','10018','10020'];
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},small=(...k)=>{const e=el('span','small');e.append(...k);return e},
   // A status line of items (「已送投票所 …」 · 「資料時間 …」): a .seps list, so no separator ends or starts a line.
   seps=(...items)=>{const e=el('span','small seps');items.forEach((t,i)=>{if(i)e.append(' ');{const x=el('span');x.append(...[].concat(t));e.append(x)}});return e},sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};

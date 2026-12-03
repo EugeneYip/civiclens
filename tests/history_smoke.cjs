@@ -70,7 +70,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#pc-rows tr").count(),22,"22 county rows");
    const fill=code=>page.locator(`#pc-map a[data-code="${code}"] .pm-county`).evaluate(p=>getComputedStyle(p).fill);
    assert.equal(await fill("01"),"rgb(46, 154, 90)","Taipei: most votes for the DPP ticket");
-   assert.equal(await fill("21"),"rgb(47, 94, 168)","Kinmen: most votes for the KMT ticket");
+   assert.equal(await fill("21"),"rgb(63, 111, 201)","Kinmen: most votes for the KMT ticket");
    const tp=await page.locator("#pc-01").innerText();assert.ok(tp.includes("38.13%")&&tp.includes("587,899")&&tp.includes("74.28%"),"Taipei row");
    assert.equal(await page.locator("#pc-01 td.top").count(),1);assert.ok((await page.locator("#pc-01 td.top").innerText()).includes("38.13%"));
    assert.equal(await page.locator("#pc-rows td.top").count(),22,"one bold cell per county (no ties)");
@@ -93,7 +93,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.locator("#pc-head th.pc-on").count(),1);assert.ok((await page.locator("#pc-head th.pc-on").innerText()).includes("2號"));
    assert.equal(await page.locator("#pc-rows td.pc-on").count(),22,"the ticket's column is marked in the table");
    assert.equal(await page.locator('#pc-map a[data-code="01"] title').textContent(),"臺北市：2號 賴清德・蕭美琴 得票率 38.13%");
-   await btn(3).click();assert.equal(await fill("22"),tint("#2f5ea8",.64,"#000000"),"連江縣 62.67% for ticket 3");assert.equal(await fill("01"),tint("#2f5ea8",.66,"#ffffff"));
+   await btn(3).click();assert.equal(await fill("22"),tint("#3f6fc9",.64,"#000000"),"連江縣 62.67% for ticket 3");assert.equal(await fill("01"),tint("#3f6fc9",.66,"#ffffff"));
    await btn(1).click();assert.equal(await fill("07"),tint("#23a3a6",.66,"#ffffff"),"新竹縣 35.55% for ticket 1");
    await btn("lead").click();assert.deepEqual(await pressed(),["true","false","false","false"]);
    assert.equal(await fill("01"),"rgb(46, 154, 90)","back to the leading ticket");assert.equal(await page.locator(".pc-table .pc-on").count(),0);
@@ -109,7 +109,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await hemi.getAttribute("aria-hidden"),"true");
    assert.equal(await hemi.locator("circle").count(),113,"113 seats");
    assert.deepEqual(await hemi.locator("g[data-party]").evaluateAll(gs=>gs.map(g=>[g.dataset.party,g.getAttribute("fill"),g.querySelectorAll("circle").length])),
-    [["中國國民黨","#2f5ea8",52],["民主進步黨","#2e9a5a",51],["台灣民眾黨","#23a3a6",8],["無","#7b848b",2]],"seat colours 52/51/8/2");
+    [["中國國民黨","#3f6fc9",52],["民主進步黨","#2e9a5a",51],["台灣民眾黨","#23a3a6",8],["無","#7b848b",2]],"seat colours 52/51/8/2");
    assert.ok((await hemi.textContent()).includes("過半 57 席"),"majority line labelled");
    const xs=await hemi.locator("circle").evaluateAll(cs=>cs.map(c=>+c.getAttribute("cx")));
    assert.ok(xs.slice(0,52).reduce((a,b)=>a+b,0)<0&&xs.slice(-10).every(x=>x>0),"seats fill from the left in composition order");
@@ -131,7 +131,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await tiles.getAttribute("aria-hidden"),"true");
    assert.equal(await tiles.locator(".tile").count(),113,"113 tiles");
    const tileCols=await tiles.locator(".tile").evaluateAll(a=>{const m={};for(const x of a){const c=x.style.backgroundColor;m[c]=(m[c]||0)+1}return m});
-   assert.deepEqual(tileCols,{"rgb(47, 94, 168)":52,"rgb(46, 154, 90)":51,"rgb(35, 163, 166)":8,"rgb(123, 132, 139)":2},"tiles coloured 52/51/8/2");
+   assert.deepEqual(tileCols,{"rgb(63, 111, 201)":52,"rgb(46, 154, 90)":51,"rgb(35, 163, 166)":8,"rgb(123, 132, 139)":2},"tiles coloured 52/51/8/2");
    const groups=await tiles.locator(".tg").evaluateAll(a=>a.map(g=>[g.querySelector(".tg-n").textContent,g.querySelectorAll(".tile").length]));
    assert.equal(groups.length,25,"22 counties, two indigenous races, party list");
    assert.deepEqual(groups.slice(0,3),[["臺北市",8],["新北市",12],["臺中市",8]]);assert.deepEqual(groups.slice(-3),[["平地原住民",3],["山地原住民",3],["全國不分區",34]]);
