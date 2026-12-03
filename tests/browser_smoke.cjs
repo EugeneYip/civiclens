@@ -553,6 +553,15 @@ const assert = require("node:assert/strict");
    for(const bad of ["02-council-6-5","02-council-6-5,02-council-9-1"]){await bp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6&view=compare&compare="+bad+"#directory",{waitUntil:"networkidle"});await bp.locator("#person-02-council-6-5").waitFor();
     assert.equal(await bp.locator("#compare-count").textContent(),"0",bad+": no comparison");assert.equal(new URL(bp.url()).searchParams.get("view"),null,bad+": the candidate list")}
    await bp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6&view=compare&compare=02-council-6-5,02-council-6-2#directory",{waitUntil:"networkidle"});await bp.locator(".compare-sec").first().waitFor();
+   // A candidate or comparison named in the address (without a #fragment) is scrolled to two frames after it is drawn;
+   // scrolled in the same frame, the sections below counted as moved (0.08 to 0.93 at 390px).
+   {const sx=await browser.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true});
+    for(const [q,sel] of [["?county=01&office=chief&candidate=01-chief-5","#person-01-chief-5"],["?county=13&office=council&district=3&view=compare&compare=13-council-3-1,13-council-3-2","#explorer"]]){
+     const sp=await sx.newPage();sp.on("pageerror",e=>errors.push(String(e)));await sp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+     await sp.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+     await sp.goto("http://127.0.0.1:8765/"+q,{waitUntil:"networkidle"});await sp.waitForFunction(s=>{const e=document.querySelector(s);if(!e)return false;const t=e.getBoundingClientRect().top;return t>=0&&t<innerHeight/3},sel,{timeout:8000});await sp.waitForTimeout(800);
+     const ls=await sp.evaluate(()=>__ls);assert.ok(ls<0.01,q+": no layout shift on the way to the target ("+ls.toFixed(4)+")");await sp.close()}
+    await sx.close()}
    assert.equal(await bp.evaluate(()=>document.documentElement.style.scrollPaddingBottom),"","no room is kept for the bar in the compare view");
    const lv=await bp.evaluate(()=>[...document.querySelectorAll("#explorer :is(h3,h4,h5,h6)")].map(h=>+h.tagName[1]));
    assert.ok(lv[0]===3&&lv.length>8&&lv.slice(1).every((n,i)=>n>=4&&n<=lv[i]+1),"compare headings nest under the directory title: "+lv.join(""));
