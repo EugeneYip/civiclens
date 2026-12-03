@@ -191,7 +191,7 @@ const assert = require("node:assert/strict");
   await wh.getByText("加速劉厝、湖子內等新徵收區公共建設推展",{exact:true}).waitFor();
   await page.goto("http://127.0.0.1:8765/#referendum",{waitUntil:"networkidle"});
   {// external images are blocked in this test, so every hearing thumbnail fails: each is removed and the dark play button stays
-   const hb=page.locator("#referendum details",{hasText:"意見發表會"}).first();await hb.locator("summary").click();await page.locator(".ref-play").first().scrollIntoViewIfNeeded();
+   const hb=page.locator("#referendum details",{hasText:/意見發表會（\d+ 場）/}).first();await hb.locator("summary").click();await page.locator(".ref-play").first().scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>document.querySelectorAll(".ref-play img.video-thumb").length===0,null,{timeout:5000});
    assert.equal(await page.locator(".ref-play .video-play-icon").count(),5,"five play buttons remain");await hb.locator("summary").click()}
   const ref=page.locator("#referendum");
@@ -202,7 +202,7 @@ const assert = require("node:assert/strict");
   assert.equal(await ref.locator(".ref-hearing").count(),5);
   await ref.locator("summary",{hasText:"理由書全文"}).click();
   await ref.getByText(/^綜上，提高核能占比以廢除非核家園的能源政策/).waitFor();
-  assert.equal(await ref.locator("details.ref-block",{hasText:"意見發表會"}).evaluate(d=>d.open),false,"hearings folded in the archive");assert.ok((await ref.locator(".ref-outcome").textContent()).includes("投票結果：通過"),"referendum section opens with the CEC outcome");
+  assert.equal(await ref.locator("details.ref-block",{hasText:/意見發表會（\d+ 場）/}).evaluate(d=>d.open),false,"hearings folded in the archive");assert.ok((await ref.locator(".ref-outcome").textContent()).includes("投票結果：通過"),"referendum section opens with the CEC outcome");
   await ref.locator("summary",{hasText:"正反方意見發表會"}).click();
   await ref.locator(".ref-play").first().click();
   assert.ok(/^https:\/\/www\.youtube-nocookie\.com\/embed\/-_5M7gAlFFM/.test(await ref.locator("iframe.video-frame").first().getAttribute("src")),"referendum hearing plays in-site");
