@@ -243,6 +243,9 @@ const assert = require("node:assert/strict");
   await page.goto("http://127.0.0.1:8765/districts.html?county=04",{waitUntil:"networkidle"});
   assert.equal(await page.locator("a[href^=\"gazettes.html?county=04&office=council&doc=\"]").count(),13);
   assert.equal(await page.locator("a[href^=\"results.html?county=04&office=council&district=\"]").count(),await page.locator(".district-card").count(),"every district links to its results");
+  {// the address follows the chosen 縣市, as on the results page and the gazette reader, so a reload or a shared link shows it (V0.1.170)
+   await page.selectOption("#county","13");await page.waitForFunction(()=>new URLSearchParams(location.search).get("county")==="13");assert.match(await page.locator("#summary").textContent(),/^屏東縣/);
+   await page.goto("http://127.0.0.1:8765/districts.html?county=04",{waitUntil:"networkidle"});await page.locator(".district-won").first().waitFor()}
   {// elected councillors per district, from the snapshot the results page also reads; counts equal each district's seats
    await page.locator(".district-won").first().waitFor();assert.ok(await page.locator("#won-note").isVisible());
    const snap=JSON.parse(require("fs").readFileSync(__dirname+"/../data/results-snapshot.json","utf8")).races,dist=JSON.parse(require("fs").readFileSync(__dirname+"/../data/council-districts.json","utf8")).counties.find(c=>c.code==="04").districts;
@@ -341,7 +344,7 @@ const assert = require("node:assert/strict");
     await sp.locator(".rm-inset-label").first().waitFor({state:"attached"});assert.ok(await sp.evaluate(()=>[...document.querySelectorAll(".rm-inset-label")].every(t=>parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=9)),"inset labels render at 9px or more");
     await sp.addStyleTag({content:"*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}"});
     assert.ok(await sp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"home at 320 has no sideways scroll with text spacing");await sp.close()}
-   await lp.emulateMedia({media:"print"});assert.deepEqual(await lp.evaluate(()=>[getComputedStyle(document.querySelector("#directory")).minHeight,getComputedStyle(document.querySelector("[data-theme-toggle]")).display]),["0px","none"],"print drops the reserved height and the mode switch");await lp.emulateMedia({media:"screen"});
+   await lp.emulateMedia({media:"print"});assert.deepEqual(await lp.evaluate(()=>[getComputedStyle(document.querySelector("#directory")).minHeight,getComputedStyle(document.querySelector("[data-theme-toggle]")).display,getComputedStyle(document.querySelector("#statistics tfoot")).display,getComputedStyle(document.querySelector("#statistics table")).breakInside]),["0px","none","table-row-group","avoid"],"print drops the reserved height and the mode switch; the statistics total prints once and the table stays on one page");await lp.emulateMedia({media:"screen"});
    {const win=new Set(JSON.parse(require("fs").readFileSync(require("path").join(__dirname,"../data/results-map.json"),"utf8")).counties.map(c=>c.leader?.photo).filter(Boolean));assert.ok(rq.filter(u=>u.includes("candidate-photos")).every(u=>win.has(u.split("/").pop().replace(".webp",""))),"only the 22 winners' photos load at the top of the home page")}
    assert.equal(rq.filter(u=>/national-roster-supplement|published-roster|data\/gazettes\.json|council-districts/.test(u)).length,0,"the directory's data waits until the section nears the screen");
    assert.equal(await lp.locator("#directory .data-note").evaluate(e=>getComputedStyle(e).visibility),"hidden","the directory note is not painted mid-way down the held space");

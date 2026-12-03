@@ -673,6 +673,9 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.equal(await page.evaluate(()=>Math.round(scrollY)),0,"loaded without scrolling");
    await page.evaluate(()=>{document.getElementById("main").classList.add("loading");document.getElementById("term11").classList.add("t11-wait")});await page.emulateMedia({media:"print"});
    assert.deepEqual(await page.evaluate(()=>[getComputedStyle(document.getElementById("term11")).minHeight,getComputedStyle(document.querySelector(".pc-side")).minHeight]),["0px","0px"],"reserved heights do not print");
+   // A table's 合計 row prints once, at its end, not again at the foot of each page the table runs onto (on a page holding
+   // only the header it read as a total of nothing); short tables stay on one page; the contents list is left off (V0.1.170).
+   assert.deepEqual(await page.evaluate(()=>[[...document.querySelectorAll("tfoot")].every(f=>getComputedStyle(f).display==="table-row-group"),getComputedStyle(document.querySelector(".comp-table")).breakInside,getComputedStyle(document.querySelector(".t11-seats")).breakInside,getComputedStyle(document.querySelector(".toc")).display]),[true,"avoid","avoid","none"],"totals print once; short tables are kept whole; no contents list on paper");
    await ctx.close()}
   console.log("history smoke ok");
  }catch(e){console.error(e);process.exitCode=1}finally{await browser.close()}
