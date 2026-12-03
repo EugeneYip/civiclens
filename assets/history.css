@@ -63,7 +63,7 @@
 .hc-fig{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .hc-pct{font-size:30px;font-weight:800;line-height:1.1}
 .hc-votes{font-size:15px;font-weight:650}
-.hc-bar{position:relative;display:flex;height:10px;border-radius:5px;background:var(--h-track);overflow:hidden}
+.hc-bar{position:relative;display:flex;height:10px;border-radius:5px;background:var(--card);box-shadow:inset 0 0 0 1px var(--field-line);overflow:hidden}
 .hc-bar>span{display:block;flex:none;height:100%}
 .hc-stack>span+span{box-shadow:inset 1px 0 0 var(--card)}
 .hc-bar>.hc-half{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--card)}
@@ -90,7 +90,7 @@
 .tk-v{font-size:14px;white-space:nowrap}
 .tk-v b{font-size:18px}
 .tk-pct{font-size:26px;font-weight:800;line-height:1.1}
-.tk-bar{height:10px;border-radius:5px;background:var(--h-track);overflow:hidden}
+.tk-bar{height:10px;border-radius:5px;background:var(--card);box-shadow:inset 0 0 0 1px var(--field-line);overflow:hidden}
 .tk-bar span{display:block;height:100%}
 @media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
  .tk-names.has-ph{grid-template-columns:repeat(2,minmax(0,max-content));column-gap:16px}
@@ -125,7 +125,7 @@
 .pc-map .pm-lg-t{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}
 .pm-key{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px}
 .pm-key li{display:flex;align-items:baseline;line-height:1.45}
-.pm-key .sw{transform:translateY(1px)}
+.pm-key .sw{transform:translateY(1px);box-shadow:inset 0 0 0 1px var(--field-line)}
 .pm-scale{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;font-size:11.5px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
 .pm-scale li{display:flex;flex-direction:column;gap:3px;min-width:0}
 .pm-step{display:block;height:12px;border-radius:3px}
@@ -351,6 +351,13 @@
    320–1920px; on phones it varies a little with the width), so the content below does not jump. The map keeps
    its drawing's proportions (viewBox 360×482). main.pre-county (a county in the address) also keeps room for
    that county's summary above the county table. */
+/* Entering by a #fragment (e.g. ?county=16#regional from the results page) lands mid-page, where no reserved height
+   fits every county: the sections and footer then stay invisible until the data arrive and appear in place, in the
+   same task as the scroll back to the fragment, with a fixed 「讀取資料…」 line meanwhile (it had moved 0.21). If the
+   script never runs, they show after 4 seconds (V0.1.160). */
+main.loading.pre-jump>*,main.loading.pre-jump~footer{visibility:hidden;animation:reveal 0s 4s forwards}
+main.loading.pre-jump::after{content:"讀取資料…";position:fixed;left:0;right:0;top:45%;text-align:center;font-size:14px;color:var(--muted);animation:conceal 0s 4s forwards}
+@keyframes conceal{to{visibility:hidden}}
 .loading #pc-map .pm-draw::before{content:"";display:block;max-width:360px;aspect-ratio:360/482;max-height:60vh;margin:0 auto}
 .loading #key{min-height:234px}
 .loading #pres-tickets{min-height:283px}
@@ -470,7 +477,7 @@
 .bp-dl .bp-list{margin:0;padding-left:1.1em}
 .bp-dl .bp-list li.bp-wh{margin-left:-1.1em}
 .result-card .bp-nom .bp-ly{font-size:13px;margin:3px 0 0}
-.result-card .bp-nom .bp-link a{min-height:36px;font-size:13px}
+.result-card .bp-nom .bp-link a{font-size:13px}
 /* 影音與公投 */
 .tv-list{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:8px}
 .tv{border:1px solid var(--line);border-radius:10px;padding:8px 12px 2px;min-width:0;display:flex;flex-direction:column}
@@ -521,4 +528,4 @@
 /* Map shapes are links that show their own hover, focus and selected states; the browser's tap flash (a box over the shape's bounding rectangle, covering its neighbours) adds nothing. */svg a{-webkit-tap-highlight-color:transparent}
 /* Forced colours (Windows 對比佈景主題): the browser keeps the map colours, so the party swatches and bars that key them keep
    theirs too (otherwise they vanish); a selected button would look like the others, so it takes the system highlight. */
-@media(forced-colors:active){.sw,.hc-bar>span,.tk-bar span,.tile{forced-color-adjust:none}.tile-go:hover{outline-color:CanvasText}.result-table td.share{forced-color-adjust:none;color:CanvasText;border-color:CanvasText;background-color:transparent;background-image:linear-gradient(CanvasText,CanvasText),linear-gradient(GrayText,GrayText)}.pm-views button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}}
+@media(forced-colors:active){.sw,.hc-bar>span,.tk-bar span,.tile{forced-color-adjust:none}.hc-bar,.tk-bar{outline:1px solid CanvasText}.tile-go:hover{outline-color:CanvasText}.result-table td.share{forced-color-adjust:none;color:CanvasText;border-color:CanvasText;background-color:transparent;background-image:linear-gradient(CanvasText,CanvasText),linear-gradient(GrayText,GrayText)}.pm-views button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}}

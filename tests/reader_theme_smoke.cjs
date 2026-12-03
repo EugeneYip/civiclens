@@ -189,6 +189,22 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.equal(await p.locator("main[data-loading]").count(),0,path+": released after the first drawing");
    const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the results page loads ("+ls.toFixed(4)+")");
    await ctx.close()}
+  // 2024 record page entered by a #fragment (V0.1.160): the results page links to ?county=NN#regional, the home page to
+  // #term11 and #media. Reserved heights cannot fit every county mid-page, so the page stays invisible until the data
+  // arrive (main.pre-jump) and then appears in place, scrolled to the fragment (it had moved 0.21 at 390px).
+  for(const [w,path,id] of [[390,"history-2024.html?county=16#regional","regional"],[390,"history-2024.html#sources","sources"],[390,"history-2024.html#media","media"],[390,"history-2024.html#legislators","legislators"],[1280,"history-2024.html?county=02#regional","regional"]]){
+   const ctx=await browser.newContext({viewport:{width:w,height:844}});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   let release;const gate=new Promise(f=>release=f);
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/\/data\/[^?]*\.json/.test(u))await gate;return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.goto(BASE+path,{waitUntil:"domcontentloaded"});await p.waitForTimeout(400);
+   const held=await p.evaluate(id=>({jump:document.querySelector("main").classList.contains("pre-jump"),target:getComputedStyle(document.getElementById(id)).visibility,line:getComputedStyle(document.querySelector("main"),"::after").content}),id);
+   assert.ok(held.jump&&held.target==="hidden"&&held.line.includes("讀取"),path+" at "+w+": page held while loading "+JSON.stringify(held));
+   release();await p.waitForLoadState("networkidle");await p.waitForFunction(()=>!document.querySelector("main").classList.contains("loading"));await p.waitForTimeout(600);
+   const at=await p.evaluate(id=>({top:document.getElementById(id).getBoundingClientRect().top,end:Math.abs(scrollY+innerHeight-document.scrollingElement.scrollHeight)<2}),id);
+   assert.ok(at.top>-2&&(at.top<80||at.end),path+" at "+w+": lands on the fragment (or the end of the page) "+JSON.stringify(at));
+   const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the 2024 page loads ("+ls.toFixed(4)+")");
+   await ctx.close()}
   // Without JavaScript: the mode switch (which needs it) is hidden, no 「讀取…」 placeholder or empty filter is left on
   // screen, the page says what needs JavaScript and links the official source, and no tall blank area is reserved.
   {const ctx=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
