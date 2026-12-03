@@ -472,6 +472,38 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
     const y=await hp.evaluate(()=>({over:document.documentElement.scrollWidth-document.documentElement.clientWidth?[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+1).slice(-3).map(e=>e.tagName+"."+e.className):0,names:[...document.querySelectorAll(".tk-name,.pcard-cn")].filter(e=>__lines(e)!==1).map(e=>e.textContent)}));
     assert.deepEqual(y,{over:0,names:[]},"2024 page at "+tag+": "+JSON.stringify(y));
     await ctx.close()}}
+  // Readers' own text sizes (V0.1.177). With the browser's minimum font size at 20px (a real Chromium preference, set in
+  // a temporary profile), header titles and links, party names, the section links and source links break only between
+  // words, and wrapped links have line heights that follow the font size; a phone at 200% zoom (195px) fits every page.
+  {const os=require("node:os"),path=require("node:path");
+   const split=()=>{window.__split=root=>{const out=[],rg=document.createRange(),SP=/\s/,CLOSE=/[）」』】〉》、，。：；！？)\]]/,OPEN=/[（「『【〈《(\[]/;
+     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t;
+     while((t=w.nextNode())){if(t.parentElement.closest(".sr-only,.sr,.visually-hidden"))continue;const lh=parseFloat(getComputedStyle(t.parentElement).fontSize)*0.6;let prev=null;
+      for(let i=0;i<t.data.length;i++){const ch=t.data[i];if(SP.test(ch)){prev=null;continue}rg.setStart(t,i);rg.setEnd(t,i+1);const q=rg.getBoundingClientRect();if(!q.width)continue;
+       if(prev&&q.top-prev.top>lh&&!CLOSE.test(prev.ch)&&!OPEN.test(ch))out.push(t.data.slice(Math.max(0,i-4),i)+"|"+t.data.slice(i,i+4));prev={ch,top:q.top}}}
+     for(const s of root.querySelectorAll(".pw,.nw")){const tops=[...s.getClientRects()].filter(q=>q.width>1).map(q=>q.top);if(tops.length>1&&Math.max(...tops)-Math.min(...tops)>parseFloat(getComputedStyle(s).fontSize)*0.6)out.push(s.textContent)}
+     return out}};
+   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"civiclens-minfont-"));
+   try{fs.mkdirSync(path.join(dir,"Default"));fs.writeFileSync(path.join(dir,"Default","Preferences"),JSON.stringify({webkit:{webprefs:{minimum_font_size:20,minimum_logical_font_size:20}}}));
+    const ctx=await chromium.launchPersistentContext(dir,{executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true,args:["--no-sandbox"],viewport:{width:390,height:844},isMobile:true});
+    try{const probe=await open(ctx,"404.html");const applied=await probe.evaluate(()=>parseFloat(getComputedStyle(document.querySelector(".nf-links li>span")).fontSize)>=20);await probe.close();
+     if(!applied)console.log("minimum font size: preference not applied by this browser, checks skipped");
+     else{for(const path of ["results.html","districts.html","gazettes.html","history-2024.html","404.html"]){const p=await open(ctx,path);await p.evaluate(split);
+       const r=await p.evaluate(()=>[...document.querySelectorAll("header strong,header a")].flatMap(e=>__split(e)));
+       assert.deepEqual(r,[],path+" at a 20px minimum font size: header words stay whole");await p.close()}
+      const home=await open(ctx,"index.html?county=63");await home.evaluate(split);
+      const h=await home.evaluate(()=>{const rel=s=>[...document.querySelectorAll(s)].filter(e=>parseFloat(getComputedStyle(e).lineHeight)<parseFloat(getComputedStyle(e).fontSize)*1.15).map(e=>e.textContent.slice(0,12));
+       return {split:[...document.querySelectorAll(".shell>nav a,.seat-p,.cs-p,.ref-sources a,.reader-link")].flatMap(e=>__split(e)),
+        stack:rel(".ref-links a,.profile-fields a,.explorer-links a,.t11-law .small a,.compare-card a")}});
+      assert.deepEqual(h,{split:[],stack:[]},"home at a 20px minimum font size: "+JSON.stringify(h))}}
+    finally{await ctx.close()}}
+   finally{fs.rmSync(dir,{recursive:true,force:true})}
+   const ctx=await browser.newContext({viewport:{width:195,height:422},isMobile:true,hasTouch:true});
+   for(const path of ["index.html?county=63","results.html","results.html?county=63&office=council&district=1","districts.html","gazettes.html","gazettes.html?county=63&office=council","history-2024.html","404.html"]){
+    const p=await open(ctx,path);if(path.startsWith("index")){await p.evaluate(()=>document.getElementById("directory").scrollIntoView());await p.locator(".person-toggle").first().waitFor();await p.waitForLoadState("networkidle")}
+    const over=await p.evaluate(()=>{const W=document.documentElement.clientWidth;return document.documentElement.scrollWidth-W>1?[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>W+1).slice(-3).map(e=>e.tagName+"."+e.className):0});
+    assert.equal(over,0,path+" at 195px (a phone at 200% zoom) fits the screen: "+JSON.stringify(over));await p.close()}
+   await ctx.close()}
   assert.deepEqual(errors,[],"no page or console errors");
   console.log("reader theme smoke ok");
  }finally{await browser.close()}

@@ -18,6 +18,9 @@
  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function sv(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
  const sr=t=>el("span","sr",t);
+ // Summaries and 44px links are flex boxes, whose own text scripts/phrase.js leaves alone (it would break between any
+ // two characters: 候選｜人 at 195px); in one span inside, it breaks between words (V0.1.177).
+ function spanned(tag,text){const e=el(tag);e.append(el("span",null,text));return e}
  function sw(p){const s=el("span","sw");s.style.background=col(p);s.setAttribute("aria-hidden","true");return s}
  // Swatch and party name stay on one line; names of six or more characters may break once, at the word boundary
  // nearest the middle (台灣團結｜聯盟), never inside a word or between the swatch and the name. The break is a CSS zero-width
@@ -31,7 +34,10 @@
  function party(p){const s=el("span","pty");s.append(pn(p));return s}
  // Candidate names: names with a separator (米甘幹．理佛克, 鄭天財 Sra‧Kacaw) break only after the separator or at
  // a space, never inside a word; other names keep the table's normal wrapping.
- function cname(n,cls="cn"){const s=el("span",cls);if(!/[．‧・·]/.test(n)){s.textContent=n;return s}
+ // With whole set (district cards, bulletin panel titles), a name of up to five Han characters is one word span, so
+ // a larger text size moves it to its own line rather than breaking it (吳｜思瑤 at 195px; V0.1.177); scripts/phrase.js
+ // leaves a .pw span as it is.
+ function cname(n,cls="cn",whole=false){const s=el("span",cls);if(!/[．‧・·]/.test(n)){if(whole&&/^[㐀-鿿豈-﫿]{2,5}$/.test(n))s.append(el("span","pw",n));else s.textContent=n;return s}
   let prev=false;for(const t of n.match(/[^．‧・·\s]+[．‧・·]*|[．‧・·]+|\s+/g)){if(/^\s+$/.test(t)){s.append(t);prev=false;continue}if(prev)s.append(el("span","zb"));s.append(el("span","nw",t));prev=true}
   return s}
  // Photos (data/people-2024-photos.json, from Wikimedia Commons; credits in the sources section). alt="" because
@@ -110,7 +116,9 @@
   for(const t of P.national.tickets){
    const li=el("li","ticket"),top=el("div","tk-top"),names=el("div","tk-names"+(PHOTOS.ticket?" has-ph":"")),pp=el("p","tk-party"),votes=el("p","tk-votes"),v=el("span","tk-v"),gauge=el("div","tk-bar"),fill=el("span");
    top.append(el("span","tk-no",t.number+"號"));if(t.elected)top.append(el("span","tag tag-el","當選"));
-   for(const [role,who] of [["總統",t.president],["副總統",t.vice]]){const d=el("p","tk-person");if(PHOTOS.ticket)d.append(photo(who,true));d.append(el("span","tk-role",role),el("span","tk-name",who));names.append(d)}
+   // Role and name sit in one box beside the photo, so at a larger text size the box moves under the photo as a whole
+   // instead of the name breaking (侯友｜宜 at 130% on a 360px phone; V0.1.177).
+   for(const [role,who] of [["總統",t.president],["副總統",t.vice]]){const d=el("p","tk-person"),id=el("span","tk-id");if(PHOTOS.ticket)d.append(photo(who,true));id.append(el("span","tk-role",role),el("span","tk-name",who));d.append(id);names.append(d)}
    pp.append(party(t.party));v.append(el("b",null,num(t.votes))," 票");votes.append(v,el("span","tk-pct",pct(t.percent)));
    gauge.setAttribute("aria-hidden","true");fill.style.width=t.percent+"%";fill.style.background=col(t.party);gauge.append(fill);
    li.style.setProperty("--pc",col(t.party));li.append(top,names,pp,votes,gauge);ol.append(li)}
@@ -120,7 +128,7 @@
  function leader(c){const m=Math.max(...c.tickets.map(t=>t.votes)),top=c.tickets.filter(t=>t.votes===m);return top.length===1?top[0]:null}
  const ticketName=t=>t.number+"號 "+t.president+"・"+t.vice;
  // 115年 results of the same county on the results page (縣市長 or 縣市議員).
- function link2026(a,c,office){a.href="results.html?county="+encodeURIComponent(c.code)+"&office="+office;a.textContent="115年"+c.name+(office==="chief"?"長":"議員")+"選舉結果 →"}
+ function link2026(a,c,office){a.href="results.html?county="+encodeURIComponent(c.code)+"&office="+office;a.replaceChildren(el("span",null,"115年"+c.name+(office==="chief"?"長":"議員")+"選舉結果 →"))}
  let PRES=null;
  function countyTable(P){
   const head=$("pc-head"),body=$("pc-rows");head.replaceChildren(head.firstElementChild);body.replaceChildren();
@@ -323,9 +331,9 @@
  function tally(rows){const m=new Map();for(const r of rows)for(const c of r.candidates)if(c.elected)m.set(c.party,(m.get(c.party)||0)+1);return m}
  // District cards: h4 under 區域立法委員 when one county is shown, h5 under each county's h4 when all are shown.
  function district(r,only,level){
-  const card=el("div","dist"),h=el(level,"dist-h","第"+r.number+"選舉區"),w=r.candidates.find(c=>c.elected),line=el("p","dw"),d=el("details"),sum=el("summary",null,"全部 "+r.candidates.length+" 位候選人與投票概況"),st=el("dl","stats small");
+  const card=el("div","dist"),h=el(level,"dist-h","第"+r.number+"選舉區"),w=r.candidates.find(c=>c.elected),line=el("p","dw"),d=el("details"),sum=spanned("summary","全部 "+r.candidates.length+" 位候選人與投票概況"),st=el("dl","stats small");
   card.id="d-"+r.county+"-"+r.number;if(only)h.append(sr("，"),el("span","dist-one","全"+r.county_name.slice(-1)+"為一選舉區"));
-  const who=el("span","dw-who"),fig=el("span","dw-n");who.append(cname(w.name,"dw-name"),sr("，"),party(w.party));fig.append(el("span","dw-v",num(w.votes)+" 票"),sr("，"),el("span","dw-p",pct(w.percent)));
+  const who=el("span","dw-who"),fig=el("span","dw-n");who.append(cname(w.name,"dw-name",true),sr("，"),party(w.party));fig.append(el("span","dw-v",num(w.votes)+" 票"),sr("，"),el("span","dw-p",pct(w.percent)));
   line.append(el("span","tag tag-el","當選"),who,fig);
   stats(st,r);d.append(sum,candTable(r.candidates,r.county_name+"第"+r.number+"選舉區各候選人得票"),st);
   // The county's bulletin file loads when the expansion first opens (once per county; see load()).
@@ -475,7 +483,7 @@
  const wait=b=>b.replaceChildren(el("p","bp-wait","讀取公報資料…"));
  // An optional tail (a count) is kept whole and may only move to its own line.
  const what=(t,who,tail)=>{const w=el("span","bp-what",t);if(tail)w.append(el("span","zb"),tail);return who?[sr(who+"："),w]:[w]};
- function candSummary(s,c){const l=el("span","bp-sl");l.append(el("span","bp-no",c.number+"號"),sr(" "),cname(c.name,"bp-name"));if(c.elected)l.append(sr("，"),el("span","tag","當選"));s.append(l,sr("，"),...what("政見、學歷、經歷"))}
+ function candSummary(s,c){const l=el("span","bp-sl");l.append(el("span","bp-no",c.number+"號"),sr(" "),cname(c.name,"bp-name",true));if(c.elected)l.append(sr("，"),el("span","tag","當選"));s.append(l,sr("，"),...what("政見、學歷、經歷"))}
  // One candidate's panel body: 政見, 學歷, 經歷, 政績與政見履行, then the source.
  function candBody(b,rec,o){const people=o.people||[rec];
   b.replaceChildren(...lowNote(rec));if(o.lead)b.append(o.lead);
@@ -492,7 +500,8 @@
  // President: one panel under each ticket for both candidates; 學歷 and 經歷 come from the CEC's bulletin CSV.
  function presidentBulletins(P){
   // Below the three ticket cards, full width, so the long texts read comfortably on wide screens.
-  const box=$("pres-bul");box.replaceChildren();const panels=P.national.tickets.map((t,i)=>{const p=shell("bp-ticket"),l=el("span","bp-sl");l.append(el("span","bp-no",t.number+"號"),sr(" "),el("span","bp-name",t.president+"・"+t.vice));p.s.append(l,sr("："),...what("政見、學歷、經歷"));box.append(p.d);return {...p,t}});
+  // Each name is kept whole and the line may break only after 「・」, as in the key results (欣｜盈 at 195px; V0.1.177).
+  const box=$("pres-bul");box.replaceChildren();const panels=P.national.tickets.map((t,i)=>{const p=shell("bp-ticket"),l=el("span","bp-sl"),bn=el("span","bp-name");bn.append(el("span","nw",t.president),"・",el("span","zb"),el("span","nw",t.vice));l.append(el("span","bp-no",t.number+"號"),sr(" "),bn);p.s.append(l,sr("："),...what("政見、學歷、經歷"));box.append(p.d);return {...p,t}});
   lazy(panels,()=>load("data/bulletins-2024/president.json"),(p,j)=>{
    if(j===null)return missing(p.b,"公報資料尚未收錄");
    const t=p.t,rec=j&&okSource(j.source)&&okFile(j.source.file)&&Array.isArray(j.tickets)&&j.tickets.find(x=>!!x&&x.number===t.number&&okPolicy(x)&&okPerson(x.president)&&okPerson(x.vice)&&same(x.president.name,t.president)&&same(x.vice.name,t.vice)&&count(x.page));
@@ -674,7 +683,7 @@
   for(const e of E)if(!urls.includes(e.source))urls.push(e.source);
   for(const b of t.by_elections)if(!urls.includes(b.source))urls.push(b.source);
   const kidsS=[el("p","note",t.notice),sp];
-  if(urls.length){const d=el("details"),ol=el("ol","src-list");d.append(el("summary",null,"原始資料網址（"+urls.length+" 個）"),ol);for(const u of urls){const li=el("li");li.append(urlOut(u));ol.append(li)}kidsS.push(d)}
+  if(urls.length){const d=el("details"),ol=el("ol","src-list");d.append(spanned("summary","原始資料網址（"+urls.length+" 個）"),ol);for(const u of urls){const li=el("li");li.append(urlOut(u));ol.append(li)}kidsS.push(d)}
   src.replaceChildren(...kidsS);
   $("t11-body").replaceChildren(top,h3("t11-chg-h","選後異動"),box,h3("t11-26-h","當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"之現任立委"),b26,src);
   // fit() again once phrase.js has marked the word breaks (its observer runs after this task).
@@ -694,15 +703,18 @@
  // Photo credits, in the order the photos appear on the page.
  function photoCredits(j){const box=$("ph-credits"),list=$("ph-list");list.replaceChildren();
   if(!PHOTOS.used.length){box.hidden=true;return}
-  $("ph-notice").textContent=j.notice;$("ph-sum").textContent="照片來源（"+PHOTOS.used.length+" 張）";
-  for(const name of PHOTOS.used){const x=PHOTOS.by.get(name),li=el("li"),a=el("a",null,x.commons_file+"\u00a0↗");a.href=x.commons_page;a.target="_blank";a.rel="noopener noreferrer";
+  $("ph-notice").textContent=j.notice;$("ph-sum").replaceChildren(el("span",null,"照片來源（"+PHOTOS.used.length+" 張）"));
+  for(const name of PHOTOS.used){const x=PHOTOS.by.get(name),li=el("li"),a=el("a");
+   // A file name has no break opportunity of its own (Eric_Chu_Chopped_2017.pn｜g at 150%): one after each underscore
+   // (span.zb, a zero-width space with no alternative text), the text unchanged (V0.1.177).
+   x.commons_file.split(/(?<=_)/).forEach((w,i,all)=>{a.append(i===all.length-1?w+"\u00a0↗":w);if(i<all.length-1)a.append(el("span","zb"))});a.href=x.commons_page;a.target="_blank";a.rel="noopener noreferrer";
    li.append(el("b",null,x.person),"：作者 "+x.author+"；授權 ");
    const lic=x.license==="Attribution"?"Attribution（須標示作者）":x.license;
    if(x.license_url){const l=el("a",null,lic+"\u00a0↗");l.href=x.license_url;l.target="_blank";l.rel="noopener noreferrer";li.append(l)}else li.append(lic);
    li.append("；檔案 ",a);list.append(li)}
   box.hidden=false}
  function sources(d){const f=d.source.files,list=$("src-list");list.replaceChildren();
-  $("src-count").textContent="本頁使用 "+f.length+" 個檔案。";$("src-sum").textContent="原始資料檔網址（"+f.length+" 個）";
+  $("src-count").textContent="本頁使用 "+f.length+" 個檔案。";$("src-sum").replaceChildren(el("span",null,"原始資料檔網址（"+f.length+" 個）"));
   for(const x of f){const li=el("li");li.append(urlOut(x.url));list.append(li)}}
 
  // Key results at the top, from the same data: the elected ticket, and the seats by party in seat order.
@@ -723,7 +735,10 @@
   for(const r of comp){const li=el("li"),seg=el("span"),n=el("span","hc-s");n.append(el("b",null,num(r.total))," 席");li.append(pn(r.party),n);list.append(li);
    seg.style.width=(r.total/total*100).toFixed(3)+"%";seg.style.background=col(r.party);sbar.append(seg)}
   mark.style.left=(half/total*100).toFixed(3)+"%";sbar.append(mark);
-  sfoot.append(el("span","nw","區域 "+sum("regional")+"・原住民 "+sum("indigenous")+"・不分區 "+sum("party_list")),"・",el("span","nw","過半 "+num(half)+" 席"));
+  // The three seat counts move to the next line together, as before, but may break after 「・」 when even a whole line is
+  // too narrow for them (200% text on a 360px phone; V0.1.177).
+  const grp=el("span","hc-grp");grp.append(el("span","nw","區域 "+sum("regional")),"・",el("span","zb"),el("span","nw","原住民 "+sum("indigenous")),"・",el("span","zb"),el("span","nw","不分區 "+sum("party_list")),"・");
+  sfoot.append(grp,el("span","nw","過半 "+num(half)+" 席"));
   b.append(tb,list,sbar,sfoot);
   $("key").append(a,b)}
 

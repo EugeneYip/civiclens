@@ -14,7 +14,7 @@
  --h-map-base:#1b2225;--h-map-top:#ffffff;--h-tie:#56636a}
 [id]{scroll-margin-top:8px}
 /* Header: the database link and the 淺色／深色 switch together at the end; footer: 回首頁 and 自動／淺色／深色. */
-.hd-end{display:flex;align-items:center;gap:10px;min-width:0}
+.hd-end{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1000 1 0;max-width:max-content;margin-left:auto}
 
 @media(max-width:360px){.hd-end{gap:6px}}
 .lede{font-size:14px;color:var(--muted);margin:0 0 12px}
@@ -80,11 +80,13 @@
 .tk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
 .tk-no{font-size:15px;font-weight:800;color:var(--muted)}
 .tk-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
-.result-card .tk-person{margin:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;color:var(--ink)}
-.tk-names.has-ph .tk-person{grid-template-columns:auto minmax(0,1fr);column-gap:9px}
-.tk-names.has-ph .ph{grid-row:1/3}
-.tk-role{font-size:12px;color:var(--muted);line-height:1.4;align-self:end}
-.tk-name{font-size:18px;font-weight:750;line-height:1.35;overflow-wrap:anywhere;align-self:start}
+/* Photo, then the role and name in one box (.tk-id) centred beside it. The box is as wide as the name at least, and moves
+   under the photo when the two no longer fit side by side, so a larger text size never splits a name (侯友｜宜 at 130% on
+   a 360px phone; V0.1.177). Wide screens and the narrowest phones always set the photo above (grid, below). */
+.result-card .tk-person{margin:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:6px 9px;color:var(--ink)}
+.tk-id{display:flex;flex-direction:column;flex:1 1 0}
+.tk-role{font-size:12px;color:var(--muted);line-height:1.4}
+.tk-name{font-size:18px;font-weight:750;line-height:1.35;overflow-wrap:break-word}
 .result-card .tk-party{margin:0;font-size:14px;color:var(--ink)}
 .result-card .tk-votes{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;color:var(--ink);font-variant-numeric:tabular-nums}
 .tk-v{font-size:14px;white-space:nowrap}
@@ -94,8 +96,8 @@
 .tk-bar span{display:block;height:100%}
 @media(min-width:720px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
  .tk-names.has-ph{grid-template-columns:repeat(2,minmax(0,max-content));column-gap:16px}
- .tk-names.has-ph .tk-person{grid-template-columns:minmax(0,1fr)}.tk-names.has-ph .ph{grid-row:auto;margin-bottom:6px}}
-@media(max-width:309px){.tk-names.has-ph .tk-person{grid-template-columns:minmax(0,1fr)}.tk-names.has-ph .ph{grid-row:auto;margin-bottom:6px}}
+ .tk-names.has-ph .tk-person{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.tk-names.has-ph .ph{margin-bottom:6px}}
+@media(max-width:309px){.tk-names.has-ph .tk-person{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.tk-names.has-ph .ph{margin-bottom:6px}}
 
 /* Figures: 有效票, 無效票, 投票數, 選舉人數, 投票率 */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.2em),1fr));gap:6px;margin:10px 0 6px}

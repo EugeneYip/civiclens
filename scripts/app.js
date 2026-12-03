@@ -46,7 +46,7 @@ const settled=k=>{jumpWait.delete(k);const m=document.getElementById('main');if(
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
  function bar(label,n,of){const row=el('div','rl-row');const top=el('div','rl-top');top.append(el('span','rl-label',label),el('span','rl-num',nf.format(n)+'（'+pct(n,of)+'）'));const track=el('div','rl-track');const fill=el('span','rl-fill');fill.style.width=of>0?Math.min(100,n/of*100)+'%':'0';track.append(fill);row.append(top,track);return row}
  function draw(r){refDone=r.status==='complete'&&r.stations.reported===r.stations.total;const done=r.status==='complete'&&r.stations.reported===r.stations.total;box.replaceChildren();
-  const title=el('div','rl-title');const h=el('h3',null,'全國性公投第22案');const more=el('a','small','主文與說明 ↓');more.href='#referendum';title.append(h,more);
+  const title=el('div','rl-title');const h=el('h3',null,'全國性公投第22案');const more=el('a','small');more.append(el('span',null,'主文與說明 ↓'));more.href='#referendum';title.append(h,more);
   const q=el('p','rl-q','你是否支持政府使用「核電」振興經濟，以廢除「非核家園」的能源政策？');
   const head=el('div','rl-head');head.append(el('strong',null,done?'開票完成':'開票中'),(()=>{const x=el('span','small seps'),a=el('span'),b=el('span');a.append('已送投票所 ',el('span','nw',nf.format(r.stations.reported)+'／'+nf.format(r.stations.total)));b.append((done?'資料時間 ':'更新 ')+new Date(r.published_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).replace(' ','\u00a0')+' 臺灣時間');x.append(a,' ',b);return x})());
   box.append(title,q,head,bar('同意',r.agree,r.valid),bar('不同意',r.disagree,r.valid));
@@ -100,7 +100,7 @@ const settled=k=>{jumpWait.delete(k);const m=document.getElementById('main');if(
   const all=el('option',null,'全國');all.value='all';sel.append(all);for(const [code,name] of names)if(whole(c.counties?.[code])){const o=el('option',null,name);o.value=code;sel.append(o)}
   if(![...sel.options].some(o=>o.value===scope))scope='all';sel.value=scope;top.append(el('h3','rm-title','縣市議員'),lab);
   const head=el('div','rl-head'),body=el('div','cs-body'),link=el('a','reader-link');
-  const show=()=>{const s=scope==='all'?c:c.counties[scope];head.replaceChildren(el('strong',null,'開票完成'),seps(scope==='all'?'全國':names.get(scope),'中選會已標示全部 '+nf.format(s.seats)+' 席當選',nf.format(s.races)+' 個選區'));body.replaceChildren(...seatBody(s));link.textContent=(scope==='all'?'各選區當選人與議員選區地圖':names.get(scope)+'各選區當選人與選區地圖')+' →';link.href='results.html?'+(scope==='all'?'':'county='+scope+'&')+'office=council'};
+  const show=()=>{const s=scope==='all'?c:c.counties[scope];head.replaceChildren(el('strong',null,'開票完成'),seps(scope==='all'?'全國':names.get(scope),'中選會已標示全部 '+nf.format(s.seats)+' 席當選',nf.format(s.races)+' 個選區'));body.replaceChildren(...seatBody(s));link.replaceChildren(el('span',null,(scope==='all'?'各選區當選人與議員選區地圖':names.get(scope)+'各選區當選人與選區地圖')+' →'));link.href='results.html?'+(scope==='all'?'':'county='+scope+'&')+'office=council'};
   sel.addEventListener('change',()=>{scope=sel.value;show()});show();
   box.append(top,head,body,el('p','small','依各當選人之推薦政黨統計，與結果頁「政黨提名與當選席次」相同。'),link);box.hidden=false}
  function load(){if(Date.now()<opening){settled('map');return}Promise.all(['data/taiwan-counties-map.json','data/results-map.json?t='+Date.now()].map(u=>fetch(u,{cache:u.includes('?t=')?'no-store':'default'}).then(r=>r.ok?r.json():Promise.reject()))).then(([g,m])=>{if(!(Object.keys(g.counties||{}).length===22&&Array.isArray(m.counties)&&m.counties.length===22))throw Error('bad data');host.style.minHeight='';draw(g,m)}).catch(()=>{const st=document.getElementById('rm-status');if(st&&!host.querySelector('svg')){const a=st.querySelector('a');if(a)st.replaceChildren('開票資料未能載入；稍後將自動重試，亦可直接查閱 ',a,'。');host.style.minHeight='0'}}).finally(()=>settled('map'))}
@@ -133,7 +133,7 @@ const settled=k=>{jumpWait.delete(k);const m=document.getElementById('main');if(
 // A table that does not fit scrolls inside a region that takes focus (as on the results and 2024 pages); the
 // statistics table fits down to 320px, so it adds a tab stop only when it does not. The markup keeps the stop for
 // browsers without ResizeObserver, and a table that has focus keeps its stop.
-(()=>{if(!window.ResizeObserver)return;const wraps=[...document.querySelectorAll('.tablewrap[role=region]')];if(!wraps.length)return;
+(()=>{if(!window.ResizeObserver)return;const wraps=[...document.querySelectorAll('.tablewrap[role=region],.t11-wrap[role=region]')];if(!wraps.length)return;
  const fit=()=>{for(const w of wraps){w.dataset.label||=w.getAttribute('aria-label');
   if(w.scrollWidth>w.clientWidth+1){w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-label',w.dataset.label)}
   else if(document.activeElement!==w){w.removeAttribute('tabindex');w.removeAttribute('role');w.removeAttribute('aria-label')}}};

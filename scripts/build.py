@@ -1,5 +1,5 @@
 from pathlib import Path
-import json, html
+import json, html, re
 root=Path(__file__).resolve().parents[1]
 d=json.loads((root/'data/election.json').read_text())
 esc=html.escape
@@ -14,6 +14,13 @@ chief_json=json.dumps(chief,ensure_ascii=False,separators=(',',':')).replace('<'
 
 ref=json.loads((root/'data/referendum.json').read_text())
 refres=json.loads((root/'data/referendum-result.json').read_text())
+def announcement_no(no):
+    """「（中選務字第1153150284號）」 is wider than a phone at 200% zoom; it may break after the issuing office's word, nowhere else."""
+    m=re.fullmatch(r'(.+?字)(第\d+號)',no)
+    if not m: return '<span class="nw">（'+esc(no)+'）</span>'
+    return '<span class="nw">（'+esc(m[1])+'</span><span class="nw">'+esc(m[2])+'）</span>'
+
+
 def render_ref(r):
     E=lambda x:esc(str(x))
     import re as _re
@@ -39,7 +46,7 @@ def render_ref(r):
     for p in r['reason']['paragraphs']:
         tag={'heading':'h3','item':'p','para':'p'}[p['kind']]; cls={'heading':'ref-h','item':'ref-item','para':''}[p['kind']]
         o.append(f'<{tag}'+(f' class="{cls}"' if cls else '')+'>'+E(p['text'])+f'</{tag}>')
-    o.append('<p class="small">出處：<span class="nw">中選會'+E(r['announcement']['date'])+'公告</span><span class="nw">（'+E(r['announcement']['no'])+'）</span></p><p class="small">本案由立法院提出，公報未載政府機關意見書；正反雙方意見見「正反方意見發表會」。</p></div></details>')
+    o.append('<p class="small">出處：<span class="nw">中選會'+E(r['announcement']['date'])+'公告</span>'+announcement_no(r['announcement']['no'])+'</p><p class="small">本案由立法院提出，公報未載政府機關意見書；正反雙方意見見「正反方意見發表會」。</p></div></details>')
     # hearings
     o.append('<details class="ref-block"><summary>正反方意見發表會（'+str(len(r['hearings']))+' 場）</summary><p class="small">'+C(r['hearings_note'])+'</p><div class="ref-hearings">')
     for h in r['hearings']:
@@ -59,7 +66,9 @@ def render_ref(r):
     o.append('<div><p class="ref-label">下列情形之一者，公投票無效：</p><ul class="profile-list">'+''.join('<li>'+E(x)+'</li>' for x in r['invalid'])+'</ul></div></div>')
     o.append('<h3 class="ref-h">投票所內注意事項</h3><ul class="profile-list">'+''.join(note(x) for x in r['notes'])+'</ul>')
     o.append('<h3 class="ref-h">罰則摘錄</h3><ul class="profile-list">'+''.join('<li><strong>'+E(x['law'])+'</strong>：'+E(x['text'])+'</li>' for x in r['penalties'])+'</ul><p class="small">'+E(r['penalties_note'])+'</p></details>')
-    o.append('<div class="ref-sources"><p class="small">資料來源（'+'{}年{}月{}日'.format(*(int(x) for x in r['checked_on'][:10].split('-')))+'核對）</p><ul>'+''.join('<li><a href="'+esc(s['url'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+E(s['title'])+'\u00a0↗</a></li>' for s in r['sources'])+'</ul></div>')
+    # The source links are flex boxes (44px targets), which scripts/phrase.js leaves alone; their titles sit in one span
+    # so they break between words (公民投票｜公報) rather than anywhere (案公民投票｜公報 at a larger text size, V0.1.177).
+    o.append('<div class="ref-sources"><p class="small">資料來源（'+'{}年{}月{}日'.format(*(int(x) for x in r['checked_on'][:10].split('-')))+'核對）</p><ul>'+''.join('<li><a href="'+esc(s['url'],quote=True)+'" target="_blank" rel="noopener noreferrer"><span>'+E(s['title'])+'\u00a0↗</span></a></li>' for s in r['sources'])+'</ul></div>')
     return ''.join(o)
 referendum_html=render_ref(ref)
 
@@ -116,14 +125,14 @@ def render_overview():
     return ''.join(o)
 def render_2024():
     p=hist['president']['national'];L=hist['legislators'];comp=L['composition'];d24=hist['vote_date']
-    o=['<div class="sectionhead"><h2 id="y2024-h">'+f'{roc(d24)}年總統副總統及立法委員選舉結果</h2><a class="reader-link" href="history-2024.html">完整紀錄 →</a></div>']
+    o=['<div class="sectionhead"><h2 id="y2024-h">'+f'{roc(d24)}年總統副總統及立法委員選舉結果</h2><a class="reader-link" href="history-2024.html"><span>完整紀錄 →</span></a></div>']
     o.append('<p class="archive-note"><strong>歷史紀錄</strong>'+ymd(d24)+'投票；票數與當選取自中選會選舉資料庫正式結果，本站未作任何估算或補值。</p><div class="y24-grid">')
     # president: tickets in ballot order, neutral bars
     assert sum(t['votes'] for t in p['tickets'])==p['valid'] and p['valid']+p['invalid']==p['ballots']
     o.append('<div class="y24-box"><div class="rl-title"><h3>'+E(hist['president']['name'])+'</h3><a class="small" href="history-2024.html#president">各縣市得票 →</a></div><ol class="y24-tickets">')
     for t in sorted(p['tickets'],key=lambda t:t['number']):
         o.append('<li><div class="rl-top"><span class="rl-label"><span class="y24-no">'+str(t['number'])+'號</span>'+E(t['president'])+'・'+E(t['vice'])+('<span class="elected-tag">當選</span>' if t['elected'] else '')+'</span><span class="rl-num">'+f"{t['percent']:.2f}%"+'</span></div>')
-        o.append('<div class="y24-sub">'+sw(t['party'])+'<span>'+E(pname(t['party']))+'</span><span class="rl-num">'+f"{t['votes']:,}"+' 票</span></div><div class="rl-track" aria-hidden="true"><span class="rl-fill" style="width:'+f"{t['percent']:.2f}"+'%"></span></div></li>')
+        o.append('<div class="y24-sub">'+sw(t['party'])+'<span>'+E(pname(t['party']))+'</span><span class="rl-num">'+f"{t['votes']:,}"+'\u00a0票</span></div><div class="rl-track" aria-hidden="true"><span class="rl-fill" style="width:'+f"{t['percent']:.2f}"+'%"></span></div></li>')
     o.append('</ol><p class="small">有效票 '+f"{p['valid']:,}"+'・無效票 '+f"{p['invalid']:,}"+'・投票率 '+f"{p['turnout']:.2f}%"+'</p></div>')
     # Legislative Yuan: seat bar with a text list
     seats=L['seats'];assert sum(r['regional']+r['indigenous']+r['party_list'] for r in comp)==seats==sum(r['total'] for r in comp)
@@ -145,9 +154,11 @@ def render_2024():
         assert all(area.get(e['name'])==e['ly_area'] and '不分區' not in e['ly_area'] and '原住民' not in e['ly_area'] and cec(e['source']) for e in el)
         t=max(e['published_at'] for e in el);d26=S['election_2026']
         o.append('<p>'+str(int(d26[:4]))+' 年地方選舉中，下列 '+str(len(el))+' 位現任區域立委經中選會計票網站標示當選縣市長（'+E(f'{int(t[5:7])}/{int(t[8:10])} {t[11:16]}')+'）：</p>')
-        o.append('<table class="t11-table"><caption class="sr-only">現任區域立委經標示當選縣市長</caption><thead><tr><th scope="col">姓名</th><th scope="col">現任立委選區</th><th scope="col">'+str(int(d26[:4]))+' 年當選</th></tr></thead><tbody>')
+        # The scroll box holds the table at 195px (a phone at 200% zoom), where its three columns need about 200px; it takes
+        # the table's margins, so the layout is unchanged where the table fits, and scripts/app.js drops its tab stop then.
+        o.append('<div class="t11-wrap" tabindex="0" role="region" aria-label="現任區域立委經標示當選縣市長，可橫向捲動"><table class="t11-table"><caption class="sr-only">現任區域立委經標示當選縣市長</caption><thead><tr><th scope="col">姓名</th><th scope="col">現任立委選區</th><th scope="col">'+str(int(d26[:4]))+' 年當選</th></tr></thead><tbody>')
         for e in el: o.append('<tr><th scope="row" class="t11-n">'+E(e['name'])+'</th><td>'+E(e['ly_area'])+'</td><td><a href="'+esc(e['source'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+E(e['office'])+'<span class="sr-only">（中選會計票網站，另開視窗）</span></a></td></tr>')
-        o.append('</tbody></table>')
+        o.append('</tbody></table></div>')
         law=S['law'];assert '三個月內完成補選投票' in law['text'] and '不足一年時，不予補選' in law['text'] and law['url'].startswith('https://law.moj.gov.tw/')
         o.append('<p>如其立委職務出缺，依公職人員選舉罷免法第73條，區域立委應於出缺之日起三個月內完成補選；所遺任期不足一年時不予補選。補選日期以中選會公告為準，本站將於公告後更新。</p>')
         # The article itself folds away on the home page (the 2024 page shows the same text); the summary above states the rule.

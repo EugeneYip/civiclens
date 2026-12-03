@@ -16,6 +16,13 @@
   const NAMED=new Set(["A","BUTTON","SUMMARY","LABEL","TH","H1","H2","H3","H4","H5","H6","CAPTION","LEGEND"]),CONTROL=new Set(["A","BUTTON","SUMMARY","LABEL","TH"]);
   const done=new WeakSet();
   const LAT=/[A-Za-z]/;
+  // An office name with a bracketed alternative (縣（市）長, 村（里）長, 鄉（鎮、市）民代表) is kept whole: browsers may break after a
+  // closing bracket even under word-break:keep-all, which left 長 alone on the next line at larger text sizes (V0.1.177).
+  // The name has no word boundary inside, and apply() sets it in a no-wrap span; the text itself is unchanged.
+  // Words the dictionary keeps whole that are too long for a narrow column, with the break that reads naturally: as one
+  // word, 中國國民黨 could only be split anywhere (中國國｜民黨) in a two-column seat list at a larger text size (V0.1.177).
+  const SPLIT=new Map([["中國國民黨",["中國","國民黨"]]]);
+  const GLUE=/[㐀-鿿豈-﫿][（(][㐀-鿿豈-﫿、]{1,3}[）)][㐀-鿿豈-﫿]/g;
   const breakable=(a,b)=>!CLOSE.test(b)&&!OPEN.test(a)&&(HAN.test(a)||CLOSE.test(a)||(LAT.test(a)&&HAN.test(b)))&&(HAN.test(b)||OPEN.test(b)||(LAT.test(b)&&HAN.test(a)));
   function skipped(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(SKIP.has(p.nodeName)||p.isContentEditable)return true;return false}
   function named(n,set=NAMED){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(set.has(p.nodeName))return true;return false}
@@ -33,8 +40,9 @@
     const guard=new Set();for(const m of s.matchAll(/「[^「」\s]{2,6}」/g))for(let i=m.index+2;i<m.index+m[0].length-1;i++)guard.add(i);
     // Words the dictionary splits outside quotation marks too (逐筆 comes back as 逐|筆).
     for(const m of s.matchAll(/逐筆|載入/g))guard.add(m.index+1);
+    for(const m of s.matchAll(GLUE))for(let i=m.index+1;i<m.index+m[0].length;i++)guard.add(i);
     const parts=[];let cur="",pos=0;
-    for(const {segment} of seg.segment(s)){if(cur&&!guard.has(pos)&&breakable(cur[cur.length-1],segment[0])){parts.push(cur);cur=segment}else cur+=segment;pos+=segment.length}
+    for(const {segment:g} of seg.segment(s))for(const segment of SPLIT.get(g)||[g]){if(cur&&!guard.has(pos)&&breakable(cur[cur.length-1],segment[0])){parts.push(cur);cur=segment}else cur+=segment;pos+=segment.length}
     parts.push(cur);
     // A last word of one character (黨 in 「台灣麻將最大黨」, 法 in 「…自然法」, 稿 in 「新聞稿 ↗」; closing punctuation and arrows aside)
     // joins the word before it, so a wrapped name never ends with that character alone on its own line.
@@ -42,15 +50,19 @@
     // In a link, button or heading, a name that is a single word (「新聞稿 ↗」, 「公報」) is still set in one word span:
     // links break between any two characters (word-break:normal, for the flex ones left as they are), which split
     // 「新聞｜稿 ↗」 at a line end.
-    if(parts.length<2)return words&&/[㐀-鿿豈-﫿]{2}/.test(s)?parts:null;
+    if(parts.length<2)return words&&/[㐀-鿿豈-﫿]{2}/.test(s)||s.search(GLUE)>-1?parts:null;
     return parts;
   }
+  // A run of text as nodes, with each bracketed office name (GLUE) in a no-wrap span; every new text node is marked done.
+  function glue(s){const f=document.createDocumentFragment();let at=0;
+    for(const m of s.matchAll(GLUE)){if(m.index>at)f.append(s.slice(at,m.index));const w=document.createElement("span");w.className="nw";w.append(m[0]);f.append(w);at=m.index+m[0].length}
+    if(at<s.length)f.append(s.slice(at));for(const c of f.childNodes)done.add(c.nodeType===3?c:c.firstChild);return f}
   function apply(t,parts,boxed){
     if(!t.parentNode)return;
     const f=boxed?document.createElement("span"):document.createDocumentFragment(),words=named(t);
     // A closing arrow (「原始發言 ↗」) stays with the word before it: the space before it sits in a no-wrap span, so the
     // arrow never ends up alone on the last line. The text itself (and so the copied text and the name) is unchanged.
-    parts.forEach((p,i)=>{const m=i===parts.length-1&&/^([\s\S]*\S)(\s+[↗→↓←])$/.exec(p),n=document.createTextNode(m?m[1]:p);done.add(n);let tail=null;
+    parts.forEach((p,i)=>{const m=i===parts.length-1&&/^([\s\S]*\S)(\s+[↗→↓←])$/.exec(p),n=glue(m?m[1]:p);let tail=null;
       if(m){const a=document.createTextNode(m[2]);done.add(a);tail=document.createElement("span");tail.className="nw";tail.appendChild(a)}
       if(words){const w=document.createElement("span");w.className="pw";w.appendChild(n);if(tail)w.appendChild(tail);f.appendChild(w)}
       else{if(i)f.appendChild(document.createElement("wbr"));f.appendChild(n);if(tail)f.appendChild(tail)}});
