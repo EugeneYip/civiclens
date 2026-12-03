@@ -166,13 +166,28 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   // others, so cards do not grow a moment later), the source line sits above the list, and nothing on screen shifts.
   {const ctx=await browser.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();p.on("pageerror",e=>errors.push("districts load: "+String(e)));
    await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/council-districts|results-snapshot/.test(u))await new Promise(f=>setTimeout(f,u.includes("snapshot")?900:300));return r.continue()});
-   await p.addInitScript(()=>{window.__ls=0;window.__first=null;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__ls+=e.value}).observe({type:"layout-shift",buffered:true});
+   await p.addInitScript(()=>{window.__ls=0;window.__first=null;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true});
      new MutationObserver(()=>{const c=document.querySelector(".district-card");if(c&&__first===null)__first=!!c.querySelector(".district-won")}).observe(document,{childList:true,subtree:true})});
    await p.goto(BASE+"districts.html?county=02",{waitUntil:"networkidle"});await p.locator(".district-won").first().waitFor();await p.waitForTimeout(300);
    assert.equal(await p.evaluate(()=>__first),true,"the first drawing of the list already shows the winners");
    const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,"no layout shift while the districts page loads ("+ls+")");
    assert.equal(await p.locator("main[data-loading]").count(),0,"space held for the list is released once it is drawn");
    assert.ok(await p.evaluate(()=>document.querySelector("main>p.district-source").compareDocumentPosition(document.getElementById("districts"))&Node.DOCUMENT_POSITION_FOLLOWING),"source line above the list");
+   await ctx.close()}
+  // Results page loading (V0.1.158): everything whose place depends on the data stays invisible until the first drawing,
+  // with a 「讀取」 line standing in, so nothing on screen moves when the data arrives (it had moved 0.57). Every entry is
+  // summed: under phone emulation Chromium marks shifts in the first half second as following input, which hid this.
+  for(const [w,path] of [[390,"results.html"],[390,"results.html?county=01&office=council&district=1"],[390,"results.html?county=18&office=chief"],[1280,"results.html?county=03&office=council&district=16"]]){
+   const ctx=await browser.newContext({viewport:{width:w,height:844}});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   let release;const gate=new Promise(f=>release=f);
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/\/data\/[^?]*\.json/.test(u))await gate;return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.goto(BASE+path,{waitUntil:"domcontentloaded"});await p.waitForTimeout(400);
+   const held=await p.evaluate(()=>({loading:document.querySelector("main").hasAttribute("data-loading"),stand:getComputedStyle(document.querySelector(".result-main"),"::before").content,party:getComputedStyle(document.getElementById("party-heading")).visibility}));
+   assert.ok(held.loading&&held.stand.includes("讀取")&&held.party==="hidden",path+" at "+w+": data-dependent content held while loading "+JSON.stringify(held));
+   release();await p.waitForLoadState("networkidle");await p.locator("#result-rows tr").first().waitFor();await p.waitForTimeout(500);
+   assert.equal(await p.locator("main[data-loading]").count(),0,path+": released after the first drawing");
+   const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the results page loads ("+ls.toFixed(4)+")");
    await ctx.close()}
   // Without JavaScript: the mode switch (which needs it) is hidden, no 「讀取…」 placeholder or empty filter is left on
   // screen, the page says what needs JavaScript and links the official source, and no tall blank area is reserved.
@@ -253,20 +268,21 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    await ctx.close()}
   // Gazette reader loading: until the index arrives the page holds the space the default 縣市長 gazette takes (phones:
   // the second row of links and the PDF hint; desktops with a PDF viewer: the viewer), so nothing below jumps; links to
-  // other offices hold nothing. The index is held back 600 ms to make the load observable.
-  for(const [w,pdf,path,held] of [[390,false,"gazettes.html",true],[390,false,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html",true],[1280,true,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html?county=01&office=village",false]]){
+  // other offices hold nothing. Everything from the district line down (whose height depends on the document: five
+  // districts for 屏東縣 議員 8, two status lines for a fallback PDF) and the footer stay invisible meanwhile, so they may
+  // move but nothing visible does (V0.1.158). The index is held back 600 ms to make the load observable; every shift
+  // entry is summed, since phone emulation marks early shifts as following input.
+  for(const [w,pdf,path,held] of [[390,false,"gazettes.html",true],[390,false,"gazettes.html?county=17&office=council",true],[360,false,"gazettes.html?county=13&office=council&doc=13-council-8",true],[390,false,"gazettes.html?county=21&office=chief",true],[390,false,"gazettes.html?county=17&office=chief",true],[1280,true,"gazettes.html",true],[1280,true,"gazettes.html?county=17&office=council",true],[1280,true,"gazettes.html?county=01&office=village",false]]){
    const ctx=await browser.newContext({viewport:{width:w,height:844},isMobile:w<700,hasTouch:w<700});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
    if(pdf)await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,"pdfViewerEnabled",{get:()=>true}));
-   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
    let release;const gate=new Promise(f=>release=f);
    await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(u.includes("data/gazettes.json"))await gate;return r.continue()});
    await p.goto(BASE+path,{waitUntil:"domcontentloaded"});await p.waitForTimeout(300);
    assert.equal(await p.locator("main[data-pending]").count(),held?1:0,path+" at "+w+": space held only for a 縣市長 or 議員 gazette");
-   const top=()=>p.locator("p.h24").evaluate(e=>Math.round(e.getBoundingClientRect().top));const before=await top();
+   if(held)assert.ok(await p.evaluate(()=>getComputedStyle(document.querySelector("p.h24")).visibility==="hidden"&&getComputedStyle(document.getElementById("district-scope")).visibility==="hidden"&&document.querySelector("#county option")?.textContent==="讀取中…"),path+" at "+w+": what depends on the document stays invisible, and the 縣市 menu says it is loading");
    setTimeout(release,300);await p.waitForLoadState("networkidle");await p.locator("#county:not([disabled])").waitFor();await p.waitForTimeout(300);
    assert.equal(await p.locator("main[data-pending]").count(),0,path+" at "+w+": space released once the index is in");
-   // (On a desktop the held viewer reaches just past the bottom of the screen, so the link starts out of view.)
-   if(held){const after=await top();assert.ok(Math.abs(after-before)<=30||before>=844,path+" at "+w+": the 2024 link does not move on screen ("+before+" → "+after+")")}
    const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the reader loads ("+ls+")");
    if(pdf&&held)assert.ok(await p.locator("#viewer").isVisible()&&await p.locator("#pdf").evaluate(f=>getComputedStyle(f).visibility==="visible"&&f.hasAttribute("src")),path+": the viewer opens in the held space");
    await ctx.close()}

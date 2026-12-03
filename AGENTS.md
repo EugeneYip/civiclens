@@ -126,12 +126,16 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
 - **列印與強制色彩**：
   - 列印一律以淺色配色輸出（`scripts/theme.js` 於 `beforeprint` 切換、`afterprint` 恢復）；延後載入的預留高度須於 `@media print` 取消，以免印出空白頁。
   - Windows 對比佈景主題（`forced-colors:active`）會清除背景色，但保留 SVG 地圖顏色。新增政黨色塊或比例條時，須加入各樣式表末尾 `forced-color-adjust:none` 規則；新增以背景色表示「已選取」之按鈕時，須加入同一區之 `Highlight` 規則。
+- **政黨色**：寫於 `scripts/app.js`、`scripts/explorer.js`、`scripts/history.js`、`scripts/results.js`、`scripts/build.py` 五處，須一致；地圖、色塊與席次條直接置於卡片上，故每色對淺色與深色卡片均須達 3:1（`tests/test_party_colours.py` 核對；V0.1.158 國民黨藍由 #2f5ea8 改為 #3f6fc9）。選單外框等僅以框線辨識之元件亦同（`tests/test_contrast_tokens.py`）。
 - **載入時之版面跳動**：各頁腳本以 `defer` 載入，常於首次繪製之後才執行；若由腳本保留空間，保留本身即造成跳動。須於首次繪製前保留：
   - 以 HTML 屬性加 CSS 保留（如 `main[data-pending]`、`main[data-loading]`），必要時於 `<main>` 開頭以內嵌腳本依網址判斷（2024 紀錄頁、公報閱讀器）；
   - 資料到達後，於同一工作內釋放保留並顯示實際內容；
-  - `<noscript>` 須取消保留。
+  - `<noscript>` 須取消保留；屬性改由 `<main>` 開頭之內嵌腳本設定者，無 JavaScript 時本即無保留。
+  - 高度隨資料而異、無法預留者（結果頁候選人表與席次、公報之多選區範圍），改為「隱藏而不移動」：載入期間以 `visibility:hidden` 隱藏其後全部內容（含頁尾），另以不會改變大小之元素顯示「讀取」（結果頁以 `::before` 佔位，公報閱讀器以空白之縣市選單），資料到達後於同一工作內一併顯示；另以 4 秒之 `reveal` 動畫作為腳本失效時之備援（V0.1.158）。隨後另行下載之資料（如立委現況）須併入首次下載，以免稍後插入而推移下方內容。
   首頁以網址片段（如 `#directory`）進站時，目標常先於上方開票結果出現；`scripts/app.js` 末段於讀者操作前（至多 10 秒）隨開票區高度變動將目標移回頂端，修改開票區或目標時請保留此行為（V0.1.155）。
   `assets/reader.css` 以 `[hidden]{display:none!important}` 隱藏元素，覆寫時亦須加 `!important`。以 `tests/reader_theme_smoke.cjs` 之 layout-shift 量測驗證（延遲資料回應，並模擬 `navigator.pdfViewerEnabled`）。
+  量測時須加總全部項目，不可排除 `hadRecentInput`：以 `isMobile` 模擬時，Chromium 將載入後約半秒內之位移標為「緊接輸入」，排除後即漏報（結果頁實為 0.57，V0.1.158 前測得 0）。
+- **表格內之人名斷行**：結果頁候選人表與前屆表之姓名以 `scripts/results.js` 之 `nameWords()` 分段（漢字與羅馬拼音之間、「‧」「．」之後、空格、拼音之大寫字首，及中選會罕用字代碼 `@XXXXX@` 前後），欄位以 `overflow-wrap:break-word` 為底，勿改回 `anywhere`，以免欄寬縮小而於拼音詞中斷開（V0.1.158）。
 - **改列前查重**：把政見改列為「非政見」之前，先確認同一文字未在其他段落出現。
 
 ## 8. 交接時的待辦

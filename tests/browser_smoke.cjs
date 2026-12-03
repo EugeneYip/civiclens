@@ -385,6 +385,19 @@ const assert = require("node:assert/strict");
     const c=await r.evaluate(e=>{const a=e.querySelectorAll(".career-item");const s=a[0].querySelector(".seps").getBoundingClientRect(),l=a[0].querySelector(":scope>a").getBoundingClientRect(),n=a[1].getBoundingClientRect();const sm=[...e.querySelectorAll("summary")].find(x=>x.textContent.includes("公開發言"));return {gap:[Math.round(l.top-s.bottom),Math.round(n.top-l.bottom)],pw:[...sm.querySelectorAll(":scope>span>.pw")].map(x=>x.textContent).slice(0,5)}});
     assert.deepEqual(c.gap,[0,8],"career link sits under its entry, with room before the next");assert.deepEqual(c.pw,["候選人","公開","發言","原始","來源"],"evidence summary breaks only between words");
     await tx.close()}
+   // Results page on a 360px phone (V0.1.158): candidate names break only between word pieces (romanized names at their
+   // capitals); a council district's area is shown in full under the menus, which clip it; the 立委現況 link under the
+   // note is a 44px target.
+   {const nx=await browser.newContext({viewport:{width:360,height:800}}),np=await nx.newPage();await np.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+    await np.goto("http://127.0.0.1:8765/results.html?county=04&office=council&district=13",{waitUntil:"networkidle"});await np.locator("#result-rows tr").first().waitFor();
+    const n=await np.evaluate(()=>({split:[...document.querySelectorAll("#result-rows th .pw")].filter(x=>new Set([...x.getClientRects()].map(r=>Math.round(r.top))).size>1).map(x=>x.textContent),pieces:[...document.querySelectorAll("#result-rows th>a>span>.pw")].map(x=>x.textContent),area:document.getElementById("result-area").textContent,sel:document.getElementById("result-district").selectedOptions[0].textContent,wrap:[...document.querySelectorAll(".result-table-wrap")].every(w=>w.scrollWidth<=w.clientWidth+1)}));
+    assert.deepEqual(n.split,[],"no name piece breaks across lines");assert.ok(n.pieces.includes("Tjakumay")&&n.pieces.includes("Tagaw"),"romanized names split at their capitals: "+n.pieces);
+    assert.ok(n.area.startsWith("選區範圍：")&&n.sel.endsWith("｜"+n.area.slice(5)),"area line repeats the district's area in full");assert.ok(n.wrap,"no result table needs sideways scrolling");
+    assert.equal(await np.locator("#result-summary>.seps>span").count(),2,"summary is a .seps list (seats, candidates)");
+    await np.goto("http://127.0.0.1:8765/results.html?county=03&office=chief",{waitUntil:"networkidle"});await np.locator("#result-ly a.ly-more").waitFor();
+    assert.ok(await np.locator("#result-ly a.ly-more").evaluate(a=>a.getBoundingClientRect().height>=44),"立委現況 link is a 44px target");assert.equal(await np.locator("#result-area").isHidden(),true,"no area line for a 縣市長 race");
+    assert.equal(await np.locator("#party-status>.seps>span").count(),3,"party status is a .seps list");
+    await nx.close()}
    const nj=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false}),np=await nj.newPage();await np.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await np.goto("http://127.0.0.1:8765/",{waitUntil:"load"});assert.ok((await np.locator("#overview").innerText()).includes("縣市議員"),"summaries are in the page source");assert.ok((await np.locator("#y2024").innerText()).includes("5,586,019 票"));assert.ok(await np.locator("[data-theme-toggle]").isHidden()&&await np.locator("[data-theme-choice]").isHidden(),"display-mode controls need JavaScript, so they stay hidden without it");
    assert.ok(await np.locator("#rm-status").isHidden()&&(await np.locator("#results-map").innerText()).includes("開票地圖需要 JavaScript"),"results map says it needs JavaScript instead of 「載入中」");await nj.close()}
