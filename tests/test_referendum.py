@@ -65,6 +65,25 @@ class ReferendumTests(unittest.TestCase):
             self.assertIn(r["cec_result"], ("通過", "不通過"))
             self.assertEqual(r["cec_result"] == "通過", r["meets_threshold"])
 
+    def test_threshold_paragraphs_and_hearing_times(self):
+        # V0.1.167: the failing rule is 第29條第2項 (it cites 「前項」), labelled apart from 第1項; times are 24-hour.
+        page = (ROOT / "index.html").read_text()
+        t = self.r["threshold"]
+        self.assertEqual((t["law"], t["fail_law"]), ("公民投票法第29條第1項", "同條第2項"))
+        self.assertIn("有效同意票數多於不同意票", t["text"])
+        self.assertTrue(t["fail_text"].startswith("有效同意票未多於不同意票") and "前項" in t["fail_text"])
+        self.assertIn("<strong>" + t["law"] + "</strong>：" + t["text"] + "<strong>" + t["fail_law"] + "</strong>：" + t["fail_text"], page)
+        self.assertIn("本案由立法院提出，公報未載政府機關意見書；正反雙方意見見「正反方意見發表會」。", page)
+        for h in self.r["hearings"]:
+            self.assertRegex(h["date"], r"^\d{1,2}月\d{1,2}日（星期[一二三四五六日]）\d\d:\d\d$")
+
+    def test_count_source_mentions_the_correction(self):
+        # V0.1.167: the 計票網站 card must not say nothing changed after 11/29, since 臺北市長 was corrected on 12/2.
+        e = json.loads((ROOT / "data/election.json").read_text())
+        s = next(x for x in e["sources"] if x["id"] == "CEC-06")
+        self.assertIn("臺北市長得票已於 12/2 依中選會選舉資料庫正式結果更正", s["description"])
+        self.assertIn('<span class="tag">11/24、11/29、12/2 查核</span>', (ROOT / "index.html").read_text())
+
     def test_sources_are_official(self):
         for s in self.r["sources"]:
             self.assertRegex(s["url"], r"^https://(web\.cec\.gov\.tw|bulletin\.cec\.gov\.tw|law\.moj\.gov\.tw)/")

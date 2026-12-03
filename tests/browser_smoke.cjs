@@ -261,8 +261,10 @@ const assert = require("node:assert/strict");
   if(await portrait.locator(".profile-fields").count()===0)await portrait.locator(".person-open").click();
   await portrait.locator(".profile-sources summary").click();
   await portrait.getByText("內政部公職資料 ↗",{exact:true}).waitFor();
+  // V0.1.167: with a registration photo, its note comes first and the other portraits read as fallbacks.
+  {const t=await portrait.locator(".profile-sources").innerText();assert.ok(/顯示照片已逐張比對中選會登記照。\s*登記照無法顯示時改用：/.test(t)&&/登記照無法顯示時改用：[^\n]*非本屆登記照）；姓名與縣市配對/.test(t),"registration photo note first, the reference portrait marked as a fallback: "+t.slice(0,400))}
   assert.ok(requests.includes("https://ws.moi.gov.tw/001/Upload/localofficial/urllink/6601518f-d5f4-473d-b5bf-ad1889929a9e.jpg"));
-  await portrait.locator(".portrait-slot").getByText("未載入",{exact:true}).waitFor();
+  await portrait.locator(".portrait-slot").getByText("未能載入",{exact:true}).waitFor();
   assert.ok(requests.some(u=>/^https:\/\/gazette2026\.taiwangogo\.tw\/candidate-photos\/[0-9a-f]{64}\.webp$/.test(u)),"official registration photo requested first");
   await portrait.locator(".official-basics",{hasText:"出生地"}).waitFor();
   for(const h of ["政見","學歷","經歷","政績與政見履行"])await portrait.locator(".profile-sec h5",{hasText:h}).first().waitFor();
@@ -395,6 +397,8 @@ const assert = require("node:assert/strict");
     assert.equal(await tp.locator(".person-open").first().evaluate(e=>getComputedStyle(e).display),"grid","candidate rows use the grid from 700px");
     const r=tp.locator("#person-01-chief-3");if(await r.locator(".profile-fields").count()===0)await r.locator(".person-open").click();
     await r.locator(".career-item").nth(1).waitFor({state:"attached"});await r.locator("summary",{hasText:"公開發言"}).waitFor({state:"attached"});await r.evaluate(e=>e.querySelectorAll("details").forEach(d=>d.open=true));
+    // V0.1.167: career dates from the third-party compilation read 2024年2月1日, whatever their source format.
+    {const c=await r.locator(".career-item").evaluateAll(a=>a.map(x=>x.textContent));assert.ok(c[0].includes("2024年2月1日"),"career date in display form: "+c[0]);assert.ok(c.every(t=>!/\d{4}[-/]\d\d[-/]\d\d|第0\d選舉區/.test(t)),"no raw career dates or zero-padded districts")}
     const c=await r.evaluate(e=>{const a=e.querySelectorAll(".career-item");const s=a[0].querySelector(".seps").getBoundingClientRect(),l=a[0].querySelector(":scope>a").getBoundingClientRect(),n=a[1].getBoundingClientRect();const sm=[...e.querySelectorAll("summary")].find(x=>x.textContent.includes("公開發言"));return {gap:[Math.round(l.top-s.bottom),Math.round(n.top-l.bottom)],pw:[...sm.querySelectorAll(":scope>span>.pw")].map(x=>x.textContent).slice(0,5)}});
     assert.deepEqual(c.gap,[0,8],"career link sits under its entry, with room before the next");assert.deepEqual(c.pw,["候選人","公開","發言","原始","來源"],"evidence summary breaks only between words");
     await tx.close()}
@@ -592,8 +596,8 @@ const assert = require("node:assert/strict");
    await fp.locator(".compare-bar .cb-clear").click();assert.equal(await live.textContent(),"已清除比較名單");
    assert.ok(await fp.evaluate(()=>document.activeElement.classList.contains("person-toggle")),"focus moves to a visible toggle once the bar is gone");
    failing=/\/data\/election-media\.json/;await fp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6",{waitUntil:"networkidle"});await tg.first().waitFor();
-   await fp.locator('#explorer-nav button[data-view="video"]').click();await fp.getByText("影音資料載入失敗；請重新整理，或查閱下方中選會影音專區。",{exact:true}).waitFor();
-   failing=/\/data\/results-map\.json/;await fp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});await fp.locator("#rm-status").getByText(/開票資料暫時無法載入/).waitFor();
+   await fp.locator('#explorer-nav button[data-view="video"]').click();await fp.getByText("影音資料未能載入；請重新整理，或查閱下方中選會影音專區。",{exact:true}).waitFor();
+   failing=/\/data\/results-map\.json/;await fp.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});await fp.locator("#rm-status").getByText(/開票資料未能載入；稍後將自動重試/).waitFor();
    assert.equal(await fp.locator("#rm-status a").count(),1,"the failure message keeps its link to the official site");
    failing=/\/data\/council-maps\/(?!index)/;await fp.goto("http://127.0.0.1:8765/results.html?county=11&office=council&district=1",{waitUntil:"networkidle"});
    await fp.locator("#council-map .note").getByText("選區地圖未能載入；請由上方「議員選區」選單切換選區。",{exact:true}).waitFor();assert.ok(await fp.locator("#council-map").isVisible());

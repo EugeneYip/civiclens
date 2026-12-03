@@ -60,5 +60,5 @@ fetch('data/gazettes.json').then(r=>{if(!r.ok)throw Error('catalog HTTP '+r.stat
   })};
  })};
  options(county,data.counties,'code','name');const p=new URLSearchParams(location.search),c=p.get('county');if(data.counties.some(x=>x.code===c))county.value=c;else if(c)notice='網址所指定之縣市代碼無法辨識，改顯示'+data.counties[0].name+'。';selectCounty(p.get('office'),p.get('doc'),true);settled();
-}).catch(e=>{console.error('Gazette reader:',e);settled();$('pdf-hint').hidden=$('doc-row').hidden=$('district-scope').hidden=viewer.hidden=true;readerStatus.textContent='公報索引讀取失敗，請使用中選會官方目錄。';county.replaceChildren();county.disabled=office.disabled=doc.disabled=load.disabled=true});
+}).catch(e=>{console.error('Gazette reader:',e);settled();$('pdf-hint').hidden=$('doc-row').hidden=$('district-scope').hidden=viewer.hidden=true;readerStatus.textContent='公報索引未能載入；請使用中選會官方目錄。';county.replaceChildren();county.disabled=office.disabled=doc.disabled=load.disabled=true});
 })();

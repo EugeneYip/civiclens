@@ -39,7 +39,7 @@ def render_ref(r):
     for p in r['reason']['paragraphs']:
         tag={'heading':'h3','item':'p','para':'p'}[p['kind']]; cls={'heading':'ref-h','item':'ref-item','para':''}[p['kind']]
         o.append(f'<{tag}'+(f' class="{cls}"' if cls else '')+'>'+E(p['text'])+f'</{tag}>')
-    o.append('<p class="small">出處：<span class="nw">中選會'+E(r['announcement']['date'])+'公告</span><span class="nw">（'+E(r['announcement']['no'])+'）</span></p></div></details>')
+    o.append('<p class="small">出處：<span class="nw">中選會'+E(r['announcement']['date'])+'公告</span><span class="nw">（'+E(r['announcement']['no'])+'）</span></p><p class="small">本案由立法院提出，公報未載政府機關意見書；正反雙方意見見「正反方意見發表會」。</p></div></details>')
     # hearings
     o.append('<details class="ref-block"><summary>正反方意見發表會（'+str(len(r['hearings']))+' 場）</summary><p class="small">'+C(r['hearings_note'])+'</p><div class="ref-hearings">')
     for h in r['hearings']:
@@ -49,7 +49,7 @@ def render_ref(r):
     o.append('</div></details>')
     # threshold
     o.append('<details class="ref-block"><summary>通過門檻與通過後效果</summary>')
-    o.append('<p><strong>'+E(r['threshold']['law'])+'</strong>：'+E(r['threshold']['text'])+E(r['threshold']['fail_text'])+'</p>')
+    o.append('<p><strong>'+E(r['threshold']['law'])+'</strong>：'+E(r['threshold']['text'])+'<strong>'+E(r['threshold']['fail_law'])+'</strong>：'+E(r['threshold']['fail_text'])+'</p>')
     o.append(f"<p>投票權人 {r['electorate']['count']:,} 人之四分之一為 {r['electorate']['count']/4:,.2f}，故有效同意票須達 {r['threshold']['votes_needed']:,} 票以上。"+E(r['threshold']['note'])+'</p>')
     o.append('<p><strong>'+E(r['effect']['law'])+'</strong>：'+E(r['effect']['text'])+'</p></details>')
     # how to vote
@@ -138,7 +138,7 @@ def render_2024():
     unit=lambda xs:'位' if len({c['name'] for c in xs})==len(xs) else '人次'
     o.append('<div class="y24-box t11" id="term11" aria-labelledby="t11-h"><div class="rl-title"><h3 id="t11-h">第11屆立法委員現況</h3><span class="small">資料日期 '+ymd(S['as_of'])+'</span></div>')
     same=all(r['seats']==r['elected_2024'] for r in cur)
-    o.append('<p>現有 '+str(S['current']['total'])+' 席依政黨：'+'、'.join('<span class="nw">'+E(r['party'])+' '+str(r['seats'])+' 席'+('' if same else '（'+str(int(d24[:4]))+' 年當選 '+str(r['elected_2024'])+' 席）')+'</span>' for r in cur)+('，與 '+str(int(d24[:4]))+' 年選舉結果相同。' if same else '。')+'</p>')
+    o.append('<p>現有 '+str(S['current']['total'])+' 席依立法院資料之黨籍：'+'、'.join('<span class="nw">'+E(r['party'])+' '+str(r['seats'])+' 席'+('' if same else '（'+str(int(d24[:4]))+' 年當選 '+str(r['elected_2024'])+' 席）')+'</span>' for r in cur)+('，與 '+str(int(d24[:4]))+' 年選舉結果相同'+('（無黨籍於選舉結果為「無推薦政黨」）' if any(r['party']=='無黨籍' for r in cur) else '')+'。' if same else '。')+'</p>')
     if left or join: o.append('<p>選後'+('全國不分區立委 ' if pl else '立委 ')+str(len(left))+' '+unit(left)+'離職、'+str(len(join))+' '+unit(join)+('依政黨登記名單遞補' if pl else '遞補')+'；異動明細見<a href="history-2024.html#term11">歷屆紀錄頁「立委現況」</a>。</p>')
     el=S['elected_2026']
     if el:

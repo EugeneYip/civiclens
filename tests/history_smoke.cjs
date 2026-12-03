@@ -347,7 +347,7 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    await page.setViewportSize({width:390,height:844});
    // 影音與公投: seven CEC recordings linked (not embedded), the referendum statement and its basis
    assert.ok((await page.locator(".toc").innerText()).includes("影音與公投"));assert.equal(await page.locator('.toc a[href="#media"]').count(),1);
-   assert.ok((await page.locator(".lede-ref").innerText()).includes("113年1月13日未舉行全國性公民投票。"));
+   assert.ok((await page.locator(".lede-ref").innerText()).includes("同日未舉行全國性公民投票。"));
    const vids=page.locator('#media a[href^="https://www.youtube.com/watch?v="]');
    assert.equal(await vids.count(),7,"seven recordings");
    assert.ok(await vids.evaluateAll(a=>a.every(x=>x.firstChild.textContent==="觀看錄影（中選會 YouTube）↗"&&x.querySelector(".sr").textContent.startsWith("：第"))),"link wording; the title follows for screen readers");
@@ -646,6 +646,23 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    assert.ok((await page.locator(".tk-bar span").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"ticket bars keep their colours");
    assert.ok((await page.locator(".tile").evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).backgroundColor)).size))>=3,"seat tiles keep their colours");
    assert.ok((await page.locator("td.share").evaluateAll(es=>es.every(e=>/^linear-gradient.*linear-gradient/.test(getComputedStyle(e).backgroundImage)))),"share bars are drawn in forced colours");
+   await ctx.close()}
+  // V0.1.167: in the party vote table every cell of a column is laid out alike (share and seats on separate lines below
+  // 540px, side by side above); the 立委現況 section's reserved height matches its rendered height; the marking time
+  // keeps date and time together; source addresses keep their last characters together; a failed load says 未能載入.
+  for(const [w,stacked] of [[430,true],[480,true],[600,false]]){const ctx=await browser.newContext({viewport:{width:w,height:900}}),page=await ctx.newPage();await page.route("**/*",r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
+   await page.goto(PAGE,{waitUntil:"networkidle"});await page.waitForFunction(()=>!document.getElementById("term11").classList.contains("t11-wait")&&document.querySelectorAll("#term11 table").length>0,null,{timeout:15000});
+   const lay=await page.evaluate(()=>[...document.querySelectorAll("#pv-rows .pv-s")].map(s=>[...s.children].filter(c=>c.getClientRects().length&&c.textContent.trim())).filter(k=>k.length>1).map(k=>k.some(c=>Math.abs(c.getBoundingClientRect().top-k[0].getBoundingClientRect().top)>3)));
+   assert.ok(lay.length>=10&&lay.every(x=>x===stacked),w+"px: share and seats "+(stacked?"on separate lines":"side by side")+" in every cell: "+lay);
+   const r=await page.evaluate(()=>{const t=document.getElementById("term11"),h=t.getBoundingClientRect().height;t.classList.add("t11-wait");const m=parseFloat(getComputedStyle(t).minHeight);t.classList.remove("t11-wait");return [h,m]});
+   assert.ok(Math.abs(r[0]-r[1])<1,w+"px: 立委現況 reserved "+r[1]+"px, rendered "+r[0]+"px");
+   if(w===430){assert.ok((await page.locator("#term11 .note .nw").allTextContents()).some(t=>/^\d{4}年\d{1,2}月\d{1,2}日 \d\d:\d\d$/.test(t)),"marking date and time kept together");
+    const tails=await page.locator("#src-list a").evaluateAll(a=>a.map(x=>[x.textContent===x.getAttribute("href"),x.lastElementChild?.className,x.lastElementChild?.textContent.length]));
+    assert.ok(tails.length>40&&tails.every(([same,c,n])=>same&&c==="nw"&&n===6),"source addresses: text is the address, last six characters kept together")}
+   await ctx.close()}
+  {const ctx=await browser.newContext({viewport:{width:1280,height:900}}),page=await ctx.newPage();await page.route("**/*",r=>{const u=r.request().url();if(/\/data\/term11-status\.json/.test(u))return r.fulfill({status:500,body:""});return u.startsWith(BASE)?r.continue():r.abort()});
+   await page.goto(PAGE,{waitUntil:"networkidle"});await page.locator("#t11-body").getByText("立委現況資料未能載入；請重新整理。",{exact:true}).waitFor({timeout:15000});
+   assert.ok(!(await page.locator("#term11").evaluate(e=>e.classList.contains("t11-wait"))),"reserved height released on failure");
    await ctx.close()}
   // Printing (V0.1.161): the 立委現況 section loads once the browser is idle, so a page printed from the top includes it
   // instead of its reserved blank (it had printed 「讀取資料…」 and a blank page); reserved heights do not print.

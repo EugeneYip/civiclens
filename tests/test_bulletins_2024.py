@@ -264,7 +264,8 @@ class MediaTests(unittest.TestCase):
         self.assertTrue(r["cec_list"].startswith("https://db.cec.gov.tw/"))
         self.assertIn("第23條", r["basis"])
         page = (ROOT / "history-2024.html").read_text()
-        self.assertIn(r["statement"], page, "the page intro carries the statement")
+        # The intro follows 「投票日：2024年1月13日」, so it says 「同日」 rather than repeat the date in the other calendar.
+        self.assertIn("同日未舉行全國性公民投票。", page, "the page intro carries the statement")
 
 
 if __name__ == "__main__":

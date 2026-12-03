@@ -167,7 +167,7 @@
  function countyMap(P,geo){
   const fig=$("pc-map"),draw=$("pm-draw"),views=$("pm-views"),by=new Map(P.counties.map(c=>[c.name,c]));
   const shapes=geo&&geo.counties&&Object.entries(geo.counties);
-  if(!shapes||shapes.length!==22||!shapes.every(([,g])=>by.has(g.name)&&typeof g.d==="string")){views.hidden=true;$("pm-legend").hidden=true;draw.replaceChildren(el("p","note","地圖無法載入；各縣市得票見表格。"));return}
+  if(!shapes||shapes.length!==22||!shapes.every(([,g])=>by.has(g.name)&&typeof g.d==="string")){views.hidden=true;$("pm-legend").hidden=true;draw.replaceChildren(el("p","note","地圖未能載入；各縣市得票見表格。"));return}
   // The map repeats the table, so it is hidden from assistive technology and its links are out of the tab order.
   const svg=sv("svg",{viewBox:geo.viewBox,"aria-hidden":"true",focusable:"false"}),areas=[];
   for(const b of geo.insets||[]){const [x,y,w,h]=b.box,g=geo.counties[b.code];svg.append(sv("rect",{x,y,width:w,height:h,rx:3,class:"pm-inset"}));const t=sv("text",{x:x+5,y:y+4,dy:"1em",class:"pm-inset-label"});t.textContent=g?g.name:"";svg.append(t)}
@@ -474,9 +474,11 @@
  // Panels that share one file: the first one opened loads it for all of them; fill(panel, data) renders each.
  function lazy(panels,get,fill){let state=0;
   const go=()=>{if(state)return;state=1;for(const p of panels)wait(p.b);
-   get().then(data=>{state=2;for(const p of panels)fill(p,data)}).catch(e=>{console.warn(e);state=0;for(const p of panels)p.b.replaceChildren(el("p","bp-empty","公報資料讀取失敗，請收合後再展開重試。"))})};
+   get().then(data=>{state=2;for(const p of panels)fill(p,data)}).catch(e=>{console.warn(e);state=0;for(const p of panels)p.b.replaceChildren(el("p","bp-empty","公報資料未能載入；請收合後再展開重試。"))})};
   for(const p of panels){wait(p.b);p.d.addEventListener("toggle",()=>{if(p.d.open)go()})}}
- const missing=(b,t)=>b.replaceChildren(el("p","bp-empty",t||"本筆公報資料尚未收錄"));
+ // t is given only for a file that does not exist (404); a record that is absent from a loaded file, or fails the
+ // checks above, is one the importer's tests guarantee, so the file itself is in doubt and nothing is shown.
+ const missing=(b,t)=>b.replaceChildren(el("p","bp-empty",t||"本筆公報資料檢核未通過，暫不顯示"));
  // President: one panel under each ticket for both candidates; 學歷 and 經歷 come from the CEC's bulletin CSV.
  function presidentBulletins(P){
   // Below the three ticket cards, full width, so the long texts read comfortably on wide screens.
@@ -494,13 +496,13 @@
   Promise.all([load("data/bulletins-2024/regional-"+r.county+".json"),members()]).then(([j,ms])=>{
    if(j===null)return box.replaceChildren(head(),el("p","bp-empty","本縣市公報資料尚未收錄"));
    const dist=j&&j.county===r.county&&okSource(j.source)&&Array.isArray(j.districts)&&j.districts.find(x=>!!x&&x.number===r.number);
-   if(!dist||!okFile(dist.file)||!Array.isArray(dist.candidates))return box.replaceChildren(head(),el("p","bp-empty","本選舉區公報資料尚未收錄"));
+   if(!dist||!okFile(dist.file)||!Array.isArray(dist.candidates))return box.replaceChildren(head(),el("p","bp-empty","本選舉區公報資料檢核未通過，暫不顯示"));
    const ul=el("ul","bp-items");
    for(const c of r.candidates){const li=el("li"),rec=dist.candidates.find(x=>okCand(x)&&x.number===c.number&&same(x.name,c.name));
-    if(!rec){li.append(el("p","bp-empty",c.number+"號 "+c.name+"：本筆公報資料尚未收錄"));ul.append(li);continue}
+    if(!rec){li.append(el("p","bp-empty",c.number+"號 "+c.name+"：本筆公報資料檢核未通過，暫不顯示"));ul.append(li);continue}
     const p=shell();candSummary(p.s,c);const m=c.elected?memberOf(ms,c.name):null;
     candBody(p.b,rec,{level,src:j.source,file:dist.file,terms:m?[m]:[]});li.append(p.d);ul.append(li)}
-   box.replaceChildren(head(),ul);fit()}).catch(e=>{console.warn(e);box.dataset.done="";box.replaceChildren(head(),el("p","bp-empty","公報資料讀取失敗，請收合後再展開重試。"))})}
+   box.replaceChildren(head(),ul);fit()}).catch(e=>{console.warn(e);box.dataset.done="";box.replaceChildren(head(),el("p","bp-empty","公報資料未能載入；請收合後再展開重試。"))})}
  // Indigenous: a list under each table, one panel per candidate (both races share one file).
  function indigenousBulletins(L){const panels=[];
   for(const [key,id] of [["lowland","low-bul"],["highland","high-bul"]]){const ul=$(id);ul.replaceChildren();
@@ -540,8 +542,11 @@
   &&!!m.presentation_sources&&okHttps(m.presentation_sources.schedule)&&okHttps(m.presentation_sources.press_release)&&!!m.audio_gazettes&&typeof m.audio_gazettes.notice==="string"
   &&!!m.referendum&&typeof m.referendum.statement==="string"&&typeof m.referendum.basis==="string"&&okHttps(m.referendum.law,"law.moj.gov.tw")&&okHttps(m.referendum.cec_list,"db.cec.gov.tw")}
  function out(href,label){const a=el("a",null,label);a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
+ // A link whose text is its own address, for the lists of source addresses: the last six characters stay on one line, so
+ // an address broken anywhere (history.css) never ends on a lone 「n」 of 「.json」.
+ function urlOut(u){const a=out(u,u.slice(0,-6));a.append(el("span","nw",u.slice(-6)));return a}
  function media(m){const tv=$("tv-body"),au=$("audio-body"),rf=$("ref-body");
-  if(!okMedia(m)){for(const b of [tv,au,rf])b.replaceChildren(el("p","note","影音與公投資料讀取失敗，請重新整理。"));return}
+  if(!okMedia(m)){for(const b of [tv,au,rf])b.replaceChildren(el("p","note","影音與公投資料未能載入；請重新整理。"));return}
   const S=m.presentation_sources,ol=el("ol","tv-list");
   for(const p of m.presentations){const li=el("li","tv"),when=el("p","tv-when seps"),t=el("time"),[y,mo,d]=p.date.split("-").map(Number),go=el("p","tv-go"),a=out(p.video,"觀看錄影（中選會 YouTube）↗");
    t.dateTime=p.date+"T"+p.time+"+08:00";t.textContent=ymd(p.date)+"（"+WD[new Date(Date.UTC(y,mo-1,d)).getUTCDay()]+"）"+p.time;
@@ -599,7 +604,7 @@
  function lawLink(u){const a=out(u,"公職人員選舉罷免法");a.append(el("span","nw","第73條 ↗"));return a}
  function t11fail(msg){$("t11-body").replaceChildren(el("p","note t11-st",msg));$("term11").classList.remove("t11-wait")}
  function term11(t,L,ms,lySrc){
-  if(!t){t11fail("立委現況資料讀取失敗，請重新整理。");return}
+  if(!t){t11fail("立委現況資料未能載入；請重新整理。");return}
   if(!okTerm(t,L)){t11fail("立委現況資料檢核未通過，暫不顯示；請查閱立法院資料開放平臺。");return}
   const asOf=ymd(t.as_of),C=t.current,won=lyWon(L),now=new Map(C.by_party.map(r=>[r.party,r.seats]));
   // The parts are built here (not in the page) so that nothing in the section moves while it loads.
@@ -615,7 +620,7 @@
   st.append(el("caption","sr","各政黨席次：113年當選及現有"));thead(st,["政黨","113年當選","現有"]);
   for(const r of rows){const tr=el("tr"),th=el("th");th.scope="row";th.append(lyParty(r.party));tr.append(th,el("td",null,num(r.won)),el("td","sum",num(r.now)));sb.append(tr)}
   fh.scope="row";ft.append(fh,el("td",null,num(wonTotal)),el("td","sum",num(C.total)));sf.append(ft);st.append(sb,sf);
-  top.replaceChildren(lead,wrap(st,"各政黨現有席次表"),el("p","note","「113年當選」依中選會選舉資料庫，無黨籍即本頁其他各處之「無推薦政黨」；「現有」依立法院資料之黨籍。"));
+  top.replaceChildren(lead,wrap(st,"各政黨現有席次表"),el("p","note","「113年當選」依中選會選舉資料庫，本頁其他各處之「無推薦政黨」於本表列為無黨籍；「現有」依立法院資料之黨籍。"));
   // 2. 選後異動, by date (the data's order within a day).
   const ch=t.changes.map((c,i)=>({c,i})).sort((a,b)=>a.c.date<b.c.date?-1:a.c.date>b.c.date?1:a.i-b.i).map(x=>x.c);
   if(!ch.length)box.replaceChildren(el("p",null,"依立法院資料，第11屆立法委員就職後至"+asOf+"，未有離職或遞補。"));
@@ -645,7 +650,7 @@
     const of=el("td");of.append(el("span","nw",e.office));tr.append(nm,el("td",null,e.ly_area),of,go);body.append(tr)}
    tb.append(body);kids.push(wrap(tb,"當選115年地方公職之現任立委表"));
    const at=[...new Set(E.map(e=>e.published_at))];
-   kids.push(el("p","note","當選依中選會計票網站之當選標示"+(at.length===1?"（"+when(at[0])+"）":"")+"；正式當選以中選會審定公告為準。"))}
+   const fn=el("p","note","當選依中選會計票網站之當選標示");if(at.length===1)fn.append("（",el("span","nw",when(at[0])),"）");fn.append("；正式當選以中選會審定公告為準。");kids.push(fn)}
   const law=el("p");law.append("如其立委職務出缺，依",lawLink(t.law.url),"，區域及原住民立委應於出缺之日起三個月內完成補選投票；但所遺任期不足一年時，不予補選。補選日期以中選會公告為準，本站將於公告後更新。");
   const full=el("details","t11-law"),fs=el("summary");fs.append(el("span",null,t.law.name+"條文"));full.append(fs,el("p",null,"「"+t.law.text+"」"));
   kids.push(law,full);
@@ -659,7 +664,7 @@
   for(const e of E)if(!urls.includes(e.source))urls.push(e.source);
   for(const b of t.by_elections)if(!urls.includes(b.source))urls.push(b.source);
   const kidsS=[el("p","note",t.notice),sp];
-  if(urls.length){const d=el("details"),ol=el("ol","src-list");d.append(el("summary",null,"原始資料網址（"+urls.length+" 個）"),ol);for(const u of urls){const li=el("li");li.append(out(u,u));ol.append(li)}kidsS.push(d)}
+  if(urls.length){const d=el("details"),ol=el("ol","src-list");d.append(el("summary",null,"原始資料網址（"+urls.length+" 個）"),ol);for(const u of urls){const li=el("li");li.append(urlOut(u));ol.append(li)}kidsS.push(d)}
   src.replaceChildren(...kidsS);
   $("t11-body").replaceChildren(top,h3("t11-chg-h","選後異動"),box,h3("t11-26-h","當選115年"+(chiefs?"直轄市長、縣市長":"地方公職")+"之現任立委"),b26,src);
   // fit() again once phrase.js has marked the word breaks (its observer runs after this task).
@@ -669,7 +674,7 @@
  function term11Load(L){const sec=$("term11");let started=false;
   const go=()=>{if(started)return;started=true;
    Promise.all([load("data/term11-status.json"),members(),load("data/legislators-term11.json").then(j=>j&&j.source||null).catch(()=>null)])
-    .then(([t,ms,src])=>term11(t,L,ms,src)).catch(e=>{console.warn(e);t11fail("立委現況資料讀取失敗，請重新整理。")})};
+    .then(([t,ms,src])=>term11(t,L,ms,src)).catch(e=>{console.warn(e);t11fail("立委現況資料未能載入；請重新整理。")})};
   if(typeof IntersectionObserver!=="function"){go();return}
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"1500px 0px"});io.observe(sec);
   // Also fetched once the browser is idle, so a page printed from the top includes it rather than its reserved blank
@@ -688,7 +693,7 @@
   box.hidden=false}
  function sources(d){const f=d.source.files,list=$("src-list");list.replaceChildren();
   $("src-count").textContent="本頁使用 "+f.length+" 個檔案。";$("src-sum").textContent="原始資料檔網址（"+f.length+" 個）";
-  for(const x of f){const li=el("li"),a=el("a",null,x.url);a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);list.append(li)}}
+  for(const x of f){const li=el("li");li.append(urlOut(x.url));list.append(li)}}
 
  // Key results at the top, from the same data: the elected ticket, and the seats by party in seat order.
  // Two cards of the same build; the bars repeat figures given in text and are hidden from assistive technology.
@@ -731,7 +736,7 @@
   const code=new URLSearchParams(location.search).get("county"),known=PRES.counties.some(c=>c.code===code),deep=known&&location.hash==="#president";
   if(known)select(code,deep&&!moved?"deep":null);
   if(!deep&&!moved&&location.hash.length>1){let t=null;try{t=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch{}if(t)t.scrollIntoView()}
- }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media","term11"])$(id).hidden=true;fail("資料讀取失敗，請重新整理，或直接查閱中選會選舉資料庫。")});
+ }).catch(e=>{console.warn(e);$("pl-alloc").hidden=true;for(const id of ["pl-bul-box","media","term11"])$(id).hidden=true;fail("資料未能載入；請重新整理，或直接查閱中選會選舉資料庫。")});
  let tm=0;addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(fit,150)});
  // A change of display mode (scripts/theme.js) paints the map and its legend again, in the same view.
  addEventListener("civiclens-theme",()=>{if(MAP)paint($("pc-map").dataset.view||"lead")});

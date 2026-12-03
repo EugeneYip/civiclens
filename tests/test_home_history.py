@@ -76,6 +76,9 @@ class HomeHistoryTests(unittest.TestCase):
         self.assertEqual(y.count('<div class="cs-bar" aria-hidden="true">'), 1)
         # 11th Legislative Yuan today
         self.assertIn("中國國民黨 52 席、民主進步黨 51 席、台灣民眾黨 8 席、無黨籍 2 席，與 2024 年選舉結果相同", t)
+        # V0.1.167: the parties are 立法院 membership, and 無黨籍 is tied to the 無推薦政黨 shown just above it
+        self.assertIn("現有 113 席依立法院資料之黨籍：", t)
+        self.assertIn("與 2024 年選舉結果相同（無黨籍於選舉結果為「無推薦政黨」）。", t)
         self.assertIn("全國不分區立委 10 位離職、10 位依政黨登記名單遞補", t)
         rows = re.findall(r'<tr><th scope="row" class="t11-n">(.*?)</th><td>(.*?)</td><td><a href="([^"]+)"[^>]*>(.*?)<span', y)
         self.assertEqual([(a, b, c, d) for a, b, c, d in rows], [(e["name"], e["ly_area"], e["source"], e["office"]) for e in S["elected_2026"]])
