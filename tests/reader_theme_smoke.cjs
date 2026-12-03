@@ -171,6 +171,11 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   {const ctx=await browser.newContext({viewport:{width:768,height:900}});const p=await open(ctx,"history-2024.html");
    const rows=await p.evaluate(()=>{const m=new Map();for(const a of document.querySelectorAll(".toc a")){const t=Math.round(a.getBoundingClientRect().top);m.set(t,(m.get(t)||0)+1)}return [...m.values()]});
    assert.deepEqual(rows,[4,4],"2024 jump links at 768px: two rows of four");await ctx.close()}
+  // In the results page's party table the 候選人占比 figure (its bar drawn below it) lines up with the other figures
+  // in its row, at phone and desktop widths.
+  for(const w of [390,1280]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"results.html?county=01&office=council&district=1");await p.locator(".party-table td.share").first().waitFor();
+   const off=await p.evaluate(()=>{const mid=e=>{const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect();return (q.top+q.bottom)/2};return [...document.querySelectorAll(".party-table tbody tr")].filter(tr=>tr.querySelector("td.share")).map(tr=>Math.abs(mid(tr.querySelector("td.share"))-mid(tr.cells[1])))});
+   assert.ok(off.length>0&&off.every(x=>x<=0.5),"party table at "+w+"px: share figures level with the counts "+JSON.stringify(off.filter(x=>x>0.5)));await ctx.close()}
   // The 2024 seat chart scales with its column; on phones its 「過半 57 席」 label is still drawn at 12px or more and
   // stays clear of the line of text above the chart.
   for(const w of [320,390]){const ctx=await browser.newContext({viewport:{width:w,height:900}});const p=await open(ctx,"history-2024.html");const sv=p.locator("svg.hemi").first();await sv.waitFor();
@@ -185,9 +190,10 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
   {const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    for(const [path,sel] of [["","#results-map svg a"],["results.html?county=01&office=council&district=1","#council-map svg a"],["history-2024.html","#president svg a"]]){const p=await open(ctx,path);await p.locator(sel).first().waitFor();
     assert.equal(await p.locator(sel).first().evaluate(a=>getComputedStyle(a).webkitTapHighlightColor),"rgba(0, 0, 0, 0)",(path||"home")+": no tap flash on map shapes");await p.close()}
-   // Standalone controls (folds, menus, the display buttons, source links, jump links) are at least 44 px tall; the
+   // Standalone controls (folds, menus, the display buttons, source links, jump links, and on touch screens the council
+   // map's 原住民選區 buttons) are at least 44 px tall; the
    // folds keep their closed height by trading padding for it. The county panel is drawn once #directory nears view.
-   for(const [path,sels] of [["",["footer [data-theme-choice] button",".stats-details>summary","#sources details>summary"]],["?county=63000",["#cs-scope",".county-doc-links a","#elector-source"]],["results.html",["main>details>summary","main>details>a","#result-rows th a","[data-theme-choice] button"]],["history-2024.html",[".toc a",".pm-views button","#pl-alloc>summary",".ref-links a"]],["districts.html?county=63000",[]]]){const p=await open(ctx,path);if(path.startsWith("?"))await p.evaluate(()=>document.getElementById("directory").scrollIntoView());if(path==="results.html")await p.evaluate(()=>{document.querySelector("main>details").open=true});
+   for(const [path,sels] of [["",["footer [data-theme-choice] button",".stats-details>summary","#sources details>summary"]],["?county=63000",["#cs-scope",".county-doc-links a","#elector-source"]],["results.html",["main>details>summary","main>details>a","#result-rows th a","[data-theme-choice] button"]],["results.html?county=01&office=council&district=1",[".cm-chip"]],["history-2024.html",[".toc a",".pm-views button","#pl-alloc>summary",".ref-links a"]],["districts.html?county=63000",[]]]){const p=await open(ctx,path);if(path.startsWith("?"))await p.evaluate(()=>document.getElementById("directory").scrollIntoView());if(path==="results.html")await p.evaluate(()=>{document.querySelector("main>details").open=true});
     for(const sel of sels){const l=p.locator(sel).first();await l.waitFor();const h=await l.evaluate(e=>e.getBoundingClientRect().height);assert.ok(h>=44,(path||"home")+" "+sel+": target "+h+"px tall")}
     if(!path)assert.equal(await p.locator(".stats-details").first().evaluate(e=>Math.round(e.getBoundingClientRect().height)),50,"home: closed statistics fold keeps its height");
     // Word spans (span.pw from phrase.js) must look exactly like the text around them: a descendant rule such as
