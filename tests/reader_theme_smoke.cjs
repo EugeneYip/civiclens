@@ -255,6 +255,16 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    assert.ok(at.top>-2&&(at.top<80||at.end),path+" at "+w+": lands on the fragment (or the end of the page) "+JSON.stringify(at));
    const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,path+" at "+w+": no layout shift while the 2024 page loads ("+ls.toFixed(4)+")");
    await ctx.close()}
+  // Text is segmented (scripts/phrase.js) before the first paint: on the reader pages the script is render-blocking, so
+  // its line breaks do not change after the page is drawn (at 430px the 2024 page's opening paragraph gained a line and
+  // moved everything below it by 0.016). The script is held back for half a second to make a late start show.
+  for(const path of ["history-2024.html","results.html","districts.html","gazettes.html","404.html"]){
+   const ctx=await browser.newContext({viewport:{width:430,height:932},isMobile:true,hasTouch:true});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/phrase\.js/.test(u))await new Promise(f=>setTimeout(f,500));return r.continue()});
+   await p.addInitScript(()=>{window.__f=null;requestAnimationFrame(()=>{const h=document.querySelector("h1");window.__f={phrase:document.documentElement.classList.contains("phrase"),words:!!h&&h.querySelector(".pw")!==null}})});
+   await p.goto(BASE+path,{waitUntil:"load"});await p.waitForFunction(()=>window.__f!==null);
+   assert.deepEqual(await p.evaluate(()=>__f),{phrase:true,words:true},path+": the first frame already has the segmented text");
+   await ctx.close()}
   // Without JavaScript: the mode switch (which needs it) is hidden, no 「讀取…」 placeholder or empty filter is left on
   // screen, the page says what needs JavaScript and links the official source, and no tall blank area is reserved.
   {const ctx=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});

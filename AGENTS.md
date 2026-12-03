@@ -137,6 +137,7 @@ scripts/ops/deploy.sh <SHA> index.html VERSION    # 等候 CI（ci_status.sh 讀
   - 高度隨資料而異、無法預留者（結果頁候選人表與席次、公報之多選區範圍），改為「隱藏而不移動」：載入期間以 `visibility:hidden` 隱藏其後全部內容（含頁尾），另以不會改變大小之元素顯示「讀取」（結果頁以 `::before` 佔位，公報閱讀器以空白之縣市選單），資料到達後於同一工作內一併顯示；另以 4 秒之 `reveal` 動畫作為腳本失效時之備援（V0.1.158）。隨後另行下載之資料（如立委現況、議員選區地圖）須併入首次下載，以免稍後插入而推移下方內容。2024 紀錄頁立委現況於接近畫面時才下載，其預留高度（`assets/history.css` 之 `#term11.t11-wait`）為 320 至 1920 像素逐一量測之實際高度（本機字型文泉驛正黑；其他字型行高不同，僅能近似）；該區文字或版面變更後須以同一環境重新量測改寫，`tests/history_smoke.cjs` 於 430、480、600 像素核對（本機相差須小於 1 像素，CI 容許 10%，V0.1.167）。
   2024 紀錄頁以網址片段（如結果頁之 `?county=NN#regional`）進站時，目標位於頁面中段，預留高度無法逐縣市相符，故載入期間以 `main.pre-jump`（由 `<main>` 開頭之內嵌腳本依 `location.hash` 設定）隱藏各區塊與頁尾，資料到達後一併顯示並回到目標（V0.1.160）。
   首頁以網址片段（如 `#directory`）進站時，目標常先於上方開票結果出現；`scripts/app.js` 末段於讀者操作前（至多 10 秒）隨開票區高度變動將目標移回頂端，修改開票區或目標時請保留此行為（V0.1.155）。
+  依詞斷行（`scripts/phrase.js`）須於首次繪製前完成，否則行數改變即推移下方內容：閱讀頁以 `<head>` 內第一個 `defer` 並加 `blocking="render"` 載入；首頁內嵌於 `<body>` 末端並立即開始（V0.1.172，`tests/test_phrase_loading.py`、`tests/reader_theme_smoke.cjs` 核對）。新增頁面請照同一方式載入。
   `assets/reader.css` 以 `[hidden]{display:none!important}` 隱藏元素，覆寫時亦須加 `!important`。以 `tests/reader_theme_smoke.cjs` 之 layout-shift 量測驗證（延遲資料回應，並模擬 `navigator.pdfViewerEnabled`）。
   量測時須加總全部項目，不可排除 `hadRecentInput`：以 `isMobile` 模擬時，Chromium 將載入後約半秒內之位移標為「緊接輸入」，排除後即漏報（結果頁實為 0.57，V0.1.158 前測得 0）。
 - **表格內之人名斷行**：結果頁候選人表與前屆表之姓名以 `scripts/results.js` 之 `nameWords()` 分段（漢字與羅馬拼音之間、「‧」「．」之後、空格、拼音之大寫字首，及無法解讀之中選會罕用字代碼前後），欄位以 `overflow-wrap:break-word` 為底，勿改回 `anywhere`，以免欄寬縮小而於拼音詞中斷開（V0.1.158）。

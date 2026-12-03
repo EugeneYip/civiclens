@@ -76,5 +76,9 @@
     const first=[];collect(document.body,first);process(first);
     new MutationObserver(rs=>{const list=[];for(const r of rs){if(r.type==="characterData"){done.delete(r.target);list.push(r.target)}else r.addedNodes.forEach(n=>collect(n,list))}if(list.length)process(list)}).observe(document.body,{childList:true,subtree:true,characterData:true});
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+  // Text is segmented before the first paint, so its lines do not change afterwards and push the page down (V0.1.172):
+  // the reader pages load this file with defer and blocking="render" in <head>, and the home page runs it inline at
+  // the end of <body>, where it starts at once instead of waiting for DOMContentLoaded (that waits for the deferred
+  // explorer.js); anything parsed after it is handled by the observer.
+  if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();
