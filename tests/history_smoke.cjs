@@ -39,7 +39,9 @@ const SIMPLIFIED = /[选举数据区门时这们国会与为号页关开东网�
    // Hero: two cards from the same data, before the sections
    assert.equal(await page.locator("#key .hc").count(),2,"two summary cards");
    const hp=(await page.locator("#key .hc-pres").innerText()).replace(/\s+/g," ");
-   for(const s of ["總統副總統","當選","2號","賴清德","蕭美琴","民主進步黨","40.05%","5,586,019\u00a0票","投票率 71.86%"])assert.ok(hp.includes(s),"hero shows "+s);
+   for(const s of ["總統副總統","當選","2號","賴清德","蕭美琴","民主進步黨","40.05%","5,586,019 票","投票率 71.86%"])assert.ok(hp.includes(s),"hero shows "+s);
+   // The count and 票 stay on one line (a no-break space; \s+ above also matches it, so read the element itself; V0.1.178).
+   assert.equal(await page.locator("#key .hc-pres .hc-votes").textContent(),"5,586,019\u00a0票","hero joins the vote count and 票 with a no-break space");
    const hl=(await page.locator("#key .hc-ly").innerText()).replace(/\s+/g," ");
    for(const s of ["立法委員 113 席","中國國民黨 52 席","民主進步黨 51 席","台灣民眾黨 8 席","無推薦政黨 2 席","過半 57 席"])assert.ok(hl.includes(s),"hero shows "+s);
    assert.ok((await page.locator("#key .hc").first().boundingBox()).y<(await page.locator("#president").boundingBox()).y,"key result comes before the sections");
