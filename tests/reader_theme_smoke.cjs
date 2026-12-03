@@ -285,6 +285,39 @@ const local = route => route.request().url().startsWith(BASE) ? route.continue()
    const after=await p.evaluate(()=>({top:Math.round(document.getElementById("directory").getBoundingClientRect().top),next:getComputedStyle(document.getElementById("referendum")).visibility,ls:__ls}));
    assert.ok(after.top>-2&&after.top<80&&after.next==="visible",JSON.stringify(after));assert.ok(after.ls<0.01,"home "+path+" at 1080x1920: no layout shift ("+after.ls.toFixed(4)+")");
    await ctx.close()}
+  // Home page entered at #referendum on a tall screen: the page cannot scroll the target to the top, so the lower edge of
+  // the candidate directory stays in view, and its growth moved the target (0.02). The page stays hidden until the
+  // directory is drawn as well; on an ordinary screen the directory is out of view and nothing waits for it.
+  {const path="#referendum";
+   const ctx=await browser.newContext({viewport:{width:1080,height:1920}});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   let release;const gate=new Promise(f=>release=f);
+   await p.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/national-roster-supplement|\/county\/01\.json/.test(u))await gate;return r.continue()});
+   await p.addInitScript(()=>{window.__ls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())__ls+=e.value}).observe({type:"layout-shift",buffered:true})});
+   await p.goto(BASE+path,{waitUntil:"domcontentloaded"});
+   await p.waitForFunction(()=>document.querySelector("#results-map svg")&&!document.getElementById("ref-live").hidden,null,{timeout:8000});await p.waitForTimeout(300);
+   const held=await p.evaluate(()=>({jump:document.getElementById("main").classList.contains("pre-jump"),dirInView:document.getElementById("directory").getBoundingClientRect().bottom>0}));
+   assert.deepStrictEqual(held,{jump:true,dirInView:true},"home #referendum at 1080x1920: after the map and the referendum count, still held while the directory in view is drawn");
+   release();await p.waitForFunction(()=>!document.getElementById("main").classList.contains("pre-jump"),null,{timeout:8000});await p.waitForLoadState("networkidle");await p.waitForTimeout(800);
+   const ls=await p.evaluate(()=>__ls);assert.ok(ls<0.01,"home #referendum at 1080x1920: no layout shift ("+ls.toFixed(4)+")");await ctx.close();
+   const c2=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const q=await c2.newPage();
+   let rel2;const gate2=new Promise(f=>rel2=f);
+   await q.route("**/*",async r=>{const u=r.request().url();if(!u.startsWith(BASE))return r.abort();if(/national-roster-supplement|\/county\/01\.json|gazettes\.json|published-roster/.test(u))await gate2;return r.continue()});
+   await q.goto(BASE+path,{waitUntil:"domcontentloaded"});await q.waitForFunction(()=>!document.getElementById("main").classList.contains("pre-jump"),null,{timeout:8000});
+   assert.ok(await q.evaluate(()=>document.getElementById("directory").getBoundingClientRect().bottom<=0),"home #referendum at 390: shown without waiting for the directory");rel2();await c2.close()}
+  // A change of width in the middle of a page (a phone turned sideways, a tablet's split view, a window resized) keeps
+  // the element at the top of the screen in place (scripts/theme.js); the browser's own scroll anchoring had kept a
+  // different one, and the reader lost their place by up to 3,900 px (2024 page, 1024 → 507 px).
+  for(const [path,at,from,to] of [["index.html",.6,[1024,768],[507,768]],["results.html?county=63&office=council&district=1",.6,[1024,768],[507,768]],["history-2024.html",.6,[1280,800],[640,800]],["districts.html",.3,[390,844],[844,390]]]){
+   const ctx=await browser.newContext({viewport:{width:from[0],height:from[1]}});const p=await ctx.newPage();p.on("pageerror",e=>errors.push(path+": "+String(e)));
+   await p.route("**/*",r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
+   await p.goto(BASE+path,{waitUntil:"networkidle"});await p.waitForTimeout(500);
+   for(let y=0,H=await p.evaluate(()=>document.documentElement.scrollHeight);y<H*at;y+=600){await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(80)}
+   await p.waitForLoadState("networkidle");await p.waitForTimeout(700);await p.evaluate(at=>scrollTo(0,Math.round(document.documentElement.scrollHeight*at)),at);await p.waitForTimeout(500);
+   const mark=await p.evaluate(()=>{const e=document.elementFromPoint(innerWidth/2,56);let n=e;while(n&&getComputedStyle(n).display.startsWith("inline"))n=n.parentElement;n.dataset.keep="";return {top:Math.round(n.getBoundingClientRect().top),text:n.textContent.trim().slice(0,20)}});
+   await p.setViewportSize({width:to[0],height:to[1]});await p.waitForTimeout(1200);
+   const now=await p.evaluate(()=>{const n=document.querySelector("[data-keep]");const r=n.getBoundingClientRect();return {top:Math.round(r.top),over:document.documentElement.scrollWidth>document.documentElement.clientWidth+1}});
+   assert.ok(now.top>-2&&now.top<from[1]/2&&!now.over,path+" "+from.join("x")+" → "+to.join("x")+": the reader keeps their place "+JSON.stringify({mark,now}));
+   await ctx.close()}
   // Reload from the middle of a page (also back/forward, and a phone reopening a discarded tab): the reader pages draw
   // their content after the data arrive, so the browser restored the position on a page still too short, up to 1,000 px
   // above (scripts/restore.js); the 2024 page also moved by up to 0.52. The data are held back on the reload.

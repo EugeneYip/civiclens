@@ -58,5 +58,29 @@
   // On a slow connection the header arrives long before the end of the page: draw (and arm) each switch as soon as the
   // parser creates it, instead of leaving an empty, inert box until DOMContentLoaded.
   if(document.readyState==="loading"){const mo=new MutationObserver(()=>{if(document.querySelector("[data-theme-toggle]:not([data-ready]),[data-theme-choice]:not([data-ready])"))render()});mo.observe(root,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",()=>{mo.disconnect();render()})}else render();
+  // Keeping the reader's place when the width changes (a phone turned sideways, a tablet's split view, a desktop
+  // window resized): the page reflows, and the browser's scroll anchoring may hold a different element in place, so the
+  // reader lost their line (on the home page by about 1,080 px going into a tablet's split view). The element at the
+  // top of the screen is noted after each scroll and put back at the same height after the change, before the frame is
+  // drawn, and again as the page's own scripts finish their reflow (0.3 and 0.8 s), unless the reader scrolls first.
+  // The same element stays noted until the reader scrolls, so turning a phone and turning it back returns to it; a
+  // table cell stands for its row, as narrow tables stack their cells.
+  // A change of height alone (a phone's address bar) is left alone; sticky and fixed elements are not used.
+  let mark=null,lastW=innerWidth,noteT=0,holdT=0,holding=false;
+  const pinned=e=>{for(let n=e;n&&n!==document.body;n=n.parentElement){const p=getComputedStyle(n).position;if(p==="sticky"||p==="fixed")return true}return false};
+  const note=()=>{mark=null;if(scrollY<1||!document.body)return;const w=root.clientWidth;
+    for(const y of [16,56,112])for(const x of [w*.5,w*.25,w*.75]){let e=document.elementFromPoint(x,y);
+      while(e&&e!==document.body&&getComputedStyle(e).display.startsWith("inline"))e=e.parentElement;if(e&&e.closest("tr"))e=e.closest("tr");
+      // An item of a row of figures (dt, a card in a grid) stands for the block that starts at the same height, which
+      // wraps into more rows when narrower.
+      for(let q=e&&e.parentElement;e&&q&&q!==document.body&&q!==root;q=q.parentElement){const a=q.getBoundingClientRect();if(Math.abs(a.top-e.getBoundingClientRect().top)>4||a.height>innerHeight*1.5)break;e=q}
+      if(!e||e===document.body||e===root||pinned(e))continue;const r=e.getBoundingClientRect();
+      if(r.height&&r.height<innerHeight*1.5){mark={e,top:r.top};return}}};
+  const place=()=>{if(!mark||!mark.e.isConnected)return;const r=mark.e.getBoundingClientRect();if(r.height&&Math.abs(r.top-mark.top)>1)scrollTo(0,scrollY+r.top-mark.top)};
+  const release=()=>{holding=false;clearTimeout(holdT)};
+  addEventListener("scroll",()=>{if(holding)return;clearTimeout(noteT);noteT=setTimeout(note,150)},{passive:true});
+  for(const ev of ["wheel","touchstart","keydown","mousedown"])addEventListener(ev,()=>{if(holding){release();note()}},{passive:true});
+  addEventListener("resize",()=>{if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(noteT);holding=true;place();clearTimeout(holdT);
+    holdT=setTimeout(()=>{place();holdT=setTimeout(()=>{place();holding=false},500)},300)});
   window.civiclensTheme={get:()=>({setting:root.dataset.themeSetting,mode:root.dataset.theme}),set:v=>{if(LABEL[v]){write(v);apply(v)}}};
 })();
