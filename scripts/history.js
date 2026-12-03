@@ -675,10 +675,10 @@
  function photoCredits(j){const box=$("ph-credits"),list=$("ph-list");list.replaceChildren();
   if(!PHOTOS.used.length){box.hidden=true;return}
   $("ph-notice").textContent=j.notice;$("ph-sum").textContent="照片來源（"+PHOTOS.used.length+" 張）";
-  for(const name of PHOTOS.used){const x=PHOTOS.by.get(name),li=el("li"),a=el("a",null,x.commons_file+" ↗");a.href=x.commons_page;a.target="_blank";a.rel="noopener noreferrer";
+  for(const name of PHOTOS.used){const x=PHOTOS.by.get(name),li=el("li"),a=el("a",null,x.commons_file+"\u00a0↗");a.href=x.commons_page;a.target="_blank";a.rel="noopener noreferrer";
    li.append(el("b",null,x.person),"：作者 "+x.author+"；授權 ");
    const lic=x.license==="Attribution"?"Attribution（須標示作者）":x.license;
-   if(x.license_url){const l=el("a",null,lic+" ↗");l.href=x.license_url;l.target="_blank";l.rel="noopener noreferrer";li.append(l)}else li.append(lic);
+   if(x.license_url){const l=el("a",null,lic+"\u00a0↗");l.href=x.license_url;l.target="_blank";l.rel="noopener noreferrer";li.append(l)}else li.append(lic);
    li.append("；檔案 ",a);list.append(li)}
   box.hidden=false}
  function sources(d){const f=d.source.files,list=$("src-list");list.replaceChildren();

@@ -31,6 +31,8 @@
     // A short quotation (up to six characters between 「 and 」, such as 「不同意」 or 「在本頁載入」) stays on one
     // line: the segmenter's dictionary lacks some words (載入 comes back as 載|入), and a split quoted term reads badly.
     const guard=new Set();for(const m of s.matchAll(/「[^「」\s]{2,6}」/g))for(let i=m.index+2;i<m.index+m[0].length-1;i++)guard.add(i);
+    // Words the dictionary splits outside quotation marks too (逐筆 comes back as 逐|筆).
+    for(const m of s.matchAll(/逐筆|載入/g))guard.add(m.index+1);
     const parts=[];let cur="",pos=0;
     for(const {segment} of seg.segment(s)){if(cur&&!guard.has(pos)&&breakable(cur[cur.length-1],segment[0])){parts.push(cur);cur=segment}else cur+=segment;pos+=segment.length}
     parts.push(cur);
@@ -46,9 +48,12 @@
   function apply(t,parts,boxed){
     if(!t.parentNode)return;
     const f=boxed?document.createElement("span"):document.createDocumentFragment(),words=named(t);
-    parts.forEach((p,i)=>{const n=document.createTextNode(p);done.add(n);
-      if(words){const w=document.createElement("span");w.className="pw";w.appendChild(n);f.appendChild(w)}
-      else{if(i)f.appendChild(document.createElement("wbr"));f.appendChild(n)}});
+    // A closing arrow (「原始發言 ↗」) stays with the word before it: the space before it sits in a no-wrap span, so the
+    // arrow never ends up alone on the last line. The text itself (and so the copied text and the name) is unchanged.
+    parts.forEach((p,i)=>{const m=i===parts.length-1&&/^([\s\S]*\S)(\s+[↗→↓←])$/.exec(p),n=document.createTextNode(m?m[1]:p);done.add(n);let tail=null;
+      if(m){const a=document.createTextNode(m[2]);done.add(a);tail=document.createElement("span");tail.className="nw";tail.appendChild(a)}
+      if(words){const w=document.createElement("span");w.className="pw";w.appendChild(n);if(tail)w.appendChild(tail);f.appendChild(w)}
+      else{if(i)f.appendChild(document.createElement("wbr"));f.appendChild(n);if(tail)f.appendChild(tail)}});
     t.parentNode.replaceChild(f,t);
   }
   function process(nodes){

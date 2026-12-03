@@ -32,16 +32,21 @@
 .video-thumb{display:block;width:100%;height:100%;object-fit:cover}
 .video-play-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:64px;height:44px;border-radius:12px;background:rgba(200,30,30,.92);color:#fff;font-size:20px;pointer-events:none}
 .video-play:focus-visible{outline:3px solid #f0b429;outline-offset:-3px}
-.video-national{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
-.video-national summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.video-national{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:6px 0}.video-national[open]{padding-bottom:8px}
+.video-national summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0}
 .video-mini{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);font-size:13px}
 .video-mini .video-thumb{aspect-ratio:16/9;height:auto;border-radius:6px;background:var(--fill)}
 .video-mini-title{font-weight:650}
-@media(min-width:720px){.video-card{display:inline-block;vertical-align:top;width:calc(50% - 6px);margin:6px 3px}}
+@media(min-width:720px){.video-card{display:inline-block;vertical-align:top;width:calc(50% - 3px);margin:6px 0}.video-card:nth-of-type(odd){margin-right:6px}}
 .profile-fields{padding:0 2px 10px}
 .profile-sec{padding:10px 0 4px;border-top:1px solid var(--line)}
 .profile-sec h5{margin:0 0 6px;font-size:15px}
+/* Folded lists inside a profile (職歷來源, 公開發言, 成果自述) and the compare page's policy folds: a 44px header inside the
+   same outer frame, and a gap from the text around the frame. */
+.profile-sec>div>details:not(.list-more){padding-top:2px;padding-bottom:2px;margin:6px 0}.profile-sec>div>details:not(.list-more)[open]{padding-bottom:10px}.profile-sec>div>details:not(.list-more)>summary{padding:8px 0}
+.compare-fold{padding-top:6px;padding-bottom:6px}.compare-fold[open]{padding-bottom:10px}
+.seps.stmt a{display:inline;min-height:0}
 .policy-list{list-style:none;padding:0;margin:0 0 4px;display:grid;gap:10px}
 .policy-list li{display:grid;gap:3px;min-width:0}
 .topic-chip{justify-self:start;font-size:11px;font-weight:700;line-height:1.6;padding:0 8px;border-radius:999px;background:var(--hover);color:#2c4a55}
@@ -105,7 +110,7 @@
 .compare-card .note{font-size:12px;color:var(--muted);margin:2px 0 0}
 .compare-card a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .compare-card .bp-heading{font-size:14px;margin:10px 0 2px}
-.compare-fold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:36px;margin:0;list-style:none}
+.compare-fold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;margin:0;list-style:none}
 .compare-fold>summary::-webkit-details-marker{display:none}
 .compare-fold>summary::after{content:"＋";margin-left:auto;color:var(--muted);font-weight:400}
 .compare-fold[open]>summary::after{content:"－"}
@@ -204,7 +209,7 @@ details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 .person-result.compact{gap:1px 6px;margin-top:3px}.person-result .tag-row{flex-basis:100%;display:block}.person-result .nw{white-space:nowrap}.result-why{flex-basis:100%;font-size:11px;color:var(--muted)}@media(max-width:699px){.person-result.compact{justify-content:center;font-size:12px}}
 .person-close{display:block;width:100%;margin:4px 0 12px;background:var(--card);color:var(--accent);border:1px solid var(--line);font-size:14px}
 .council-sum{margin:12px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}.cs-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft);margin:4px 0 10px}.cs-bar span{flex:none;height:100%}.cs-bar span+span{box-shadow:inset 1px 0 0 var(--card)}.cs-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;font-size:14px}.cs-list li{display:flex;align-items:center;gap:6px;min-height:34px;border-bottom:1px solid var(--line)}.cs-p{flex:1;min-width:0;overflow-wrap:anywhere}.cs-n{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}.council-sum .reader-link{margin-left:0}@media(min-width:700px){.cs-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.cs-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.cs-top .rm-title{margin:0}.cs-scope select{min-height:44px;width:auto;max-width:8em;padding:6px 8px;font-size:16px}.seat-block{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 10px}.seat-title{margin:0 0 6px;font-size:14px;font-weight:700}.seat-block .cs-bar{margin:0 0 8px}.seat-list{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;list-style:none;font-size:13px;font-variant-numeric:tabular-nums}.seat-list li{display:flex;align-items:center;gap:5px;min-height:24px}.seat-sw{width:10px;height:10px;border-radius:2px;flex:none}.seat-block a{display:inline-flex;align-items:center;min-height:40px;font-size:13px;font-weight:650}
+.cs-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.cs-top .rm-title{margin:0}.cs-scope select{min-height:44px;width:auto;max-width:8em;padding:6px 8px;font-size:16px}.seat-block{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 10px}.seat-title{margin:0 0 6px;font-size:14px;font-weight:700}.seat-block .cs-bar{margin:0 0 8px}.seat-list{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;list-style:none;font-size:13px;font-variant-numeric:tabular-nums}.seat-list li{display:flex;align-items:center;gap:5px;min-height:24px}.seat-sw{width:10px;height:10px;border-radius:2px;flex:none}.seat-block a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650}
 .rl-title>a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}@media(max-width:600px){.eyebrow{font-size:12px}}
 .rm-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linejoin:round;pointer-events:stroke}
 html.phrase :is(a,button,summary,label,th){word-break:normal}
@@ -312,9 +317,9 @@ html.phrase .pw{word-break:keep-all}.pw+.pw::before{content:"\200b";content:"\20
    so names are unchanged; a real space between items keeps copied text apart and the dot overlaps that space), and the list
    is shifted left by one dot, so the dot that would start a line falls
    outside the clip. The clip keeps 4px on the left (and 8px elsewhere) for focus rings. */
-.seps{display:block;margin-left:-.85em!important;clip-path:inset(-8px -8px -8px calc(.85em - 4px))}.seps>span{display:inline-block}
+.seps{display:block;margin-left:-.85em!important;clip-path:inset(-8px -8px -8px calc(.85em - 4px))}.seps>span{display:inline-block;padding-left:.85em;text-indent:-.85em}.seps>span *{text-indent:0}
 /* A list of links inside a fold stands on its own, so each link is a full-size tap target. */
-details .seps a{display:inline-flex;align-items:center;min-height:44px}.seps>span::before{content:"·";content:"·"/"";display:inline-block;width:1.1em;margin-left:-.25em;text-align:center;color:var(--muted)}
+details .seps a{display:inline-flex;align-items:center;min-height:44px}.seps>span::before{content:"·";content:"·"/"";display:inline-block;width:1.1em;margin-left:-.25em;text-indent:0;text-align:center;color:var(--muted)}
 /* Print: the 淺色／深色 switches do nothing on paper (theme.js already prints in the light palette), and the space held
    for the candidate list until it loads would print as a blank page when the list was never scrolled to. */
 @media print{[data-theme-toggle],[data-theme-choice]{display:none!important}.print-url{font-size:10px;color:var(--muted);word-break:break-all;align-self:center}#directory:not(.ready){min-height:0}}

@@ -415,6 +415,24 @@ const assert = require("node:assert/strict");
    const links=await sp.locator(".result-card .seps").last().evaluate(s=>[...s.querySelectorAll("a")].map(a=>{const b=a.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),a.textContent]}));
    assert.ok(links.length===3&&links[2][1]>links[0][1]&&Math.abs(links[2][0]-links[0][0])<=1,"the wrapped link starts flush on its own line: "+JSON.stringify(links));
    await sx.close()}
+  {// Profile detail lines (職歷來源, 公開發言, 措施索引) are .seps lists too: no 「｜」 at a line edge, and a long item that wraps
+   // inside itself keeps its later lines flush with its first (the dot hangs outside). Their fold headers, the compare
+   // page's policy folds, the 影音 fold and 「本選區開票結果」 are 44px touch targets; the folds keep their outer height.
+   const sx=await browser.newContext({viewport:{width:320,height:700},isMobile:true,hasTouch:true}),sp=await sx.newPage();sp.on("pageerror",e=>errors.push(String(e)));await sp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
+   await sp.goto("http://127.0.0.1:8765/?county=01&office=council&district=1#directory",{waitUntil:"networkidle"});await sp.locator(".person-open").first().click();
+   const fold=sp.locator(".profile-sec>div>details:not(.list-more)").first();await fold.waitFor();
+   assert.deepEqual(await fold.evaluate(d=>[Math.round(d.getBoundingClientRect().height),Math.round(d.querySelector("summary").getBoundingClientRect().height)]),[50,44],"profile fold: 44px header in the old 50px frame");
+   assert.ok(await sp.locator(".seat-block a").first().evaluate(a=>a.getBoundingClientRect().height>=44),"本選區開票結果 link is 44px");
+   await sp.evaluate(()=>{for(const d of document.querySelectorAll("#directory details"))d.open=true});
+   const lines=await sp.evaluate(()=>{const out={n:0,bad:[],bars:0};for(const s of document.querySelectorAll(".profile-sec .seps")){out.n++;for(const it of s.children){const r=document.createRange();r.selectNodeContents(it);const first=new Map();for(const b of r.getClientRects()){if(!b.width)continue;const k=Math.round(b.top);first.set(k,Math.min(first.get(k)??1e9,b.left))}const left=[...first.values()];if(left.length>1&&Math.max(...left)-Math.min(...left)>1)out.bad.push(it.textContent)}}
+     out.bars=[...document.querySelectorAll(".profile-sec p")].filter(p=>p.textContent.includes("｜")).length;return out});
+   assert.ok(lines.n>=8,"profile detail lines are .seps lists: "+lines.n);assert.deepEqual(lines.bad,[],"wrapped items stay flush");assert.equal(lines.bars,0,"no 「｜」 typed between items");
+   for(let i=0;i<2;i++)await sp.locator("#explorer .person-toggle").nth(i).click();await sp.locator('[data-view="compare"]').click();
+   const cf=sp.locator(".compare-fold").first();await cf.waitFor();
+   assert.deepEqual(await cf.evaluate(d=>[Math.round(d.getBoundingClientRect().height),Math.round(d.querySelector("summary").getBoundingClientRect().height)]),[58,44],"compare fold: 44px header in the old 58px frame");
+   await sp.locator('[data-view="video"]').click();const vn=sp.locator(".video-national");await vn.waitFor();
+   assert.deepEqual(await vn.evaluate(d=>[Math.round(d.getBoundingClientRect().height),Math.round(d.querySelector("summary").getBoundingClientRect().height)]),[54,44],"video fold: 44px header in the old 54px frame");
+   await sx.close()}
   {// Compare cards share rows: with one candidate not elected, votes, shares and facts still line up across the cards (phone and desktop layouts).
    const cx=await browser.newContext({viewport:{width:360,height:780}}),cp=await cx.newPage();cp.on("pageerror",e=>errors.push(String(e)));await cp.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:8765/")?route.continue():route.abort());
    await cp.goto("http://127.0.0.1:8765/?county=02&office=council&district=6",{waitUntil:"networkidle"});const tg=cp.locator("#explorer .person-row .person-toggle");await tg.first().waitFor();for(let i=0;i<3;i++)await tg.nth(i).click();

@@ -100,9 +100,9 @@ iframe{color-scheme:light}
    so names are unchanged; a real space between items keeps copied text apart and the dot overlaps that space), and the list
    is shifted left by one dot, so the dot that would start a line falls
    outside the clip. The clip keeps 4px on the left (and 8px elsewhere) for focus rings. */
-.seps{display:block;margin-left:-.85em!important;clip-path:inset(-8px -8px -8px calc(.85em - 4px))}.seps>span{display:inline-block}
+.seps{display:block;margin-left:-.85em!important;clip-path:inset(-8px -8px -8px calc(.85em - 4px))}.seps>span{display:inline-block;padding-left:.85em;text-indent:-.85em}.seps>span *{text-indent:0}
 /* A list of links inside a fold stands on its own, so each link is a full-size tap target. */
-details .seps a{display:inline-flex;align-items:center;min-height:44px}.seps>span::before{content:"·";content:"·"/"";display:inline-block;width:1.1em;margin-left:-.25em;text-align:center;color:var(--muted)}
+details .seps a{display:inline-flex;align-items:center;min-height:44px}.seps>span::before{content:"·";content:"·"/"";display:inline-block;width:1.1em;margin-left:-.25em;text-indent:0;text-align:center;color:var(--muted)}
 /* Print: the 淺色／深色 switches do nothing on paper (theme.js already prints in the light palette). */
 @media print{[data-theme-toggle],[data-theme-choice]{display:none!important}.print-url{font-size:10px;color:var(--muted);word-break:break-all;align-self:center}}
 /* Map shapes are links that show their own hover, focus and selected states; the browser's tap flash (a box over the shape's bounding rectangle, covering its neighbours) adds nothing. */svg a{-webkit-tap-highlight-color:transparent}
